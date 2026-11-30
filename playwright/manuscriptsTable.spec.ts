@@ -2107,8 +2107,9 @@ test.describe('manuscripts table search and filter', () => {
 
     await page.getByPlaceholder('Start date').click()
 
+    // may show two months if today is end of the month. pick first month's option
     const todayCell = page.locator(
-      '.ant-picker-dropdown .ant-picker-cell-today',
+      '.ant-picker-dropdown .ant-picker-cell-in-view.ant-picker-cell-today',
     )
     await todayCell.click()
     await todayCell.click()
