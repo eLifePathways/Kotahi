@@ -2,6 +2,7 @@ import { css } from 'styled-components'
 import { grid, th } from '@coko/client'
 import lightenBy from '../../../../shared/lightenBy'
 import featureStyles from '../../ui/featureStyles'
+import baseStyles from './baseStyles'
 
 const tagColors = {
   colorCitation: '#ccc',
@@ -32,17 +33,13 @@ const tagColors = {
 
 const EditorStyles = css`
   /* stylelint-disable selector-class-pattern */
+  ${baseStyles}
   ${featureStyles}
 
   .ProseMirror {
     background: unset;
     counter-reset: footnote;
-    font-family: ${(props): string => props.theme.fontReading};
     white-space: pre-wrap;
-
-    &:focus {
-      outline: none;
-    }
 
     & p:first-child,
     & h1:first-child,
@@ -117,19 +114,6 @@ const EditorStyles = css`
     position: absolute;
     z-index: 2;
     inset: 0;
-  }
-
-  /* placeholder */
-  .empty-node::before {
-    color: ${th('color.gray50')};
-    float: left;
-    font-style: italic;
-    height: 0;
-    pointer-events: none;
-  }
-
-  p.empty-node:first-child::before {
-    content: attr(data-content);
   }
 
   /* invisible characters */

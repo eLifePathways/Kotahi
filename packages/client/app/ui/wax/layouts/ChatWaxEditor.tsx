@@ -10,6 +10,7 @@ import { WaxProvider, WaxSurface, useWax } from '../editor'
 import { simulateKey } from '../features/helpers'
 import { WordCount } from '../ui'
 import featureStyles from '../ui/featureStyles'
+import baseStyles from './styles/baseStyles'
 import { chatFeatureSet } from './featureSets'
 import ToolbarButton from './shared/ChatToolbarButton'
 import { SimpleToolbar } from './shared/toolbars'
@@ -21,6 +22,7 @@ import useLatest from './shared/useLatest'
 
 const chatElements = css`
   /* stylelint-disable selector-class-pattern */
+  ${baseStyles}
   ${featureStyles}
 
   h1 {
