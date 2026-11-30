@@ -11,27 +11,26 @@
     },
     {
       "name": "hard_break",
-      "inline": true,
       "group": "inline",
-      "selectable": false,
+      "inline": true,
       "parseDOM": [
         {
           "tag": "br"
         }
       ],
+      "selectable": false,
       "toDOM": "<br>"
     },
     {
       "name": "paragraph",
-      "group": "block",
-      "content": "inline*",
       "attrs": {
         "class": "paragraph"
       },
+      "content": "inline*",
+      "group": "block",
       "parseDOM": [
         {
-          "tag": "p.paragraph",
-          "getAttrs": "[function]"
+          "tag": "p.paragraph"
         }
       ],
       "toDOM": "<p class=\"paragraph\"></p>"
@@ -39,8 +38,8 @@
     {
       "name": "blockquote",
       "content": "block+",
-      "group": "block",
       "defining": true,
+      "group": "block",
       "parseDOM": [
         {
           "tag": "blockquote"
@@ -50,55 +49,48 @@
     },
     {
       "name": "math_display",
-      "group": "block math",
-      "content": "text*",
       "atom": true,
       "code": true,
-      "toDOM": "<math-display class=\"math-node\"></math-display>",
+      "content": "text*",
+      "group": "block math",
       "parseDOM": [
         {
           "tag": "math-display"
         }
-      ]
+      ],
+      "toDOM": "<math-display class=\"math-node\"></math-display>"
     },
     {
       "name": "math_inline",
-      "group": "inline math",
-      "content": "text*",
-      "inline": true,
       "atom": true,
-      "toDOM": "<math-inline class=\"math-node\"></math-inline>",
+      "content": "text*",
+      "group": "inline math",
+      "inline": true,
       "parseDOM": [
         {
           "tag": "math-inline"
         }
-      ]
+      ],
+      "toDOM": "<math-inline class=\"math-node\"></math-inline>"
     },
     {
       "name": "footnote",
-      "group": "notes inline",
-      "content": "inline*",
-      "inline": true,
       "atom": true,
       "attrs": {
         "id": ""
       },
-      "toDOM": "<footnote id=\"\"></footnote>",
+      "content": "inline*",
+      "group": "notes inline",
+      "inline": true,
       "parseDOM": [
         {
-          "tag": "footnote",
-          "getAttrs": "[function]"
+          "tag": "footnote"
         }
-      ]
+      ],
+      "toDOM": "<footnote id=\"\"></footnote>"
     },
     {
       "name": "list_item",
-      "atom": false,
-      "inline": false,
-      "group": "",
-      "content": "paragraph block*",
-      "isolating": false,
-      "draggable": false,
       "attrs": {
         "id": "",
         "track": [],
@@ -106,44 +98,33 @@
         "viewid": "",
         "listnumber": ""
       },
+      "content": "paragraph block*",
       "parseDOM": [
         {
-          "tag": "li",
-          "getAttrs": "[function]"
+          "tag": "li"
         }
       ],
       "toDOM": "<li data-listnumber=\"\"></li>"
     },
     {
       "name": "bulletlist",
-      "atom": false,
-      "inline": false,
-      "group": "block",
-      "content": "list_item+",
-      "isolating": false,
-      "draggable": false,
       "attrs": {
         "id": "",
         "track": [],
         "group": "",
         "viewid": ""
       },
+      "content": "list_item+",
+      "group": "block",
       "parseDOM": [
         {
-          "tag": "ul",
-          "getAttrs": "[function]"
+          "tag": "ul"
         }
       ],
       "toDOM": "<ul></ul>"
     },
     {
       "name": "orderedlist",
-      "atom": false,
-      "inline": false,
-      "group": "block",
-      "content": "list_item+",
-      "isolating": false,
-      "draggable": false,
       "attrs": {
         "order": 1,
         "track": [],
@@ -151,114 +132,80 @@
         "group": "",
         "viewid": ""
       },
+      "content": "list_item+",
+      "group": "block",
       "parseDOM": [
         {
-          "tag": "ol",
-          "getAttrs": "[function]"
+          "tag": "ol"
         }
       ],
       "toDOM": "<ol></ol>"
     },
     {
       "name": "heading2",
-      "atom": false,
-      "inline": false,
-      "group": "block",
       "content": "inline*",
-      "isolating": false,
-      "draggable": false,
-      "attrs": {},
+      "group": "block",
       "parseDOM": [
         {
-          "tag": "h2",
-          "getAttrs": "[function]"
+          "tag": "h2"
         }
       ],
       "toDOM": "<h2></h2>"
     },
     {
       "name": "heading3",
-      "atom": false,
-      "inline": false,
-      "group": "block",
       "content": "inline*",
-      "isolating": false,
-      "draggable": false,
-      "attrs": {},
+      "group": "block",
       "parseDOM": [
         {
-          "tag": "h3",
-          "getAttrs": "[function]"
+          "tag": "h3"
         }
       ],
       "toDOM": "<h3></h3>"
     },
     {
       "name": "heading4",
-      "atom": false,
-      "inline": false,
-      "group": "block",
       "content": "inline*",
-      "isolating": false,
-      "draggable": false,
-      "attrs": {},
+      "group": "block",
       "parseDOM": [
         {
-          "tag": "h4",
-          "getAttrs": "[function]"
+          "tag": "h4"
         }
       ],
       "toDOM": "<h4></h4>"
     },
     {
       "name": "heading5",
-      "atom": false,
-      "inline": false,
-      "group": "block",
       "content": "inline*",
-      "isolating": false,
-      "draggable": false,
-      "attrs": {},
+      "group": "block",
       "parseDOM": [
         {
-          "tag": "h5",
-          "getAttrs": "[function]"
+          "tag": "h5"
         }
       ],
       "toDOM": "<h5></h5>"
     },
     {
       "name": "heading6",
-      "atom": false,
-      "inline": false,
-      "group": "block",
       "content": "inline*",
-      "isolating": false,
-      "draggable": false,
-      "attrs": {},
+      "group": "block",
       "parseDOM": [
         {
-          "tag": "h6",
-          "getAttrs": "[function]"
+          "tag": "h6"
         }
       ],
       "toDOM": "<h6></h6>"
     },
     {
       "name": "title",
-      "atom": false,
-      "inline": false,
-      "group": "block",
-      "content": "inline*",
-      "isolating": false,
-      "draggable": false,
       "attrs": {
         "level": 1
       },
+      "content": "inline*",
+      "group": "block",
       "parseDOM": [
         {
-          "tag": "h1",
-          "getAttrs": "[function]"
+          "tag": "h1"
         }
       ],
       "toDOM": "<h1></h1>"
@@ -274,28 +221,23 @@
       "inclusive": false,
       "parseDOM": [
         {
-          "tag": "span.mention-tag",
-          "getAttrs": "[function]"
+          "tag": "span.mention-tag"
         }
       ],
-      "toDOM": "<span class=\"mention-tag\" id=\"\"></span>"
+      "toDOM": "<span class=\"mention-tag\" id=\"\"></span>",
+      "excludes": [
+        "mention_tag"
+      ]
     },
     {
       "name": "code",
-      "inline": false,
-      "group": "",
-      "content": "",
-      "draggable": false,
-      "inclusive": true,
-      "excludes": "",
-      "attrs": {},
       "parseDOM": [
         {
-          "tag": "code",
-          "getAttrs": "[function]"
+          "tag": "code"
         }
       ],
-      "toDOM": "<code></code>"
+      "toDOM": "<code></code>",
+      "excludes": []
     },
     {
       "name": "strong",
@@ -304,168 +246,130 @@
           "tag": "strong"
         },
         {
-          "tag": "b",
-          "getAttrs": "[function]"
+          "tag": "b"
         },
         {
-          "style": "font-weight",
-          "getAttrs": "[function]"
+          "style": "font-weight"
         }
       ],
-      "toDOM": "<strong></strong>"
+      "toDOM": "<strong></strong>",
+      "excludes": [
+        "strong"
+      ]
     },
     {
       "name": "em",
-      "inline": false,
-      "group": "",
-      "content": "",
-      "draggable": false,
-      "inclusive": true,
-      "excludes": "",
-      "attrs": {},
       "parseDOM": [
         {
-          "tag": "i",
-          "getAttrs": "[function]"
+          "tag": "i"
         },
         {
-          "tag": "em",
-          "getAttrs": "[function]"
+          "tag": "em"
         },
         {
-          "style": "font-style=italic",
-          "getAttrs": "[function]"
+          "style": "font-style=italic"
         }
       ],
-      "toDOM": "<em></em>"
+      "toDOM": "<em></em>",
+      "excludes": []
     },
     {
       "name": "subscript",
-      "inline": false,
-      "group": "",
-      "content": "",
-      "draggable": false,
-      "inclusive": true,
-      "excludes": "superscript",
-      "attrs": {},
       "parseDOM": [
         {
-          "tag": "sub",
-          "getAttrs": "[function]"
+          "tag": "sub"
         },
         {
-          "style": "vertical-align=sub",
-          "getAttrs": "[function]"
+          "style": "vertical-align=sub"
         }
       ],
-      "toDOM": "<sub></sub>"
+      "toDOM": "<sub></sub>",
+      "excludes": [
+        "superscript"
+      ]
     },
     {
       "name": "superscript",
-      "inline": false,
-      "group": "",
-      "content": "",
-      "draggable": false,
-      "inclusive": true,
-      "excludes": "subscript",
-      "attrs": {},
       "parseDOM": [
         {
-          "tag": "sup",
-          "getAttrs": "[function]"
+          "tag": "sup"
         },
         {
-          "style": "vertical-align=super",
-          "getAttrs": "[function]"
+          "style": "vertical-align=super"
         }
       ],
-      "toDOM": "<sup></sup>"
+      "toDOM": "<sup></sup>",
+      "excludes": [
+        "subscript"
+      ]
     },
     {
       "name": "strikethrough",
-      "inline": false,
-      "group": "",
-      "content": "",
-      "draggable": false,
-      "inclusive": false,
-      "excludes": "",
       "attrs": {
         "class": "strikethrough"
       },
+      "inclusive": false,
       "parseDOM": [
         {
-          "tag": "span.strikethrough",
-          "getAttrs": "[function]"
+          "tag": "span.strikethrough"
         }
       ],
-      "toDOM": "<span class=\"strikethrough\"></span>"
+      "toDOM": "<span class=\"strikethrough\"></span>",
+      "excludes": []
     },
     {
       "name": "underline",
-      "inline": false,
-      "group": "",
-      "content": "",
-      "draggable": false,
-      "inclusive": true,
-      "excludes": "",
-      "attrs": {},
       "parseDOM": [
         {
-          "tag": "u",
-          "getAttrs": "[function]"
+          "tag": "u"
         }
       ],
-      "toDOM": "<u></u>"
+      "toDOM": "<u></u>",
+      "excludes": []
     },
     {
       "name": "math_select",
-      "toDOM": "<math-select></math-select>",
       "parseDOM": [
         {
           "tag": "math-select"
         }
+      ],
+      "toDOM": "<math-select></math-select>",
+      "excludes": [
+        "math_select"
       ]
     },
     {
       "name": "smallcaps",
-      "inline": false,
-      "group": "",
-      "content": "",
-      "draggable": false,
-      "inclusive": true,
-      "excludes": "",
       "attrs": {
         "class": "small-caps"
       },
       "parseDOM": [
         {
-          "tag": "span.small-caps",
-          "getAttrs": "[function]"
+          "tag": "span.small-caps"
         }
       ],
-      "toDOM": "<span class=\"small-caps\"></span>"
+      "toDOM": "<span class=\"small-caps\"></span>",
+      "excludes": []
     },
     {
       "name": "link",
-      "inline": false,
-      "group": "",
-      "content": "",
-      "draggable": false,
-      "inclusive": false,
-      "excludes": "link",
       "attrs": {
         "href": null,
         "rel": "",
         "target": "blank",
         "title": null
       },
+      "inclusive": false,
       "parseDOM": [
         {
-          "tag": "a[href]",
-          "getAttrs": "[function]"
+          "tag": "a[href]"
         }
       ],
-      "toDOM": "<a rel=\"\" target=\"blank\"></a>"
+      "toDOM": "<a rel=\"\" target=\"blank\"></a>",
+      "excludes": [
+        "link"
+      ]
     }
   ]
 }

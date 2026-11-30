@@ -10,7 +10,7 @@ import { WaxProvider, WaxSurface, useWax } from '../editor'
 import { simulateKey } from '../features/helpers'
 import { WordCount } from '../ui'
 import featureStyles from '../ui/featureStyles'
-import { chatFeatures } from './featureSets'
+import { chatFeatureSet } from './featureSets'
 import ToolbarButton from './shared/ChatToolbarButton'
 import { SimpleToolbar } from './shared/toolbars'
 import useLatest from './shared/useLatest'
@@ -388,9 +388,9 @@ const ChatWaxEditor = ({
   const [isTopBarOpen, setIsTopBarOpen] = useState(false)
   const latest = useLatest({ onEnterPress, autoCompleteReducer })
 
-  const features = useMemo(
+  const featureSet = useMemo(
     () =>
-      chatFeatures({
+      chatFeatureSet({
         onEnterPress: (html): void => latest.current?.onEnterPress?.(html),
         autoCompleteReducer: (action): boolean =>
           Boolean(latest.current?.autoCompleteReducer?.(action)),
@@ -401,7 +401,7 @@ const ChatWaxEditor = ({
   return (
     <div className={validationStatus}>
       <WaxProvider
-        features={features}
+        featureSet={featureSet}
         onChange={onChange}
         placeholder={placeholder}
         value={value}

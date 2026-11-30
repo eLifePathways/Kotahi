@@ -395,12 +395,6 @@ const jatsMarks: Record<string, MarkSpec> = {
       // TODO: figure out how to get the href to go to the content?
       return ['a', { class: 'doi', href: '', title: 'DOI' }, 0]
     },
-    // // this causes an error – why?
-    // toDOM(hook, next) {
-    //   // eslint-disable-next-line no-param-reassign
-    //   hook.value = ['a', hook?.node?.attrs, 0]
-    //   next()
-    // },
   },
 
   keyword: {

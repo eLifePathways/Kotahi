@@ -1,4 +1,4 @@
-import { Fragment } from 'prosemirror-model'
+import { Fragment, type NodeSpec } from 'prosemirror-model'
 import {
   NodeSelection,
   Plugin,
@@ -9,9 +9,9 @@ import {
 import { Decoration, DecorationSet } from 'prosemirror-view'
 import { uuid } from '@coko/client'
 
-import type { WaxFeature, WaxNodeSpec } from '../editor'
+import type { WaxFeature } from '../editor'
 
-const calloutNode: WaxNodeSpec = {
+const calloutNode: NodeSpec = {
   group: 'inline',
   content: 'text*',
   inline: true,
@@ -25,33 +25,24 @@ const calloutNode: WaxNodeSpec = {
   parseDOM: [
     {
       tag: 'span.callout',
-      getAttrs(hook, next): void {
-        Object.assign(hook, {
-          id: hook?.dom?.getAttribute('id'),
-          class: hook?.dom?.getAttribute('class'),
-          citationItems: JSON.parse(
-            hook?.dom?.getAttribute('data-citationitems'),
-          ),
-          citationCalloutText: hook?.dom?.getAttribute(
-            'data-citationcallouttext',
-          ),
-        })
-
-        if (typeof next !== 'undefined') next()
-      },
+      getAttrs: (dom: HTMLElement) => ({
+        id: dom.getAttribute('id'),
+        class: dom.getAttribute('class'),
+        citationItems: JSON.parse(dom.getAttribute('data-citationitems')),
+        citationCalloutText: dom.getAttribute('data-citationcallouttext'),
+      }),
     },
   ],
-  toDOM(hook, next) {
-    const attrs = {
-      class: hook?.node?.attrs?.class,
-      id: hook?.node?.attrs?.id,
-      'data-citationitems': JSON.stringify(hook?.node?.attrs?.citationItems),
-      'data-citationcallouttext': hook?.node?.attrs?.citationCalloutText,
-    }
-
-    hook.value = ['span', attrs, 0]
-    next()
-  },
+  toDOM: node => [
+    'span',
+    {
+      class: node.attrs.class,
+      id: node.attrs.id,
+      'data-citationitems': JSON.stringify(node.attrs.citationItems),
+      'data-citationcallouttext': node.attrs.citationCalloutText,
+    },
+    0,
+  ],
 }
 
 const calloutPlugin = (key: string, config: unknown): Plugin =>
@@ -213,7 +204,7 @@ export const insertCallout: Command = (state, dispatch) => {
 
 const callout = (config?: unknown): WaxFeature => ({
   name: 'callout',
-  waxNodes: { callout: calloutNode },
+  nodes: { callout: calloutNode },
   plugins: () => ({ calloutPlugin: calloutPlugin('calloutPlugin', config) }),
 })
 

@@ -6,7 +6,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import type { Node } from 'prosemirror-model'
-import { Plugin, PluginKey } from 'prosemirror-state'
+import { Plugin } from 'prosemirror-state'
 import type { EditorView, NodeView } from 'prosemirror-view'
 
 export type NodeViewProps = {
@@ -28,12 +28,17 @@ type PortalStore = {
 const interactive = 'input, textarea, select, button, a, [role="button"]'
 
 export const createPortalStore = (): PortalStore => {
-  let portals: ReactPortal[] = []
+  const portals = new Map<string, ReactPortal>()
+  let snapshot: ReactPortal[] = []
   const listeners = new Set<() => void>()
-  const emit = (): void => listeners.forEach(listener => listener())
+
+  const emit = (): void => {
+    snapshot = [...portals.values()]
+    listeners.forEach(listener => listener())
+  }
 
   return {
-    getPortals: (): ReactPortal[] => portals,
+    getPortals: (): ReactPortal[] => snapshot,
     subscribe: (listener): (() => void) => {
       listeners.add(listener)
       return (): void => {
@@ -41,11 +46,11 @@ export const createPortalStore = (): PortalStore => {
       }
     },
     set: (key, portal): void => {
-      portals = [...portals.filter(p => p.key !== key), portal]
+      portals.set(key, portal)
       emit()
     },
     remove: (key): void => {
-      portals = portals.filter(p => p.key !== key)
+      portals.delete(key)
       emit()
     },
   }
@@ -53,12 +58,16 @@ export const createPortalStore = (): PortalStore => {
 
 let nextKey = 0
 
+/**
+ * Renders a node with a React component. There is no contentDOM and DOM
+ * mutations are ignored, so prosemirror treats the node as a leaf: the
+ * component renders the node's content itself, and that content cannot be
+ * edited or selected in place.
+ */
 class ReactNodeView implements NodeView {
   dom: HTMLElement
-
-  key: string
-
-  props: NodeViewProps
+  private key: string
+  private props: NodeViewProps
 
   constructor(
     node: Node,
@@ -85,6 +94,7 @@ class ReactNodeView implements NodeView {
 
   update(node: Node): boolean {
     if (node.type !== this.props.node.type) return false
+    if (node === this.props.node) return true
     this.props = { ...this.props, node }
     this.render()
     return true
@@ -120,7 +130,6 @@ export const nodeViewsPlugin = (
   store: PortalStore,
 ): Plugin =>
   new Plugin({
-    key: new PluginKey('reactNodeViews'),
     props: {
       nodeViews: Object.fromEntries(
         Object.entries(nodeViews).map(([name, Component]) => [

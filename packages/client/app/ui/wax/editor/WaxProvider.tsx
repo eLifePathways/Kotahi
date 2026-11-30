@@ -9,7 +9,7 @@ import {
 import { EditorState, type Transaction } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 
-import type { WaxFeature } from './types'
+import type { FeatureSet } from './types'
 import { WaxContext, type WaxContextValue } from './context'
 import { parse, serialize } from './htmlFormat'
 import {
@@ -27,7 +27,7 @@ const noNodeViews: NodeViews = {}
 
 type WaxProviderProps = {
   children?: ReactNode
-  features: WaxFeature[]
+  featureSet: FeatureSet
   nodeViews?: NodeViews
   onChange?: (html: string) => void
   placeholder?: string
@@ -36,7 +36,7 @@ type WaxProviderProps = {
 
 const WaxProvider = ({
   children,
-  features: currentFeatures,
+  featureSet: currentFeatureSet,
   nodeViews: initialNodeViews = noNodeViews,
   onChange = noop,
   placeholder = '',
@@ -54,9 +54,10 @@ const WaxProvider = ({
    * Features stay locked once mounted. Only the features' sync function can run
    * again. (see useLayoutEffect further down)
    */
-  const [features] = useState(currentFeatures)
+  const [featureSet] = useState(currentFeatureSet)
+  const { features } = featureSet
   const [portalStore] = useState(createPortalStore)
-  const [schema] = useState(() => buildSchema(features))
+  const [schema] = useState(() => buildSchema(featureSet))
 
   const [store] = useState(() =>
     createStore(
@@ -164,10 +165,10 @@ const WaxProvider = ({
   useLayoutEffect(() => {
     const { view } = store.getSnapshot()
     if (!view) return
-    currentFeatures.forEach(feature =>
+    currentFeatureSet.features.forEach(feature =>
       feature.sync?.(view.state, view.dispatch),
     )
-  }, [mount, currentFeatures, store])
+  }, [mount, currentFeatureSet, store])
 
   /**
    * Handle the value changing.

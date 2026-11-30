@@ -4,7 +4,7 @@ import { debounce } from 'lodash'
 import { WaxProvider } from '../editor'
 import type { HandlebarsVariable } from '../features/handlebars'
 import { createHandlebarsListener } from '../ui'
-import { simpleFeatures } from './featureSets'
+import { addFeatures, simpleFeatureSet } from './featureSets'
 import BlurArea from './shared/BlurArea'
 import SimpleLayout from './shared/SimpleLayout'
 import useLatest from './shared/useLatest'
@@ -46,20 +46,21 @@ const SimpleWaxEditor = ({
 
   useEffect(() => (): void => save.flush(), [save])
 
-  const features = useMemo(
-    () => [
-      ...simpleFeatures({
-        handlebarsActions: withHandlebars ? listener.onAction : undefined,
-      }),
-      ...yjsFeatures,
-    ],
+  const featureSet = useMemo(
+    () =>
+      addFeatures(
+        simpleFeatureSet({
+          handlebarsActions: withHandlebars ? listener.onAction : undefined,
+        }),
+        yjsFeatures,
+      ),
     [withHandlebars, listener, yjsFeatures],
   )
 
   return (
     <div className={validationStatus}>
       <WaxProvider
-        features={features}
+        featureSet={featureSet}
         key={`${yjsKey({ wsProvider, ydoc, name })}:${withHandlebars}`}
         onChange={save}
         placeholder={placeholder}

@@ -1,4 +1,4 @@
-import type { AttributeSpec } from 'prosemirror-model'
+import type { AttributeSpec, MarkSpec } from 'prosemirror-model'
 
 import { sortBy } from 'lodash'
 import {
@@ -12,10 +12,10 @@ import {
 import { Decoration, DecorationSet } from 'prosemirror-view'
 import { uuid } from '@coko/client'
 
-import type { WaxFeature, WaxMarkSpec } from '../editor'
+import type { WaxFeature } from '../editor'
 
-const commentMark = (showTitle: boolean): WaxMarkSpec => {
-  const comment: WaxMarkSpec = {
+const commentMark = (showTitle: boolean): MarkSpec => {
+  const comment: MarkSpec = {
     attrs: {
       class: { default: 'comment' },
       id: { default: '' },
@@ -28,39 +28,37 @@ const commentMark = (showTitle: boolean): WaxMarkSpec => {
     parseDOM: [
       {
         tag: 'span.comment',
-        getAttrs(hook, next): void {
+        getAttrs: (dom: HTMLElement): Record<string, unknown> => {
           const parsedDom: Record<string, unknown> = {
-            class: hook.dom.getAttribute('class'),
-            id: hook.dom.dataset.id,
-            group: hook.dom.dataset.group,
-            viewid: hook.dom.dataset.viewid,
-            conversation: JSON.parse(hook.dom.dataset.conversation),
+            class: dom.getAttribute('class'),
+            id: dom.dataset.id,
+            group: dom.dataset.group,
+            viewid: dom.dataset.viewid,
+            conversation: JSON.parse(dom.dataset.conversation),
           }
 
           if (showTitle) {
-            parsedDom.title = hook.dom.dataset.title
+            parsedDom.title = dom.dataset.title
           }
 
-          Object.assign(hook, parsedDom)
-          next()
+          return parsedDom
         },
       },
     ],
-    toDOM(hook, next): void {
+    toDOM: mark => {
       const attrs: Record<string, unknown> = {
-        class: hook.node.attrs.class,
-        'data-id': hook.node.attrs.id,
-        'data-conversation': JSON.stringify(hook.node.attrs.conversation),
-        'data-viewid': hook.node.attrs.viewid,
-        'data-group': hook.node.attrs.group,
+        class: mark.attrs.class,
+        'data-id': mark.attrs.id,
+        'data-conversation': JSON.stringify(mark.attrs.conversation),
+        'data-viewid': mark.attrs.viewid,
+        'data-group': mark.attrs.group,
       }
 
       if (showTitle) {
-        attrs['data-title'] = hook.node.attrs.title
+        attrs['data-title'] = mark.attrs.title
       }
 
-      hook.value = ['span', attrs]
-      next()
+      return ['span', attrs]
     },
   }
 
@@ -278,7 +276,7 @@ const comments = ({
   ...options
 }: CommentsFeatureOptions = {}): WaxFeature => ({
   name: 'comments',
-  waxMarks: { comment: commentMark(showTitle) },
+  marks: { comment: commentMark(showTitle) },
   plugins: () => ({ comments: commentsPlugin(options) }),
 })
 

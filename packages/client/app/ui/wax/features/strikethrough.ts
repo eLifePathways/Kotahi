@@ -1,26 +1,21 @@
-import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
-import type { WaxFeature, WaxMarkSpec } from '../editor'
+import type { MarkSpec } from 'prosemirror-model'
 
-const strikethroughMark: WaxMarkSpec = {
+import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
+import type { WaxFeature } from '../editor'
+
+const strikethroughMark: MarkSpec = {
   attrs: {
     class: { default: 'strikethrough' },
   },
   inclusive: false,
+  excludes: '',
   parseDOM: [
     {
       tag: 'span.strikethrough',
-      getAttrs(hook, next): void {
-        Object.assign(hook, {
-          class: hook.dom.getAttribute('class'),
-        })
-        next()
-      },
+      getAttrs: (dom: HTMLElement) => ({ class: dom.getAttribute('class') }),
     },
   ],
-  toDOM(hook, next) {
-    hook.value = ['span', hook.node.attrs, 0]
-    next()
-  },
+  toDOM: mark => ['span', mark.attrs, 0],
 }
 
 export const toggleStrikethrough = toggleMarkByName('strikethrough')
@@ -31,7 +26,7 @@ export const canToggleStrikethrough = hasSelection
 
 const strikethrough: WaxFeature = {
   name: 'strikethrough',
-  waxMarks: { strikethrough: strikethroughMark },
+  marks: { strikethrough: strikethroughMark },
 }
 
 export default strikethrough

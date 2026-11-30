@@ -1,12 +1,12 @@
-import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
-import type { WaxFeature, WaxMarkSpec } from '../editor'
+import type { MarkSpec } from 'prosemirror-model'
 
-const underlineMark: WaxMarkSpec = {
+import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
+import type { WaxFeature } from '../editor'
+
+const underlineMark: MarkSpec = {
+  excludes: '',
   parseDOM: [{ tag: 'u' }],
-  toDOM: (hook, next) => {
-    hook.value = ['u']
-    next()
-  },
+  toDOM: () => ['u'],
 }
 
 export const toggleUnderline = toggleMarkByName('underline')
@@ -17,8 +17,7 @@ export const canToggleUnderline = hasSelection
 
 const underline: WaxFeature = {
   name: 'underline',
-  waxMarks: { underline: underlineMark },
-  flushSchemaOnRegister: true,
+  marks: { underline: underlineMark },
   shortcuts: { 'Mod-u': toggleUnderline },
 }
 

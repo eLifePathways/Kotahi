@@ -5,13 +5,13 @@ import { describe, expect, it, vi } from 'vitest'
 import buildSchema from '../editor/schema'
 import { parse, serialize } from '../editor/htmlFormat'
 import {
-  chatFeatures,
-  contentFeatures,
-  fullFeatures,
-  productionFeatures,
-  simpleFeatures,
+  chatFeatureSet,
+  contentFeatureSet,
+  fullFeatureSet,
+  productionFeatureSet,
+  simpleFeatureSet,
 } from '../layouts/featureSets'
-import type { WaxFeature } from '../editor'
+import type { FeatureSet } from '../editor'
 import describeSchema from './describeSchema'
 
 vi.mock(
@@ -51,22 +51,22 @@ const withApprovedStagingChanges = (html: string): string =>
 
 const noop = (): void => {}
 
-const layouts: Record<string, () => WaxFeature[]> = {
-  simple: () => simpleFeatures(),
+const layouts: Record<string, () => FeatureSet> = {
+  simple: () => simpleFeatureSet(),
   'simple-handlebars': () =>
-    simpleFeatures({
+    simpleFeatureSet({
       handlebarsActions: noop,
     }),
-  full: () => fullFeatures(),
-  production: () => productionFeatures(),
-  'author-proofing': () => productionFeatures(),
+  full: () => fullFeatureSet(),
+  production: () => productionFeatureSet(),
+  'author-proofing': () => productionFeatureSet(),
   chat: () =>
-    chatFeatures({ onEnterPress: noop, autoCompleteReducer: () => false }),
-  cms: () => contentFeatures(),
+    chatFeatureSet({ onEnterPress: noop, autoCompleteReducer: () => false }),
+  cms: () => contentFeatureSet(),
 }
 
 describe('layout schemas', () => {
-  Object.entries(layouts).forEach(([name, features]) => {
+  Object.entries(layouts).forEach(([name, featureSet]) => {
     it(`${name} layout builds the ${name} editor schema`, () => {
       const snapshot = fs.readFileSync(
         path.join(import.meta.dirname, '__snapshots__', `schema-${name}.json`),
@@ -74,12 +74,12 @@ describe('layout schemas', () => {
       )
 
       expect(
-        `${JSON.stringify(describeSchema(buildSchema(features())), null, 2)}\n`,
+        `${JSON.stringify(describeSchema(buildSchema(featureSet())), null, 2)}\n`,
       ).toBe(snapshot)
     })
     fixtureModes(name).forEach(mode => {
       it(`${name} layout saves the ${mode} fixture like staging`, () => {
-        const schema = buildSchema(features())
+        const schema = buildSchema(featureSet())
         const input = read(`${name}.${mode}.input.html`)
         const saved = serialize(schema, parse(schema, input).content)
 

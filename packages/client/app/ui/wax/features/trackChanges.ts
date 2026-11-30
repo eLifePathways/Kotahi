@@ -1,6 +1,12 @@
 import { isEmpty } from 'lodash'
 import { isHistoryTransaction } from 'prosemirror-history'
-import { Slice, type Attrs, type Mark, type Node } from 'prosemirror-model'
+import {
+  Slice,
+  type Attrs,
+  type Mark,
+  type MarkSpec,
+  type Node,
+} from 'prosemirror-model'
 import {
   NodeSelection,
   Plugin,
@@ -29,9 +35,8 @@ import {
   findMark,
   findMarkPosition,
   parseFormatList,
-  parseTracks,
 } from './helpers'
-import type { WaxFeature, WaxMarkSpec, WaxNodeSpec } from '../editor'
+import type { WaxFeature } from '../editor'
 
 type TrackUser = { username: string }
 
@@ -44,7 +49,7 @@ export type TrackChangesConfig = {
   user?: TrackingUser
 }
 
-const insertionSpec: WaxMarkSpec = {
+const insertionSpec: MarkSpec = {
   attrs: {
     class: { default: 'insertion' },
     id: { default: '' },
@@ -56,44 +61,39 @@ const insertionSpec: WaxMarkSpec = {
     style: { default: null },
   },
   inclusive: false,
+  excludes: '',
   group: 'track',
   parseDOM: [
     {
       tag: 'span.insertion',
-      getAttrs(hook, next): void {
-        Object.assign(hook, {
-          class: hook.dom.getAttribute('class'),
-          style: hook.dom.getAttribute('style'),
-          id: hook.dom.dataset.id,
-          user: hook.dom.dataset.user,
-          username: hook.dom.dataset.username,
-          date: parseInt(hook.dom.dataset.date, 10),
-          group: hook.dom.dataset.group,
-          viewid: hook.dom.dataset.viewid,
-        })
-        next()
-      },
+      getAttrs: (dom: HTMLElement) => ({
+        class: dom.getAttribute('class'),
+        style: dom.getAttribute('style'),
+        id: dom.dataset.id,
+        user: dom.dataset.user,
+        username: dom.dataset.username,
+        date: parseInt(dom.dataset.date, 10),
+        group: dom.dataset.group,
+        viewid: dom.dataset.viewid,
+      }),
     },
   ],
-  toDOM(hook, next) {
-    hook.value = [
-      'span',
-      {
-        class: hook.node.attrs.class,
-        'data-id': hook.node.attrs.id,
-        'data-user': hook.node.attrs.user,
-        'data-username': hook.node.attrs.username,
-        'data-date': hook.node.attrs.date,
-        'data-group': hook.node.attrs.group,
-        'data-viewid': hook.node.attrs.viewid,
-        style: hook.node.attrs.style,
-      },
-    ]
-    next()
-  },
+  toDOM: mark => [
+    'span',
+    {
+      class: mark.attrs.class,
+      'data-id': mark.attrs.id,
+      'data-user': mark.attrs.user,
+      'data-username': mark.attrs.username,
+      'data-date': mark.attrs.date,
+      'data-group': mark.attrs.group,
+      'data-viewid': mark.attrs.viewid,
+      style: mark.attrs.style,
+    },
+  ],
 }
 
-const deletionSpec: WaxMarkSpec = {
+const deletionSpec: MarkSpec = {
   attrs: {
     class: { default: 'deletion' },
     id: { default: '' },
@@ -105,45 +105,40 @@ const deletionSpec: WaxMarkSpec = {
     style: { default: null },
   },
   inclusive: false,
+  excludes: '',
   group: 'track',
   parseDOM: [
     {
       tag: 'span.deletion',
-      getAttrs(hook, next): void {
-        Object.assign(hook, {
-          class: hook.dom.getAttribute('class'),
-          style: hook.dom.getAttribute('style'),
-          id: hook.dom.dataset.id,
-          user: hook.dom.dataset.user,
-          username: hook.dom.dataset.username,
-          date: parseInt(hook.dom.dataset.date, 10),
-          group: hook.dom.dataset.group,
-          viewid: hook.dom.dataset.viewid,
-          color: hook.dom.dataset.color,
-        })
-        next()
-      },
+      getAttrs: (dom: HTMLElement) => ({
+        class: dom.getAttribute('class'),
+        style: dom.getAttribute('style'),
+        id: dom.dataset.id,
+        user: dom.dataset.user,
+        username: dom.dataset.username,
+        date: parseInt(dom.dataset.date, 10),
+        group: dom.dataset.group,
+        viewid: dom.dataset.viewid,
+        color: dom.dataset.color,
+      }),
     },
   ],
-  toDOM(hook, next) {
-    hook.value = [
-      'span',
-      {
-        class: hook.node.attrs.class,
-        'data-id': hook.node.attrs.id,
-        'data-user': hook.node.attrs.user,
-        'data-username': hook.node.attrs.username,
-        'data-date': hook.node.attrs.date,
-        'data-group': hook.node.attrs.group,
-        'data-viewid': hook.node.attrs.viewid,
-        style: hook.node.attrs.style,
-      },
-    ]
-    next()
-  },
+  toDOM: mark => [
+    'span',
+    {
+      class: mark.attrs.class,
+      'data-id': mark.attrs.id,
+      'data-user': mark.attrs.user,
+      'data-username': mark.attrs.username,
+      'data-date': mark.attrs.date,
+      'data-group': mark.attrs.group,
+      'data-viewid': mark.attrs.viewid,
+      style: mark.attrs.style,
+    },
+  ],
 }
 
-const formatChangeSpec: WaxMarkSpec = {
+const formatChangeSpec: MarkSpec = {
   attrs: {
     class: { default: 'format-change' },
     id: { default: '' },
@@ -156,82 +151,39 @@ const formatChangeSpec: WaxMarkSpec = {
     viewid: { default: '' },
   },
   inclusive: false,
+  excludes: '',
   group: 'track',
   parseDOM: [
     {
       tag: 'span.format-change',
-      getAttrs(hook, next): void {
-        Object.assign(hook, {
-          class: hook.dom.getAttribute('class'),
-          id: hook.dom.dataset.id,
-          user: hook.dom.dataset.user,
-          username: hook.dom.dataset.username,
-          date: parseInt(hook.dom.dataset.date, 10),
-          before: parseFormatList(hook.dom.dataset.before),
-          after: parseFormatList(hook.dom.dataset.after),
-          group: hook.dom.dataset.group,
-          viewid: hook.dom.dataset.viewid,
-        })
-        next()
-      },
+      getAttrs: (dom: HTMLElement) => ({
+        class: dom.getAttribute('class'),
+        id: dom.dataset.id,
+        user: dom.dataset.user,
+        username: dom.dataset.username,
+        date: parseInt(dom.dataset.date, 10),
+        before: parseFormatList(dom.dataset.before),
+        after: parseFormatList(dom.dataset.after),
+        group: dom.dataset.group,
+        viewid: dom.dataset.viewid,
+      }),
     },
   ],
-  toDOM(hook, next) {
-    hook.value = [
-      'span',
-      {
-        class: hook.node.attrs.class,
-        'data-id': hook.node.attrs.id,
-        'data-user': hook.node.attrs.user,
-        'data-username': hook.node.attrs.username,
-        'data-date': hook.node.attrs.date,
-        'data-before': JSON.stringify(hook.node.attrs.before),
-        'data-after': JSON.stringify(hook.node.attrs.after),
-        'data-group': hook.node.attrs.group,
-        'data-viewid': hook.node.attrs.viewid,
-      },
-    ]
-    next()
-  },
-}
-
-const trackedBlock = (tag: string): WaxNodeSpec => ({
-  content: 'inline*',
-  group: 'block',
-  priority: 0,
-  defining: true,
-  attrs: {
-    id: { default: '' },
-    track: { default: [] },
-    group: { default: '' },
-    viewid: { default: '' },
-  },
-  parseDOM: [
+  toDOM: mark => [
+    'span',
     {
-      tag,
-      getAttrs(hook, next): void {
-        Object.assign(hook, {
-          id: hook.dom.dataset.id,
-          track: parseTracks(hook.dom.dataset.track),
-          group: hook.dom.dataset.group,
-          viewid: hook.dom.dataset.viewid,
-        })
-        next()
-      },
+      class: mark.attrs.class,
+      'data-id': mark.attrs.id,
+      'data-user': mark.attrs.user,
+      'data-username': mark.attrs.username,
+      'data-date': mark.attrs.date,
+      'data-before': JSON.stringify(mark.attrs.before),
+      'data-after': JSON.stringify(mark.attrs.after),
+      'data-group': mark.attrs.group,
+      'data-viewid': mark.attrs.viewid,
     },
   ],
-  toDOM(hook, next): void {
-    if (hook.node.attrs.track && hook.node.attrs.track.length) {
-      Object.assign((hook.value as readonly unknown[])[1], {
-        'data-id': hook.node.attrs.id,
-        'data-track': JSON.stringify(hook.node.attrs.track),
-        'data-group': hook.node.attrs.group,
-        'data-viewid': hook.node.attrs.viewid,
-      })
-    }
-    next()
-  },
-})
+}
 
 const removeNode = (
   tr: Transaction,
@@ -1605,18 +1557,10 @@ const trackChanges = (
   config: TrackChangesConfig = { enabled: false },
 ): WaxFeature => ({
   name: 'trackChanges',
-  waxMarks: {
+  marks: {
     format_change: formatChangeSpec,
     insertion: insertionSpec,
     deletion: deletionSpec,
-  },
-  waxNodes: {
-    title: trackedBlock('h1'),
-    heading2: trackedBlock('h2'),
-    heading3: trackedBlock('h3'),
-    heading4: trackedBlock('h4'),
-    heading5: trackedBlock('h5'),
-    heading6: trackedBlock('h6'),
   },
   plugins: () => ({
     trackChangePlugin: trackChangePlugin(),

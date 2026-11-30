@@ -5,7 +5,7 @@ import { WaxProvider, WaxSurface } from '../editor'
 import type { HandlebarsVariable } from '../features/handlebars'
 import { createHandlebarsListener, HandlebarsAutocomplete } from '../ui'
 import type { AssetFile, UploadResult } from '../features/images'
-import { contentFeatures, simpleFeatures } from './featureSets'
+import { contentFeatureSet, simpleFeatureSet } from './featureSets'
 import BlurArea from './shared/BlurArea'
 import { inlineImage } from './shared/imageUpload'
 import { FullToolbar, SimpleToolbar, fullScreenStyle } from './shared/toolbars'
@@ -63,20 +63,20 @@ const ContentWaxEditor = ({
   const [listener] = useState(createHandlebarsListener)
   const withHandlebars = !!handlebarsVariables
 
-  const features = useMemo(
+  const featureSet = useMemo(
     () =>
       simple
-        ? simpleFeatures({
+        ? simpleFeatureSet({
             handlebarsActions: withHandlebars ? listener.onAction : undefined,
           })
-        : contentFeatures(),
+        : contentFeatureSet(),
     [simple, withHandlebars, listener],
   )
 
   return (
     <Container>
       <WaxProvider
-        features={features}
+        featureSet={featureSet}
         key={`${simple}:${withHandlebars}`}
         onChange={onChange}
         placeholder={placeholder}

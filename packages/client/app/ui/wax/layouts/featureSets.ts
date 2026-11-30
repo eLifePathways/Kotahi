@@ -29,9 +29,24 @@ import title from '../features/title'
 import trackChanges, { type TrackChangesConfig } from '../features/trackChanges'
 import typography from '../features/typography'
 import underline from '../features/underline'
-import type { WaxFeature } from '../editor'
+import type { FeatureSet, WaxFeature } from '../editor'
+import {
+  chatOrder,
+  contentOrder,
+  fullOrder,
+  productionOrder,
+  simpleOrder,
+} from './schemaOrders'
 
 export type HandlebarsActions = (action: AutocompleteAction) => void
+
+export const addFeatures = (
+  featureSet: FeatureSet,
+  features: WaxFeature[],
+): FeatureSet => ({
+  ...featureSet,
+  features: [...featureSet.features, ...features],
+})
 
 const marks = (): WaxFeature[] => [
   code,
@@ -46,7 +61,10 @@ const marks = (): WaxFeature[] => [
 
 const listFeatures = (): WaxFeature[] => [blockQuote, lists]
 
-const blocks = (): WaxFeature[] => [headings, title]
+const blocks = ({ tracked = false } = {}): WaxFeature[] => [
+  headings({ tracked }),
+  title({ tracked }),
+]
 
 type CommentOptions = {
   initialComments?: Comment[]
@@ -57,98 +75,113 @@ type ImageOptions = { imageConfig?: unknown }
 
 type TrackChangesOptions = { trackChanges?: TrackChangesConfig }
 
-export const simpleFeatures = ({
+export const simpleFeatureSet = ({
   handlebarsActions,
-}: { handlebarsActions?: HandlebarsActions } = {}): WaxFeature[] => [
-  typography,
-  ...marks(),
-  link,
-  ...listFeatures(),
-  math,
-  notes,
-  ...(handlebarsActions ? [handlebars(handlebarsActions)] : []),
-  ...blocks(),
-]
+}: { handlebarsActions?: HandlebarsActions } = {}): FeatureSet => ({
+  features: [
+    typography,
+    ...marks(),
+    link,
+    ...listFeatures(),
+    math,
+    notes,
+    ...(handlebarsActions ? [handlebars(handlebarsActions)] : []),
+    ...blocks(),
+  ],
+  schemaOrder: simpleOrder,
+})
 
-export const chatFeatures = ({
+export const chatFeatureSet = ({
   onEnterPress,
   autoCompleteReducer,
 }: {
   onEnterPress: (html: string) => void
   autoCompleteReducer: Options['reducer']
-}): WaxFeature[] => [
-  typography,
-  mention({ reducer: autoCompleteReducer }),
-  enter({ getContentOnEnter: onEnterPress }),
-  ...marks(),
-  link,
-  ...listFeatures(),
-  math,
-  notes,
-  ...blocks(),
-]
+}): FeatureSet => ({
+  features: [
+    typography,
+    mention({ reducer: autoCompleteReducer }),
+    enter({ getContentOnEnter: onEnterPress }),
+    ...marks(),
+    link,
+    ...listFeatures(),
+    math,
+    notes,
+    ...blocks(),
+  ],
+  schemaOrder: chatOrder,
+})
 
-export const fullFeatures = ({
+export const fullFeatureSet = ({
   initialComments,
   onCommentsChange,
   imageConfig,
   trackChanges: trackChangesConfig,
-}: CommentOptions & ImageOptions & TrackChangesOptions = {}): WaxFeature[] => [
-  trackedParagraph,
-  typography,
-  askAi,
-  findAndReplace,
-  images(imageConfig),
-  ...marks(),
-  link,
-  ...listFeatures(),
-  math,
-  notes,
-  tables,
-  ...blocks(),
-  trackChanges(trackChangesConfig),
-  comments({ showTitle: true, initialComments, onChange: onCommentsChange }),
-  jatsTags,
-  citation(),
-  callout(),
-]
+}: CommentOptions & ImageOptions & TrackChangesOptions = {}): FeatureSet => ({
+  features: [
+    trackedParagraph,
+    typography,
+    askAi,
+    findAndReplace,
+    images(imageConfig),
+    ...marks(),
+    link,
+    ...listFeatures(),
+    math,
+    notes,
+    tables,
+    ...blocks({ tracked: true }),
+    trackChanges(trackChangesConfig),
+    comments({ showTitle: true, initialComments, onChange: onCommentsChange }),
+    jatsTags,
+    citation(),
+    callout(),
+  ],
+  schemaOrder: fullOrder,
+})
 
-export const productionFeatures = ({
+export const productionFeatureSet = ({
   initialComments,
   onCommentsChange,
   imageConfig,
   trackChanges: trackChangesConfig,
-}: CommentOptions & ImageOptions & TrackChangesOptions = {}): WaxFeature[] => [
-  trackedParagraph,
-  typography,
-  askAi,
-  images(imageConfig),
-  ...marks(),
-  ...listFeatures(),
-  ...blocks(),
-  notes,
-  comments({ showTitle: true, initialComments, onChange: onCommentsChange }),
-  link,
-  trackChanges(trackChangesConfig),
-  math,
-  findAndReplace,
-  tables,
-  jatsTags,
-  citation(),
-  callout(),
-]
+}: CommentOptions & ImageOptions & TrackChangesOptions = {}): FeatureSet => ({
+  features: [
+    trackedParagraph,
+    typography,
+    askAi,
+    images(imageConfig),
+    ...marks(),
+    ...listFeatures(),
+    ...blocks({ tracked: true }),
+    notes,
+    comments({ showTitle: true, initialComments, onChange: onCommentsChange }),
+    link,
+    trackChanges(trackChangesConfig),
+    math,
+    findAndReplace,
+    tables,
+    jatsTags,
+    citation(),
+    callout(),
+  ],
+  schemaOrder: productionOrder,
+})
 
-export const contentFeatures = ({
+export const contentFeatureSet = ({
   imageConfig,
-}: ImageOptions = {}): WaxFeature[] => [
-  trackedParagraph,
-  typography,
-  findAndReplace,
-  images(imageConfig),
-  ...marks(),
-  link,
-  ...listFeatures(),
-  math,
-  tables,
-  ...blocks(),
-]
+}: ImageOptions = {}): FeatureSet => ({
+  features: [
+    trackedParagraph,
+    typography,
+    findAndReplace,
+    images(imageConfig),
+    ...marks(),
+    link,
+    ...listFeatures(),
+    math,
+    tables,
+    ...blocks(),
+  ],
+  schemaOrder: contentOrder,
+})

@@ -1,19 +1,24 @@
+import type { NodeSpec } from 'prosemirror-model'
 import type { Command, EditorState } from 'prosemirror-state'
 
-import { setBlockType } from './helpers'
-import type { WaxFeature, WaxNodeSpec } from '../editor'
+import {
+  parseTrackedBlock,
+  setBlockType,
+  trackedBlockAttrs,
+  trackedBlockDOM,
+} from './helpers'
+import type { WaxFeature } from '../editor'
 
 export type HeadingLevel = 2 | 3 | 4 | 5 | 6
 
-const headingNode = (level: HeadingLevel): WaxNodeSpec => ({
+const headingNode = (level: HeadingLevel, tracked: boolean): NodeSpec => ({
+  ...(tracked ? { attrs: trackedBlockAttrs } : {}),
   content: 'inline*',
   group: 'block',
-  defining: true,
-  parseDOM: [{ tag: `h${level}` }],
-  toDOM(hook, next): void {
-    hook.value = [`h${level}`, {}, 0]
-    next()
-  },
+  parseDOM: [
+    { tag: `h${level}`, ...(tracked ? { getAttrs: parseTrackedBlock } : {}) },
+  ],
+  toDOM: node => [`h${level}`, trackedBlockDOM(node.attrs), 0],
 })
 
 const nodeName = (level: HeadingLevel): string => `heading${level}`
@@ -41,15 +46,15 @@ export const isHeadingActive =
     return active
   }
 
-const headings: WaxFeature = {
+const headings = ({ tracked = false } = {}): WaxFeature => ({
   name: 'headings',
-  waxNodes: {
-    heading2: headingNode(2),
-    heading3: headingNode(3),
-    heading4: headingNode(4),
-    heading5: headingNode(5),
-    heading6: headingNode(6),
+  nodes: {
+    heading2: headingNode(2, tracked),
+    heading3: headingNode(3, tracked),
+    heading4: headingNode(4, tracked),
+    heading5: headingNode(5, tracked),
+    heading6: headingNode(6, tracked),
   },
-}
+})
 
 export default headings

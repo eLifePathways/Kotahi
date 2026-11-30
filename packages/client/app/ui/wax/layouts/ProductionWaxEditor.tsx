@@ -10,7 +10,7 @@ import {
   ReferenceServicesProvider,
   type ReferenceServices,
 } from '../ui'
-import { productionFeatures } from './featureSets'
+import { addFeatures, productionFeatureSet } from './featureSets'
 import useImageUpload, { type UploadImage } from './shared/imageUpload'
 import { ProductionLayout } from './shared/ManuscriptLayout'
 import { FullToolbar, type AiConfig } from './shared/toolbars'
@@ -83,16 +83,17 @@ const ProductionWaxEditor = ({
   const { userId, username } = waxUser
   const trackingOn = isAuthorProofingVersion || suggesting
 
-  const features = useMemo(
-    () => [
-      ...productionFeatures({
-        initialComments,
-        onCommentsChange: (comments): void =>
-          latest.current?.getComments?.(comments),
-        trackChanges: { enabled: trackingOn, user: { userId, username } },
-      }),
-      ...yjsFeatures,
-    ],
+  const featureSet = useMemo(
+    () =>
+      addFeatures(
+        productionFeatureSet({
+          initialComments,
+          onCommentsChange: (comments): void =>
+            latest.current?.getComments?.(comments),
+          trackChanges: { enabled: trackingOn, user: { userId, username } },
+        }),
+        yjsFeatures,
+      ),
     [initialComments, latest, yjsFeatures, trackingOn, userId, username],
   )
 
@@ -145,7 +146,7 @@ const ProductionWaxEditor = ({
     <div className={validationStatus}>
       <ReferenceServicesProvider value={references}>
         <WaxProvider
-          features={features}
+          featureSet={featureSet}
           key={yjsKey({ wsProvider, ydoc, name })}
           nodeViews={nodeViews}
           onChange={saveSource ?? undefined}

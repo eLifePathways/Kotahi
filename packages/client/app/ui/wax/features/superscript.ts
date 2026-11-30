@@ -1,13 +1,12 @@
-import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
-import type { WaxFeature, WaxMarkSpec } from '../editor'
+import type { MarkSpec } from 'prosemirror-model'
 
-const superscriptMark: WaxMarkSpec = {
+import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
+import type { WaxFeature } from '../editor'
+
+const superscriptMark: MarkSpec = {
   excludes: 'subscript',
   parseDOM: [{ tag: 'sup' }, { style: 'vertical-align=super' }],
-  toDOM: (hook, next) => {
-    hook.value = ['sup']
-    next()
-  },
+  toDOM: () => ['sup'],
 }
 
 export const toggleSuperscript = toggleMarkByName('superscript')
@@ -18,7 +17,7 @@ export const canToggleSuperscript = hasSelection
 
 const superscript: WaxFeature = {
   name: 'superscript',
-  waxMarks: { superscript: superscriptMark },
+  marks: { superscript: superscriptMark },
 }
 
 export default superscript

@@ -34,7 +34,6 @@ export const canToggleStrong = hasSelection
 const strong: WaxFeature = {
   name: 'strong',
   marks: { strong: strongMark },
-  flushSchemaOnRegister: true,
   shortcuts: { 'Mod-b': toggleStrong },
 }
 

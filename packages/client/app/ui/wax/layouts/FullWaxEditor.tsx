@@ -11,7 +11,7 @@ import { WaxProvider } from '../editor'
 import type { Comment } from '../features/comments'
 import type { AssetFile } from '../features/images'
 import { CalloutView, CitationView, ReferenceServicesProvider } from '../ui'
-import { fullFeatures } from './featureSets'
+import { addFeatures, fullFeatureSet } from './featureSets'
 import { ActiveViewDom } from './shared/EditorEffects'
 import useImageUpload, { type UploadImage } from './shared/imageUpload'
 import { FullLayout, ProductionLayout } from './shared/ManuscriptLayout'
@@ -87,16 +87,17 @@ const FullWaxEditor = ({
   const waxUser = toWaxUser(user)
   const { userId, username } = waxUser
 
-  const features = useMemo(
-    () => [
-      ...fullFeatures({
-        initialComments,
-        onCommentsChange: (comments): void =>
-          latest.current?.getComments?.(comments),
-        trackChanges: { enabled: suggesting, user: { userId, username } },
-      }),
-      ...yjsFeatures,
-    ],
+  const featureSet = useMemo(
+    () =>
+      addFeatures(
+        fullFeatureSet({
+          initialComments,
+          onCommentsChange: (comments): void =>
+            latest.current?.getComments?.(comments),
+          trackChanges: { enabled: suggesting, user: { userId, username } },
+        }),
+        yjsFeatures,
+      ),
     [initialComments, latest, yjsFeatures, suggesting, userId, username],
   )
 
@@ -151,7 +152,7 @@ const FullWaxEditor = ({
     <div className={validationStatus}>
       <ReferenceServicesProvider value={references}>
         <WaxProvider
-          features={features}
+          featureSet={featureSet}
           key={yjsKey({ wsProvider, ydoc, name })}
           nodeViews={nodeViews}
           onChange={ydoc ? undefined : save}

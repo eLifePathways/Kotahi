@@ -59,17 +59,61 @@ const renderToDOM = (render: () => DOMOutputSpec): string => {
   }
 }
 
+const nodeDefaults: Described = {
+  atom: false,
+  code: false,
+  content: '',
+  defining: false,
+  definingAsContext: false,
+  definingForContent: false,
+  draggable: false,
+  group: '',
+  inline: false,
+  isolating: false,
+  selectable: true,
+}
+
+const markDefaults: Described = {
+  code: false,
+  group: '',
+  inclusive: true,
+  spanning: true,
+}
+
+const ignoredMarkFields = ['content', 'draggable', 'excludes', 'inline']
+
+const describeParseRule = (rule: Described): Described =>
+  Object.fromEntries(
+    Object.entries(rule)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .filter(([key]) => key !== 'getAttrs')
+      .map(([key, value]) => [key, describeValue(value)]),
+  )
+
 const describeSpec = (
   spec: NodeSpec | MarkSpec,
+  kind: 'node' | 'mark',
   renderedToDOM: string | undefined,
 ): Described => {
+  const defaults = kind === 'node' ? nodeDefaults : markDefaults
   const out: Described = {}
 
-  Object.keys(spec).forEach(key => {
-    if (key === 'toDOM') out.toDOM = renderedToDOM
-    else if (key === 'attrs') out.attrs = describeAttrs(spec.attrs)
-    else out[key] = describeValue(spec[key])
-  })
+  Object.keys(spec)
+    .sort()
+    .forEach(key => {
+      const value = spec[key]
+      if (value === undefined) return
+      if (kind === 'mark' && ignoredMarkFields.includes(key)) return
+      if (key in defaults && defaults[key] === value) return
+
+      if (key === 'toDOM') out.toDOM = renderedToDOM
+      else if (key === 'attrs') {
+        const attrs = describeAttrs(spec.attrs)
+        if (Object.keys(attrs).length) out.attrs = attrs
+      } else if (key === 'parseDOM')
+        out.parseDOM = (value as Described[]).map(describeParseRule)
+      else out[key] = describeValue(value)
+    })
 
   return out
 }
@@ -85,7 +129,7 @@ const describeSchema = (schema: Schema): SchemaDescription => {
       ? renderToDOM(() => spec.toDOM(type.create(sampleAttrs(spec.attrs))))
       : undefined
 
-    nodes.push({ name, ...describeSpec(spec, rendered) })
+    nodes.push({ name, ...describeSpec(spec, 'node', rendered) })
   })
 
   schema.spec.marks.forEach((name, spec) => {
@@ -97,7 +141,13 @@ const describeSchema = (schema: Schema): SchemaDescription => {
         )
       : undefined
 
-    marks.push({ name, ...describeSpec(spec, rendered) })
+    marks.push({
+      name,
+      ...describeSpec(spec, 'mark', rendered),
+      excludes: Object.values(schema.marks)
+        .filter(other => type.excludes(other))
+        .map(other => other.name),
+    })
   })
 
   return { topNode: schema.topNodeType.name, nodes, marks }

@@ -3,7 +3,11 @@ import styled from 'styled-components'
 import { grid, th } from '@coko/client'
 
 import preview from '../../.storybook/preview'
-import { WaxProvider, WaxSurface } from '../../app/ui/wax/editor'
+import {
+  WaxProvider,
+  WaxSurface,
+  type FeatureSet,
+} from '../../app/ui/wax/editor'
 import characters from '../../app/ui/wax/layouts/shared/characters'
 import blockQuote from '../../app/ui/wax/features/blockQuote'
 import code from '../../app/ui/wax/features/code'
@@ -68,24 +72,26 @@ import {
   featureStyles,
 } from '../../app/ui/wax/ui'
 
-const features = [
-  strong,
-  emphasis,
-  underline,
-  strikethrough,
-  code,
-  subscript,
-  superscript,
-  smallCaps,
-  title,
-  headings,
-  blockQuote,
-  lists,
-  link,
-  tables,
-  images(),
-  findAndReplace,
-]
+const featureSet: FeatureSet = {
+  features: [
+    strong,
+    emphasis,
+    underline,
+    strikethrough,
+    code,
+    subscript,
+    superscript,
+    smallCaps,
+    title(),
+    headings(),
+    blockQuote,
+    lists,
+    link,
+    tables,
+    images(),
+    findAndReplace,
+  ],
+}
 
 const readAsDataUrl = (file: File): Promise<string> =>
   new Promise(resolve => {
@@ -116,7 +122,7 @@ type EditorProps = {
 }
 
 const Editor = ({ value }: EditorProps): ReactNode => (
-  <WaxProvider features={features} value={value}>
+  <WaxProvider featureSet={featureSet} value={value}>
     <Wrapper>
       <Toolbar>
         <UndoButton />
@@ -166,16 +172,18 @@ export const Base = meta.story({
   },
 })
 
-const panelFeatures = [
-  strong,
-  emphasis,
-  title,
-  headings,
-  trackChanges(),
-  notes,
-  images(),
-  comments({ showTitle: true }),
-]
+const panelFeatureSet: FeatureSet = {
+  features: [
+    strong,
+    emphasis,
+    title({ tracked: true }),
+    headings({ tracked: true }),
+    trackChanges(),
+    notes,
+    images(),
+    comments({ showTitle: true }),
+  ],
+}
 
 const user = { userId: 'storybook', displayName: 'Storybook user' }
 
@@ -197,7 +205,7 @@ const Side = styled.aside`
 `
 
 const PanelsEditor = ({ value }: EditorProps): ReactNode => (
-  <WaxProvider features={panelFeatures} value={value}>
+  <WaxProvider featureSet={panelFeatureSet} value={value}>
     <Wrapper>
       <Toolbar>
         <UndoButton />
@@ -239,7 +247,9 @@ export const Panels = meta.story({
   parameters: { docs: { source: { type: 'code' } } },
 })
 
-const referenceFeatures = [strong, citation(), callout(), askAi]
+const referenceFeatureSet: FeatureSet = {
+  features: [strong, citation(), callout(), askAi],
+}
 
 const nodeViews = { reference: CitationView, callout: CalloutView }
 
@@ -300,7 +310,7 @@ const askAiTransform = async (input: { text: string[] }): Promise<string> => {
 const ReferencesEditor = ({ value }: EditorProps): ReactNode => (
   <ReferenceServicesProvider value={referenceServices}>
     <WaxProvider
-      features={referenceFeatures}
+      featureSet={referenceFeatureSet}
       nodeViews={nodeViews}
       value={value}
     >

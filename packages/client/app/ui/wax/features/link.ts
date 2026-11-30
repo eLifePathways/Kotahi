@@ -1,12 +1,12 @@
 import { toggleMark } from 'prosemirror-commands'
 import { InputRule } from 'prosemirror-inputrules'
-import type { MarkType } from 'prosemirror-model'
+import type { MarkSpec, MarkType } from 'prosemirror-model'
 import type { Command, EditorState } from 'prosemirror-state'
 
 import { createLink, isOnSameTextBlock, markActive } from './helpers'
-import type { WaxFeature, WaxMarkSpec } from '../editor'
+import type { WaxFeature } from '../editor'
 
-const linkMark: WaxMarkSpec = {
+const linkMark: MarkSpec = {
   attrs: {
     href: { default: null },
     rel: { default: '' },
@@ -18,22 +18,19 @@ const linkMark: WaxMarkSpec = {
   parseDOM: [
     {
       tag: 'a[href]',
-      getAttrs(hook, next): void {
-        const href = hook.dom.getAttribute('href')
+      getAttrs: (dom: HTMLElement): Record<string, unknown> => {
+        const href = dom.getAttribute('href')
         const target = href && href.indexOf('#') === 0 ? '' : 'blank'
-        Object.assign(hook, {
-          href: hook.dom.getAttribute('href'),
-          title: hook.dom.getAttribute('title'),
+
+        return {
+          href: dom.getAttribute('href'),
+          title: dom.getAttribute('title'),
           target,
-        })
-        next()
+        }
       },
     },
   ],
-  toDOM(hook, next) {
-    hook.value = ['a', hook.node.attrs, 0]
-    next()
-  },
+  toDOM: mark => ['a', mark.attrs, 0],
 }
 
 const linkPattern =
@@ -133,7 +130,7 @@ export const removeLink: Command = (state, dispatch) => {
 
 const link: WaxFeature = {
   name: 'link',
-  waxMarks: { link: linkMark },
+  marks: { link: linkMark },
   rules: schema => [linkRule(schema.marks.link)],
 }
 

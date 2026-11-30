@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 
 import { WaxProvider } from '../editor'
-import { simpleFeatures } from './featureSets'
+import { addFeatures, simpleFeatureSet } from './featureSets'
 import BlurArea from './shared/BlurArea'
 import SimpleLayout from './shared/SimpleLayout'
 import useYjsFeatures, { yjsKey, type YjsProps } from './shared/yjs'
@@ -32,15 +32,15 @@ const FormWaxEditor = ({
 }: FormWaxEditorProps): ReactNode => {
   const yjsFeatures = useYjsFeatures({ wsProvider, ydoc, name })
 
-  const features = useMemo(
-    () => [...simpleFeatures(), ...yjsFeatures],
+  const featureSet = useMemo(
+    () => addFeatures(simpleFeatureSet(), yjsFeatures),
     [yjsFeatures],
   )
 
   return (
     <div className={validationStatus}>
       <WaxProvider
-        features={features}
+        featureSet={featureSet}
         key={yjsKey({ wsProvider, ydoc, name })}
         onChange={ydoc ? undefined : onChange}
         placeholder={placeholder}

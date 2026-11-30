@@ -1,12 +1,12 @@
-import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
-import type { WaxFeature, WaxMarkSpec } from '../editor'
+import type { MarkSpec } from 'prosemirror-model'
 
-const codeMark: WaxMarkSpec = {
-  parseDOM: { tag: 'code' },
-  toDOM(hook, next) {
-    hook.value = ['code', 0]
-    next()
-  },
+import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
+import type { WaxFeature } from '../editor'
+
+const codeMark: MarkSpec = {
+  excludes: '',
+  parseDOM: [{ tag: 'code' }],
+  toDOM: () => ['code', 0],
 }
 
 export const toggleCode = toggleMarkByName('code')
@@ -17,8 +17,7 @@ export const canToggleCode = hasSelection
 
 const code: WaxFeature = {
   name: 'code',
-  waxMarks: { code: codeMark },
-  flushSchemaOnRegister: true,
+  marks: { code: codeMark },
   shortcuts: { 'Mod-`': toggleCode },
 }
 

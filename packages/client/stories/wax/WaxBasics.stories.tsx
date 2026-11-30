@@ -11,10 +11,10 @@ import strong, {
   toggleStrong,
 } from '../../app/ui/wax/features/strong'
 import emphasis from '../../app/ui/wax/features/emphasis'
-import type { WaxFeature } from '../../app/ui/wax/editor'
+import type { FeatureSet } from '../../app/ui/wax/editor'
 import { CommandButton } from '../../app/ui/wax/ui'
 
-const plainFeatures = [strong, emphasis]
+const plainFeatureSet: FeatureSet = { features: [strong, emphasis] }
 
 // #region styled
 const barStyles = css`
@@ -94,13 +94,13 @@ const SelectionInfo = (): ReactNode => {
 }
 // #endregion helpers
 
-const features: WaxFeature[] = []
+const emptyFeatureSet: FeatureSet = { features: [] }
 
 const PlainEditor = ({ value }: { value: string }): ReactNode => {
   const [saved, setSaved] = useState(value)
 
   return (
-    <WaxProvider features={features} onChange={setSaved} value={value}>
+    <WaxProvider featureSet={emptyFeatureSet} onChange={setSaved} value={value}>
       <Wrapper>
         <Surface />
         <InfoSection>
@@ -133,7 +133,7 @@ export const Empty = meta.story({
     value: undefined,
   },
   render: ({ value }) => (
-    <WaxProvider features={features} value={value}>
+    <WaxProvider featureSet={emptyFeatureSet} value={value}>
       <Surface />
     </WaxProvider>
   ),
@@ -149,7 +149,7 @@ export const WithFeature = meta.story({
       '<p>Select some text and make it <strong>bold</strong> or <em>italic</em>.</p>',
   },
   render: ({ value }) => (
-    <WaxProvider features={plainFeatures} value={value}>
+    <WaxProvider featureSet={plainFeatureSet} value={value}>
       <Buttons>
         <CommandButton
           command={toggleStrong}

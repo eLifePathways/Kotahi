@@ -1,26 +1,28 @@
+import type { NodeSpec } from 'prosemirror-model'
 import type { Command, EditorState } from 'prosemirror-state'
 
-import { blockActive, findChildrenByType, setBlockType } from './helpers'
-import type { WaxFeature, WaxNodeSpec } from '../editor'
+import {
+  blockActive,
+  findChildrenByType,
+  parseTrackedBlock,
+  setBlockType,
+  trackedBlockAttrs,
+  trackedBlockDOM,
+} from './helpers'
+import type { WaxFeature } from '../editor'
 
-const titleNode: WaxNodeSpec = {
+const titleNode = (tracked: boolean): NodeSpec => ({
   attrs: {
     level: { default: 1 },
+    ...(tracked ? trackedBlockAttrs : {}),
   },
   content: 'inline*',
   group: 'block',
-  defining: true,
   parseDOM: [
-    {
-      tag: 'h1',
-      attrs: { level: 1 },
-    },
+    { tag: 'h1', ...(tracked ? { getAttrs: parseTrackedBlock } : {}) },
   ],
-  toDOM(hook, next) {
-    hook.value = [`h${hook.node.attrs.level}`, {}, 0]
-    next()
-  },
-}
+  toDOM: node => [`h${node.attrs.level}`, trackedBlockDOM(node.attrs), 0],
+})
 
 export const findTitle = (state: EditorState): string | null => {
   const [title] = findChildrenByType(state.doc, state.schema.nodes.title, true)
@@ -54,10 +56,10 @@ const titleEnter: Command = state => {
   )
 }
 
-const title: WaxFeature = {
+const title = ({ tracked = false } = {}): WaxFeature => ({
   name: 'title',
-  waxNodes: { title: titleNode },
+  nodes: { title: titleNode(tracked) },
   shortcuts: { Enter: titleEnter },
-}
+})
 
 export default title

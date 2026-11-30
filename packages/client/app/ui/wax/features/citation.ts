@@ -5,6 +5,7 @@ import {
   NodeRange,
   Slice,
   type Node,
+  type NodeSpec,
   type NodeType,
   type ResolvedPos,
 } from 'prosemirror-model'
@@ -20,13 +21,11 @@ import { Decoration, DecorationSet } from 'prosemirror-view'
 import { uuid } from '@coko/client'
 
 import { setBlockType } from './helpers'
-import type { WaxFeature, WaxNodeSpec } from '../editor'
+import type { WaxFeature } from '../editor'
 
-const referenceNode: WaxNodeSpec = {
+const referenceNode: NodeSpec = {
   content: 'inline*',
   group: 'block',
-  priority: 0,
-  defining: true,
   attrs: {
     class: { default: 'ref' },
     refId: { default: '' },
@@ -41,59 +40,52 @@ const referenceNode: WaxNodeSpec = {
   parseDOM: [
     {
       tag: 'p.ref',
-      getAttrs(hook, next): void {
-        Object.assign(hook, {
-          class: hook?.dom?.getAttribute('class'),
-          refId: hook?.dom?.getAttribute('id'),
-          valid: hook?.dom?.getAttribute('data-valid') === 'true',
-          needsValidation: hook?.dom?.getAttribute('data-needs-validation')
-            ? hook?.dom?.getAttribute('data-needs-validation') === 'true'
-            : true,
-          needsReview: hook?.dom?.getAttribute('data-needs-review') === 'true',
-          structure: JSON.parse(
-            hook?.dom?.getAttribute('data-structure') || '{}',
-          ),
-          possibleStructures: JSON.parse(
-            hook?.dom?.getAttribute('data-possible-structures') || '{}',
-          ),
-          originalText: hook?.dom?.getAttribute('data-original-text') || '',
-          citationNumber: hook?.dom?.getAttribute('data-citation-number') || '',
-        })
-
-        if (typeof next !== 'undefined') next()
-      },
+      getAttrs: (dom: HTMLElement) => ({
+        class: dom.getAttribute('class'),
+        refId: dom.getAttribute('id'),
+        valid: dom.getAttribute('data-valid') === 'true',
+        needsValidation: dom.getAttribute('data-needs-validation')
+          ? dom.getAttribute('data-needs-validation') === 'true'
+          : true,
+        needsReview: dom.getAttribute('data-needs-review') === 'true',
+        structure: JSON.parse(dom.getAttribute('data-structure') || '{}'),
+        possibleStructures: JSON.parse(
+          dom.getAttribute('data-possible-structures') || '{}',
+        ),
+        originalText: dom.getAttribute('data-original-text') || '',
+        citationNumber: dom.getAttribute('data-citation-number') || '',
+      }),
     },
   ],
-  toDOM(hook, next) {
+  toDOM: node => {
     const uid = uuid()
 
     const attrs = {
-      class: hook?.node?.attrs?.class,
-      'data-valid': hook?.node?.attrs?.valid,
-      'data-needs-validation': hook?.node?.attrs?.needsValidation,
-      'data-needs-review': hook?.node?.attrs?.needsReview,
-      'data-original-text': hook?.node?.attrs?.originalText,
-      'data-citation-number': hook?.node?.attrs?.citationNumber,
-      id: hook?.node?.attrs?.refId,
+      class: node.attrs.class,
+      'data-valid': node.attrs.valid,
+      'data-needs-validation': node.attrs.needsValidation,
+      'data-needs-review': node.attrs.needsReview,
+      'data-original-text': node.attrs.originalText,
+      'data-citation-number': node.attrs.citationNumber,
+      id: node.attrs.refId,
     }
 
-    if (hook?.node?.attrs?.structure) {
-      attrs['data-structure'] = JSON.stringify(hook?.node?.attrs?.structure)
+    if (node.attrs.structure) {
+      attrs['data-structure'] = JSON.stringify(node.attrs.structure)
     }
 
-    if (hook?.node?.attrs?.possibleStructures) {
+    if (node.attrs.possibleStructures) {
       attrs['data-possible-structures'] = JSON.stringify(
-        hook?.node?.attrs?.possibleStructures,
+        node.attrs.possibleStructures,
       )
     }
 
-    if (!hook?.node?.attrs?.refId) {
-      ;(hook.node.attrs as Record<string, unknown>).refId = uid
+    if (!node.attrs.refId) {
+      ;(node.attrs as Record<string, unknown>).refId = uid
       attrs.id = uid
     }
 
-    hook.value = ['p', attrs, 0]
-    next()
+    return ['p', attrs, 0]
   },
 }
 
@@ -441,7 +433,7 @@ export const isReferenceActive = (state: EditorState): boolean => {
 
 const citation = (config?: unknown): WaxFeature => ({
   name: 'citation',
-  waxNodes: { reference: referenceNode },
+  nodes: { reference: referenceNode },
   plugins: () => ({ citationPlugin: citationPlugin('citationPlugin', config) }),
 })
 

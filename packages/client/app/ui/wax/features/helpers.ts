@@ -1,5 +1,12 @@
 import { toggleMark } from 'prosemirror-commands'
-import type { Attrs, Mark, MarkType, Node, NodeType } from 'prosemirror-model'
+import type {
+  AttributeSpec,
+  Attrs,
+  Mark,
+  MarkType,
+  Node,
+  NodeType,
+} from 'prosemirror-model'
 import type {
   Command,
   EditorState,
@@ -314,3 +321,27 @@ export const parseTracks = (value?: string): Record<string, unknown>[] =>
       'username' in track &&
       'date' in track,
   )
+
+export const trackedBlockAttrs: Record<string, AttributeSpec> = {
+  id: { default: '' },
+  track: { default: [] },
+  group: { default: '' },
+  viewid: { default: '' },
+}
+
+export const parseTrackedBlock = (dom: HTMLElement): Attrs => ({
+  id: dom.dataset.id,
+  track: parseTracks(dom.dataset.track),
+  group: dom.dataset.group,
+  viewid: dom.dataset.viewid,
+})
+
+export const trackedBlockDOM = (attrs: Attrs): Attrs =>
+  attrs.track?.length
+    ? {
+        'data-id': attrs.id,
+        'data-track': JSON.stringify(attrs.track),
+        'data-group': attrs.group,
+        'data-viewid': attrs.viewid,
+      }
+    : {}
