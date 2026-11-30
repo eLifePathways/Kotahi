@@ -215,7 +215,7 @@ const ThreadedComment = ({
               onCancel()
             }}
           >
-            {t('modals.editDiscussion.canwecel')}
+            {t('modals.editDiscussion.cancel')}
           </ActionButton>
         </ModalContainer>
       </Modal>
