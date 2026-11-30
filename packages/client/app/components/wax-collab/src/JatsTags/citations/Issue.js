@@ -1,5 +1,5 @@
 import { decorate, injectable } from 'inversify'
-import { Commands, Tools } from 'wax-prosemirror-core'
+import { Commands, Tools } from '../../../../../ui/wax/wax-prosemirror-core'
 import removeOrToggleMark from '../removeOrToggleMark'
 
 class Issue extends Tools {
@@ -10,14 +10,12 @@ class Issue extends Tools {
   // icon = 'title'
   name = 'Issue'
 
-  // eslint-disable-next-line class-methods-use-this
   get run() {
     return (state, dispatch) => {
       removeOrToggleMark(state, dispatch, 'issue')
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   select = state => {
     const {
       selection: { from },
@@ -27,7 +25,6 @@ class Issue extends Tools {
     return true
   }
 
-  // eslint-disable-next-line class-methods-use-this
   get active() {
     return state => {
       return Commands.markActive(state.config.schema.marks.issue)(state)

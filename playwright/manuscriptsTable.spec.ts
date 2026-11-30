@@ -2107,8 +2107,9 @@ test.describe('manuscripts table search and filter', () => {
 
     await page.getByPlaceholder('Start date').click()
 
+    // may show two months if today is end of the month. pick first month's option
     const todayCell = page.locator(
-      '.ant-picker-dropdown .ant-picker-cell-today',
+      '.ant-picker-dropdown .ant-picker-cell-in-view.ant-picker-cell-today',
     )
     await todayCell.click()
     await todayCell.click()
@@ -3074,7 +3075,7 @@ test.describe('manuscripts table scrolling', () => {
     await page.setViewportSize({ width: 400, height: 720 })
     await navigateTo('/admin/manuscripts')
 
-    const wrapper = page.locator('.ant-table-wrapper')
+    const wrapper = page.locator('.ant-table')
     await expect(wrapper).toBeVisible()
 
     const dimensions = await wrapper.evaluate(el => ({
@@ -3107,7 +3108,7 @@ test.describe('manuscripts table scrolling', () => {
     await page.setViewportSize({ width: 2000, height: 720 })
     await navigateTo('/admin/manuscripts')
 
-    const wrapper = page.locator('.ant-table-wrapper')
+    const wrapper = page.locator('.ant-table')
     await expect(wrapper).toBeVisible()
 
     const dimensions = await wrapper.evaluate(el => ({

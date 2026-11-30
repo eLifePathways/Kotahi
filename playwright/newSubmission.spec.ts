@@ -155,7 +155,7 @@ test.describe('new submission page options', () => {
     await navigateTo('/newSubmission')
 
     await expect(uploadCard(page)).toContainText(
-      'Accepted file types: .docx, .tex, .latex, .txt, .dvi, .pdf, .epub, .zip. Maximum size: 50 MB.',
+      'Accepted file types: .docx, .tex, .latex, .txt, .dvi, .pdf, .epub, .zip, .json (OXA). Maximum size: 50 MB.',
     )
   })
 })
@@ -335,7 +335,7 @@ test.describe('new submission errors', () => {
       buffer: Buffer.from('MZ'),
     })
 
-    await expect(uploadCard(page)).toContainText(
+    await expect(page.locator('.ant-notification-notice')).toContainText(
       'This file type is not supported.',
     )
 
@@ -367,7 +367,7 @@ test.describe('new submission errors', () => {
 
     await upload(page, MANUSCRIPT_DOCX)
 
-    await expect(uploadCard(page)).toContainText(
+    await expect(page.locator('.ant-notification-notice')).toContainText(
       'This file is larger than 50 MB.',
     )
   })

@@ -6,6 +6,19 @@
 
 #### Bug fixes
 
+### Version 2026.11.30-0
+
+#### Features
+* The [Open Exchange Architecture](https://oxa.dev) (OXA) is now supported in Kotahi. Authors can submit OXA JSON files when creating new manuscripts, and the server can output published manuscripts in OXA at `/api/oxa/:manuscriptId`.
+* Started removing some Coko Client components, in favour of in house implementations.
+* Brought Wax into the codebase, also for simpler maintenance. 
+
+
+#### Bug fixes
+* Improved error messaging UI when manuscript uploads fail to process.
+* Fixed an issue with collaborative reviews being out of sync.
+* Made GraphQL permissions more explicit for queries and mutations.
+
 ### Version 2026.11.16-0
 
 #### Features

@@ -1,8 +1,12 @@
 import { decorate, injectable } from 'inversify'
 import { isEmpty } from 'lodash'
-import { LeftSideButton, Commands, Tools } from 'wax-prosemirror-core'
 import { wrapIn } from 'prosemirror-commands'
 import i18next from 'i18next'
+import {
+  LeftSideButton,
+  Commands,
+  Tools,
+} from '../../../../ui/wax/wax-prosemirror-core'
 
 class Abstract extends Tools {
   title = i18next.t('waxEditor.Change to abstract')
@@ -17,14 +21,12 @@ class Abstract extends Tools {
   //     )
   //   }
   // }
-  // eslint-disable-next-line class-methods-use-this
   get run() {
     return (state, dispatch) => {
       wrapIn(state.config.schema.nodes.abstractSection)(state, dispatch)
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   get active() {
     return (state, activeViewId) => {
       let isActive = false
@@ -40,13 +42,11 @@ class Abstract extends Tools {
     }
   }
 
-  /* eslint-disable-next-line class-methods-use-this */
   select = (state, activeViewId) => {
     if (activeViewId !== 'main') return false
     return true
   }
 
-  // eslint-disable-next-line class-methods-use-this
   get enable() {
     return state => {
       return Commands.setBlockType(state.config.schema.nodes.abstractSection)(

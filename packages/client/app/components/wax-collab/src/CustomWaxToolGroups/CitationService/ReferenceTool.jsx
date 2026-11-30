@@ -1,7 +1,11 @@
 import { decorate, injectable } from 'inversify'
 import { isEmpty } from 'lodash'
-import { LeftSideButton, Commands, Tools } from 'wax-prosemirror-core'
 import i18next from 'i18next'
+import {
+  LeftSideButton,
+  Commands,
+  Tools,
+} from '../../../../../ui/wax/wax-prosemirror-core'
 import { findParentNodeOfTypeClosestToPos, liftListItemToType } from './helpers'
 
 class ReferenceTool extends Tools {
@@ -9,7 +13,6 @@ class ReferenceTool extends Tools {
   label = i18next.t('waxEditor.Reference')
   name = 'Reference'
 
-  // eslint-disable-next-line class-methods-use-this
   get run() {
     // This fires when the tool is shown
 
@@ -47,7 +50,6 @@ class ReferenceTool extends Tools {
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   get active() {
     return (state, activeViewId) => {
       let isActive = false
@@ -66,7 +68,6 @@ class ReferenceTool extends Tools {
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   select = (state, activeViewId) => {
     if (activeViewId !== 'main' && activeViewId.indexOf('note-') !== 0) {
       return false
@@ -75,7 +76,6 @@ class ReferenceTool extends Tools {
     return true
   }
 
-  // eslint-disable-next-line class-methods-use-this
   get enable() {
     return state => {
       return Commands.setBlockType(state.config.schema.nodes.reference)(state)

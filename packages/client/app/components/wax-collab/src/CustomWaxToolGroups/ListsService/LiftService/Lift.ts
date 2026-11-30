@@ -1,11 +1,10 @@
 // @ts-nocheck
 
-/* eslint-disable class-methods-use-this */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 
 import { lift } from 'prosemirror-commands'
 import { injectable } from 'inversify'
-import { Tools } from 'wax-prosemirror-core'
+import { Tools } from '../../../../../../ui/wax/wax-prosemirror-core'
 
 @injectable()
 export default class Lift extends Tools {

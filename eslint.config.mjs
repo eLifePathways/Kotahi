@@ -2,7 +2,11 @@ import { defineEslintConfig, rootEslintConfig } from '@coko/lint'
 
 const config = defineEslintConfig(rootEslintConfig)
 
-const extraIgnores = ['./packages/devdocs/', '.ux/']
+const extraIgnores = [
+  './packages/devdocs/',
+  '.ux/',
+  'packages/client/app/ui/wax/',
+]
 
 const globalIgnoresObject = config.find(o => o.name?.includes('globalIgnores'))
 globalIgnoresObject.ignores = [...globalIgnoresObject.ignores, ...extraIgnores]
@@ -117,6 +121,12 @@ const kotahiPlugin = {
 }
 
 config.push(
+  {
+    name: 'kotahi/overrides',
+    rules: {
+      'class-methods-use-this': 'off',
+    },
+  },
   {
     name: 'kotahi/objection-only-in-models',
     files: ['packages/server/**/*.{js,ts}'],

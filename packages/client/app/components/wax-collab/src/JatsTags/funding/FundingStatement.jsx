@@ -1,7 +1,11 @@
 import { decorate, injectable } from 'inversify'
 import { isEmpty } from 'lodash'
-import { LeftSideButton, Commands, Tools } from 'wax-prosemirror-core'
 import i18next from 'i18next'
+import {
+  LeftSideButton,
+  Commands,
+  Tools,
+} from '../../../../../ui/wax/wax-prosemirror-core'
 
 class FundingStatement extends Tools {
   title = i18next.t('waxEditor.Change to funding statement')
@@ -10,7 +14,6 @@ class FundingStatement extends Tools {
   color = 'colorFundingStatement'
   className = 'fundingstatement'
 
-  // eslint-disable-next-line class-methods-use-this
   get run() {
     return (state, dispatch) => {
       Commands.setBlockType(state.config.schema.nodes.fundingStatement)(
@@ -20,7 +23,6 @@ class FundingStatement extends Tools {
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   get active() {
     return (state, activeViewId) => {
       let isActive = false
@@ -36,13 +38,11 @@ class FundingStatement extends Tools {
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   select = (state, activeViewId) => {
     if (activeViewId !== 'main') return false
     return true
   }
 
-  // eslint-disable-next-line class-methods-use-this
   get enable() {
     return state => {
       return Commands.setBlockType(state.config.schema.nodes.fundingStatement)(
