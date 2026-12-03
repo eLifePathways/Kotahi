@@ -1,6 +1,7 @@
 // #region import
 const { chunk, orderBy, uniqBy, flatten } = require('lodash')
 const axios = require('axios')
+const { GraphQLError } = require('graphql')
 
 const { File, logger, useTransaction } = require('@coko/server')
 
@@ -264,8 +265,20 @@ const authorFeedback = async manuscript => {
   return manuscript.authorFeedback || {}
 }
 
-const createNewVersion = async id => {
+const createNewVersion = async (id, userId) => {
   const manuscript = await Manuscript.findById(id)
+
+  // verify if the submitter can still create a new version
+  if (userId && userId === manuscript.submitterId) {
+    const activeConfig = await Config.getActive(manuscript.groupId)
+
+    if (!manuscript.canSubmitterCreateNewVersion(activeConfig)) {
+      throw new GraphQLError(
+        'A new version cannot be submitted for this manuscript',
+        { extensions: { code: 'NEW_VERSION_NOT_ALLOWED' } },
+      )
+    }
+  }
 
   seekEvent('manuscript-new-version', {
     manuscript,

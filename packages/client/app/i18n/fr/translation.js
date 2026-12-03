@@ -1290,6 +1290,10 @@ const fr = {
       'get back to your submission': 'revenir à votre soumission',
       'Submit a new version': 'Soumettre une nouvelle version',
       submitVersionButton: 'Soumettre une nouvelle version...',
+      newVersionNotAllowed:
+        'Ce manuscrit ne peut plus recevoir de nouvelle version. Veuillez actualiser la page pour voir son statut actuel.',
+      newVersionFailed:
+        "La nouvelle version n'a pas pu être créée. Veuillez réessayer.",
       canModify:
         'Vous pouvez modifier et resoumettre une nouvelle version de votre manuscrit.',
       askedToRevise:

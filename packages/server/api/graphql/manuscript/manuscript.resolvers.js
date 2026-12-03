@@ -176,8 +176,8 @@ const resolvers = {
       return submitAuthorProofingFeedback(id, input, ctx.userId)
     },
 
-    async createNewVersion(_, { id }) {
-      return createNewVersion(id)
+    async createNewVersion(_, { id }, ctx) {
+      return createNewVersion(id, ctx.userId)
     },
 
     async submitManuscript(_, { id, input }, ctx) {

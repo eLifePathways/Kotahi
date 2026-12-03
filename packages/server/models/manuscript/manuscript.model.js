@@ -1226,6 +1226,15 @@ class Manuscript extends BaseModel {
     )
   }
 
+  // Whether the submitter may start a new version: either the group always
+  // allows it, or an editor asked for a revision.
+  canSubmitterCreateNewVersion(activeConfig) {
+    return (
+      !!activeConfig.formData.submission?.allowAuthorsSubmitNewVersion ||
+      this.status === 'revise'
+    )
+  }
+
   async createNewVersion() {
     const { File } = require('@coko/server')
     const Config = require('../config/config.model')
@@ -1268,14 +1277,12 @@ class Manuscript extends BaseModel {
 
       const newVersion = await Manuscript.insert(
         {
-          ...omit(this, ['id', 'created', 'updated', 'decision']),
+          ...omit(this, ['id', 'created', 'updated', 'decision', 'published']),
           // All versions should be linked to one parent, original manuscript
           parentId: this.parentId || this.id,
-          status:
-            activeConfig.formData.submission.allowAuthorsSubmitNewVersion ||
-            this.status === 'revise'
-              ? 'revising'
-              : this.status,
+          status: this.canSubmitterCreateNewVersion(activeConfig)
+            ? 'revising'
+            : this.status,
           authorFeedback: {},
           meta: this.meta?.source
             ? {

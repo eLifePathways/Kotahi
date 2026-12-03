@@ -2,10 +2,8 @@
 
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-// // import styled from 'styled-components'
-// // TODO: Sort out the imports, perhaps make DecisionReview a shared component?
-// import Review from '../../../component-review/src/components/decision/DecisionReview'
-// import { UserAvatar } from '../../../../components/component-avatar/src'
+import { CombinedGraphQLErrors } from '@apollo/client'
+import { useNotification } from '@coko/client'
 
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -29,6 +27,7 @@ const CreateANewVersion = ({
   const [status, setStatus] = useState(null)
   const { t } = useTranslation()
   const params = useParams()
+  const notify = useNotification()
   return (
     <SectionContent>
       <SectionHeader>
@@ -97,6 +96,19 @@ const CreateANewVersion = ({
                 .catch(error => {
                   console.error(error)
                   setStatus('failure')
+
+                  const code = CombinedGraphQLErrors.is(error)
+                    ? error.errors[0]?.extensions?.code
+                    : undefined
+
+                  notify.error({
+                    title: t(
+                      code === 'NEW_VERSION_NOT_ALLOWED'
+                        ? 'manuscriptSubmit.newVersionNotAllowed'
+                        : 'manuscriptSubmit.newVersionFailed',
+                    ),
+                    duration: 0,
+                  })
                 })
             }}
             primary
