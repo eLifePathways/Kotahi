@@ -1299,6 +1299,22 @@ describe('Manuscript model', () => {
       expect(version.authorFeedback).toEqual({})
     })
 
+    it('starts unpublished, so a version in revision is not listed as published', async () => {
+      const original = await createOriginal({
+        status: 'published',
+        published: new Date().toISOString(),
+      })
+
+      const { id } = await original.createNewVersion()
+      const version = await Manuscript.findById(id)
+
+      expect(version.published).toBeNull()
+
+      const found = await Manuscript.findPublishedLatestVersions(groupId)
+
+      expect(found.map(m => m.id)).not.toContain(version.id)
+    })
+
     it('drops ADA data that has a value from the submission', async () => {
       const original = await createOriginal()
 
