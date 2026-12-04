@@ -223,7 +223,7 @@ const pdfHandler = async manuscriptId => {
         const printReadyPdfFile = await getFileWithUrl(createdFile)
         const { url } = printReadyPdfFile.storedObjects[0]
 
-        await fsPromised.rmdir(dirName, { recursive: true })
+        await fsPromised.rm(dirName, { recursive: true, force: true })
         resolve(url)
       })
       .catch(async err => {
