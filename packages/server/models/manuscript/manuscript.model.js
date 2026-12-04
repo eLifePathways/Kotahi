@@ -403,26 +403,33 @@ class Manuscript extends BaseModel {
       .orderBy('created', 'desc')
   }
 
-  /** Latest versions of published manuscripts in the group, most recently published first.
+  /** Latest published version of each manuscript in the group, most recently published first.
+   * A later version that isn't published yet (eg. in revision) doesn't hide the published one.
+   * With allVersions, every published version is returned instead, not just the latest.
    * Each row includes a totalCount of all matching rows. */
   static async findPublishedLatestVersions(groupId, params = {}, options = {}) {
-    const { startDate, limit, offset } = params
+    const { startDate, limit, offset, allVersions = false } = params
     const { trx } = options
-
-    const subQuery = Manuscript.query(trx)
-      .select('short_id')
-      .max('created as latest_created')
-      .where('group_id', groupId)
-      .groupBy('short_id')
 
     const query = Manuscript.query(trx)
       .select('m.*', raw('count(*) over () as "totalCount"'))
       .from(Manuscript.query(trx).as('m'))
-      .innerJoin(subQuery.as('sub'), 'm.short_id', 'sub.short_id')
-      .andWhere('m.created', '=', raw('sub.latest_created'))
       .whereNotNull('m.published')
       .where('m.group_id', groupId)
       .orderBy('m.published', 'desc')
+
+    if (!allVersions) {
+      const subQuery = Manuscript.query(trx)
+        .select('short_id')
+        .max('created as latest_created')
+        .where('group_id', groupId)
+        .whereNotNull('published')
+        .groupBy('short_id')
+
+      query
+        .innerJoin(subQuery.as('sub'), 'm.short_id', 'sub.short_id')
+        .andWhere('m.created', '=', raw('sub.latest_created'))
+    }
 
     if (startDate) query.where('m.published', '>=', new Date(startDate))
     if (limit) query.limit(limit)

@@ -318,7 +318,7 @@ const resolvers = {
 
     async manuscriptsPublishedSinceDate(
       _,
-      { startDate, limit, offset, groupName },
+      { startDate, limit, offset, groupName, allVersions },
       ctx,
     ) {
       return manuscriptsPublishedSinceDate(
@@ -327,6 +327,7 @@ const resolvers = {
         offset,
         groupName,
         ctx.req.headers['group-id'],
+        allVersions,
       )
     },
 

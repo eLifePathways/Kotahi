@@ -215,7 +215,12 @@ declare class Manuscript extends BaseModel {
   static findNonHiddenFirstVersions(options?: Options): Promise<Manuscript[]>
   static findPublishedLatestVersions(
     groupId: string,
-    params?: { startDate?: string; limit?: number; offset?: number },
+    params?: {
+      startDate?: string
+      limit?: number
+      offset?: number
+      allVersions?: boolean
+    },
     options?: Options,
   ): Promise<(Manuscript & { totalCount: string })[]>
   static findPublishedInGroup(

@@ -1313,6 +1313,7 @@ describe('Manuscript model', () => {
       const found = await Manuscript.findPublishedLatestVersions(groupId)
 
       expect(found.map(m => m.id)).not.toContain(version.id)
+      expect(found.map(m => m.id)).toEqual([original.id])
     })
 
     it('drops ADA data that has a value from the submission', async () => {
@@ -1849,7 +1850,7 @@ describe('Manuscript model', () => {
         expect(page.manuscripts.map(m => m.id)).toEqual([b.id])
       })
 
-      it('findPublishedLatestVersions returns the latest version of each published manuscript', async () => {
+      it('findPublishedLatestVersions returns the latest published version of each manuscript', async () => {
         const first = await createManuscript({
           published: daysAgo(3).toISOString(),
         })
@@ -1862,24 +1863,73 @@ describe('Manuscript model', () => {
           published: daysAgo(2).toISOString(),
         })
 
-        const latestUnpublished = await createManuscript({
-          published: daysAgo(2).toISOString(),
+        // Its later version is still in revision, so the published one is sent
+        const publishedThenRevising = await createManuscript({
+          published: daysAgo(2.5).toISOString(),
         })
 
-        await createVersion(latestUnpublished)
+        await createVersion(publishedThenRevising, { status: 'revising' })
+
+        await createManuscript()
 
         await Manuscript.backdateCreated(first.id, daysAgo(4))
 
         const found = await Manuscript.findPublishedLatestVersions(groupId)
 
-        expect(found.map(m => m.id)).toEqual([second.id, otherPublished.id])
-        expect(Number(found[0].totalCount)).toBe(2)
+        expect(found.map(m => m.id)).toEqual([
+          second.id,
+          otherPublished.id,
+          publishedThenRevising.id,
+        ])
+        expect(Number(found[0].totalCount)).toBe(3)
 
         const recent = await Manuscript.findPublishedLatestVersions(groupId, {
           startDate: daysAgo(1.5).toISOString(),
         })
 
         expect(recent.map(m => m.id)).toEqual([second.id])
+      })
+
+      it('findPublishedLatestVersions returns every published version with allVersions', async () => {
+        const first = await createManuscript({
+          published: daysAgo(3).toISOString(),
+        })
+
+        const second = await createVersion(first, {
+          published: daysAgo(1).toISOString(),
+        })
+
+        await createVersion(first, { status: 'revising' })
+
+        const other = await createManuscript({
+          published: daysAgo(2).toISOString(),
+        })
+
+        await createManuscript()
+
+        const found = await Manuscript.findPublishedLatestVersions(groupId, {
+          allVersions: true,
+        })
+
+        expect(found.map(m => m.id)).toEqual([second.id, other.id, first.id])
+        expect(Number(found[0].totalCount)).toBe(3)
+
+        // startDate applies to each version's own published date
+        const recent = await Manuscript.findPublishedLatestVersions(groupId, {
+          allVersions: true,
+          startDate: daysAgo(2.5).toISOString(),
+        })
+
+        expect(recent.map(m => m.id)).toEqual([second.id, other.id])
+
+        const page = await Manuscript.findPublishedLatestVersions(groupId, {
+          allVersions: true,
+          limit: 1,
+          offset: 2,
+        })
+
+        expect(page.map(m => m.id)).toEqual([first.id])
+        expect(Number(page[0].totalCount)).toBe(3)
       })
     })
 

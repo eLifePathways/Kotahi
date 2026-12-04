@@ -821,6 +821,7 @@ const manuscriptsPublishedSinceDate = async (
   offset,
   groupName,
   groupIdFromHeader,
+  allVersions = false,
 ) => {
   const { result: groups } = await Group.find({ isArchived: false })
   let group = null
@@ -835,6 +836,7 @@ const manuscriptsPublishedSinceDate = async (
     startDate,
     limit,
     offset,
+    allVersions: !!allVersions,
   })
 }
 
