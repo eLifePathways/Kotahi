@@ -1244,6 +1244,10 @@ const en = {
       'get back to your submission': 'get back to your submission',
       'Submit a new version': 'Submit a new version',
       submitVersionButton: 'Submit a new version...',
+      newVersionNotAllowed:
+        'This manuscript can no longer take a new version. Please refresh the page to see its current status.',
+      newVersionFailed:
+        'The new version could not be created. Please try again.',
       canModify:
         'You can modify and resubmit a new version of your manuscript.',
       askedToRevise: `You have been asked to <strong>revise</strong> your manuscript;

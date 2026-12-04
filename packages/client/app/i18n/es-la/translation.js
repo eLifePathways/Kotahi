@@ -1269,6 +1269,10 @@ const esLa = {
       'get back to your submission': 'volver a su envío',
       'Submit a new version': 'Enviar una nueva versión',
       submitVersionButton: 'Enviar una nueva versión...',
+      newVersionNotAllowed:
+        'Ya no se puede enviar una nueva versión de este manuscrito. Actualiza la página para ver su estado actual.',
+      newVersionFailed:
+        'No se pudo crear la nueva versión. Inténtalo de nuevo.',
       canModify:
         'Puede modificar y volver a enviar una nueva versión de su manuscrito.',
       askedToRevise: `Se le ha solicitado <strong>revisar</strong> su manuscrito;

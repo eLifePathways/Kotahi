@@ -200,4 +200,75 @@ describe('Manuscript API', () => {
     expect(writtenComments && writtenComments[0].id).toBe(comments[0].id)
     expect(writtenComments && writtenComments[1].id).toBe(comments[1].id)
   })
+
+  it('returns every published version of a manuscript with allVersions', async () => {
+    const group = await Group.insert({})
+    const day = 24 * 60 * 60 * 1000
+
+    // Fetched again for the shortId the database gave it, shared by its versions
+    const first = await Manuscript.findById(
+      (
+        await Manuscript.insert({
+          groupId: group.id,
+          status: 'published',
+          published: new Date(Date.now() - 2 * day).toISOString(),
+          meta: {},
+        })
+      ).id,
+    )
+
+    const second = await Manuscript.insert({
+      groupId: group.id,
+      parentId: first.id,
+      shortId: first.shortId,
+      status: 'published',
+      published: new Date(Date.now() - day).toISOString(),
+      meta: {},
+    })
+
+    // In revision, so never sent
+    await Manuscript.insert({
+      groupId: group.id,
+      parentId: first.id,
+      shortId: first.shortId,
+      status: 'revising',
+      meta: {},
+    })
+
+    const QUERY = gql`
+      query PublishedSinceDate($allVersions: Boolean) {
+        manuscriptsPublishedSinceDate(allVersions: $allVersions) {
+          id
+          shortId
+        }
+      }
+    `
+
+    const gqlServer = await createGraphqlTestServer()
+
+    const publishedIds = async (
+      allVersions?: boolean,
+    ): Promise<string[] | undefined> => {
+      const result = await gqlServer.executeOperation(
+        { query: QUERY, variables: { allVersions } },
+        { contextValue: { req: { headers: { 'group-id': group.id } } } },
+      )
+
+      if (result.body.kind !== 'single') {
+        throw new Error('Expected single result, got incremental')
+      }
+
+      expect(result.body.singleResult.errors).toBeUndefined()
+
+      return (
+        result.body.singleResult.data?.manuscriptsPublishedSinceDate as {
+          id: string
+        }[]
+      )?.map(m => m.id)
+    }
+
+    expect(await publishedIds()).toEqual([second.id])
+    expect(await publishedIds(false)).toEqual([second.id])
+    expect(await publishedIds(true)).toEqual([second.id, first.id])
+  })
 })
