@@ -39,9 +39,9 @@ declare class Manuscript extends BaseModel {
   authors: Record<string, unknown>[] | null
   meta: ManuscriptMeta
   submission: any
-  submittedDate: string | Record<string, unknown> | null
+  submittedDate: string | Date | null
   submitterId: string | null
-  published: string | Record<string, unknown> | null
+  published: string | Date | null
   evaluationsHypothesisMap: any
   isImported: boolean | null
   importSource: string | null

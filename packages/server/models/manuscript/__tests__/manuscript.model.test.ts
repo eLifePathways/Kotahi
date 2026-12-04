@@ -1299,7 +1299,7 @@ describe('Manuscript model', () => {
       expect(version.authorFeedback).toEqual({})
     })
 
-    it('starts unpublished, so a version in revision is not listed as published', async () => {
+    it('starts unpublished, so the published version is still the one listed', async () => {
       const original = await createOriginal({
         status: 'published',
         published: new Date().toISOString(),
