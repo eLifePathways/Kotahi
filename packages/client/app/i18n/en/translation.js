@@ -76,6 +76,7 @@ const en = {
         daysAgo: '{{count}} day ago',
         daysAgo_plural: '{{count}} days ago',
       },
+      dateAtTime: '{{date}}, at {{time}}',
       recommendations: {
         Accept: 'Accept',
         Revise: 'Revise',

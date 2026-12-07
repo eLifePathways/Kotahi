@@ -77,6 +77,7 @@ const ru = {
         daysAgo_few: '{{count}} дня назад',
         daysAgo_many: '{{count}} дней назад',
       },
+      dateAtTime: '{{date}} в {{time}}',
       recommendations: {
         Accept: 'Принять',
         Revise: 'Нуждается в исправлении',

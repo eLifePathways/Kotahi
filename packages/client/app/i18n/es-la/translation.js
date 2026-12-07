@@ -76,6 +76,7 @@ const esLa = {
         daysAgo: 'hace {{count}} día',
         daysAgo_plural: 'hace {{count}} días',
       },
+      dateAtTime: '{{date}} a las {{time}}',
       recommendations: {
         Accept: 'Aceptar',
         Revise: 'Revisar',

@@ -76,6 +76,7 @@ const fr = {
         daysAgo: 'il y a {{count}} jour',
         daysAgo_plural: '{{count}} jours auparavant',
       },
+      dateAtTime: '{{date}} à {{time}}',
       recommendations: {
         Accept: 'Accepter',
         Revise: 'Réviser',
