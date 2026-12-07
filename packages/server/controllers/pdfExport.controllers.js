@@ -9,12 +9,7 @@ const axios = require('axios')
 const { promisify } = require('util')
 const { config } = require('@coko/server')
 
-const {
-  createFile,
-  File,
-  fileStorage,
-  tempFolderPath,
-} = require('@coko/server')
+const { createFile, File, fileStorage } = require('@coko/server')
 
 const { ArticleTemplate, Config, Manuscript } = require('../models')
 const { applyTemplate, generateCss } = require('../utils/applyTemplate')
@@ -250,32 +245,6 @@ const pdfHandler = async manuscriptId => {
   })
 }
 
-const htmlHandler = async manuscriptId => {
-  const articleData = await getManuscriptById(manuscriptId)
-  const groupData = await getGroupAssets(articleData.groupId)
-
-  const raw = await randomBytes(16)
-  const filename = `${raw.toString('hex')}_${manuscriptId}.html`
-
-  const templatedHtml = await applyTemplate({ articleData, groupData })
-
-  const css = await generateCss()
-
-  const outHtml = templatedHtml
-    .replace('</body>', `<style>${css}</style></body>`)
-    .replace(
-      '<body>',
-      `<body><div class="disclaimer">Please note: this HTML is formatted for the page, not for the screen! Print this to a PDF, where the styling will display correctly (and this message will not be visible).</div>`,
-    )
-
-  const tempPath = path.join(tempFolderPath, filename)
-
-  await fsPromised.appendFile(`${tempFolderPath}/${filename}`, outHtml)
-
-  return `${tempPath}`
-}
-
 module.exports = {
-  htmlHandler,
   pdfHandler,
 }
