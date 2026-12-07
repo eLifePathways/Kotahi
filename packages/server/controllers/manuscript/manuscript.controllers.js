@@ -120,6 +120,7 @@ const {
 
 const { applyTemplate, generateCss } = require('../../utils/applyTemplate')
 const { decrypt } = require('../../utils/encryptDecryptUtils')
+const { pdfHandler } = require('../pdfExport.controllers')
 
 // #endregion import
 
@@ -1315,6 +1316,15 @@ const publishManuscript = async (id, groupId) => {
         succeeded: false,
         errorMessage: err.message,
       })
+    }
+  }
+
+  if (manuscript.meta?.source) {
+    try {
+      await pdfHandler(id)
+    } catch (err) {
+      logger.error(err)
+      // no steps, as we are generating for CMS
     }
   }
 
