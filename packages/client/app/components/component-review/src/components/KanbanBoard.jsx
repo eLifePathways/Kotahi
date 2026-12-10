@@ -81,6 +81,7 @@ const KanbanBoard = ({
   reviews,
   reviewForm,
   isCurrentVersion,
+  readOnly = !isCurrentVersion,
   manuscript,
   title,
   updateSharedStatusForInvitedReviewer,
@@ -255,10 +256,10 @@ const KanbanBoard = ({
                           currentUser={currentUser}
                           deleteFile={deleteFile}
                           isAuthorCard={isAuthorBoard}
-                          isCurrentVersion={isCurrentVersion}
                           isInvitation={reviewer.isEmail}
                           key={reviewer.id}
                           manuscript={version}
+                          readOnly={readOnly}
                           removeAuthor={removeAuthor}
                           removeInvitation={removeInvitation}
                           removeReviewer={removeReviewer}
@@ -305,6 +306,8 @@ const KanbanBoard = ({
 
 KanbanBoard.propTypes = {
   isAuthorBoard: PropTypes.bool,
+  isCurrentVersion: PropTypes.bool,
+  readOnly: PropTypes.bool,
   removeAuthor: PropTypes.func,
   removeReviewer: PropTypes.func,
   title: PropTypes.string.isRequired,

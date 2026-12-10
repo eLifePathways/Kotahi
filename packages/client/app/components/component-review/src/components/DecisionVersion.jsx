@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/use-memo */
 
-import React, { useContext, useRef, useEffect, useCallback } from 'react'
+import { useContext, useRef, useEffect, useCallback, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { set, debounce } from 'lodash'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -17,6 +17,7 @@ import EditorSection from './decision/EditorSection'
 import Publish from './Publish'
 import { AdminSection } from './style'
 import {
+  Alert,
   HiddenTabs,
   SectionContent,
   SectionHeader,
@@ -153,9 +154,29 @@ const DecisionVersion = ({
   const location = useLocation()
   const navigate = useNavigate()
 
-  const activeTab = React.useMemo(
-    () => getActiveTab(location, 'tab'),
-    [location],
+  const activeTab = useMemo(() => getActiveTab(location, 'tab'), [location])
+
+  const isPublished = !!version?.published
+  const canEdit = isCurrentVersion && !isPublished
+
+  const publishedNotice = isCurrentVersion && isPublished && (
+    <Alert
+      bottomMargin={4}
+      description={t('decisionPage.decisionTab.unpublishManuscriptToEdit')}
+      message={t('decisionPage.decisionTab.publishedManuscript')}
+      showIcon
+      type="warning"
+    />
+  )
+
+  const archivedNotice = !isCurrentVersion && (
+    <Alert
+      bottomMargin={4}
+      description={t('decisionPage.decisionTab.notCurrentVersion')}
+      message={t('decisionPage.decisionTab.Archived version')}
+      showIcon
+      type="warning"
+    />
   )
 
   const addEditor = (manuscript, isCurrent, user) => {
@@ -164,15 +185,18 @@ const DecisionVersion = ({
 
     return {
       content: (
-        <EditorSection
-          currentUser={user}
-          editorSection="CPEditor"
-          manuscript={manuscript}
-          queryAI={queryAI}
-          readonly={isReadOnly}
-          saveComments={debouncedSaveComments}
-          saveSource={isReadOnly ? null : saveSource}
-        />
+        <>
+          {publishedNotice}
+          <EditorSection
+            currentUser={user}
+            editorSection="CPEditor"
+            manuscript={manuscript}
+            queryAI={queryAI}
+            readonly={isReadOnly}
+            saveComments={debouncedSaveComments}
+            saveSource={isReadOnly ? null : saveSource}
+          />
+        </>
       ),
       key: `editor`,
       label: `${t('decisionPage.Manuscript text')} ${
@@ -194,10 +218,10 @@ const DecisionVersion = ({
     existingReview.current = reviewOrInitial(version)
   }, [version.reviews])
 
-  const editorSection = addEditor(version, isCurrentVersion, currentUser)
+  const editorSection = addEditor(version, canEdit, currentUser)
 
   const metadataSection = () => {
-    const submissionValues = isCurrentVersion
+    const submissionValues = canEdit
       ? createBlankSubmissionBasedOnForm(form)
       : {}
 
@@ -213,7 +237,7 @@ const DecisionVersion = ({
     const { preventGmFromEditing } = config.submission || {}
 
     const userCanEditMetadata =
-      isCurrentVersion &&
+      canEdit &&
       ((isGroupManager && !(isAuthor && preventGmFromEditing)) ||
         isGroupAdmin ||
         isEditor)
@@ -221,6 +245,7 @@ const DecisionVersion = ({
     return {
       content: (
         <>
+          {publishedNotice}
           {!userCanEditMetadata ? (
             <ReadonlyFormTemplate
               displayShortIdAsIdentifier={displayShortIdAsIdentifier}
@@ -332,7 +357,8 @@ const DecisionVersion = ({
     return {
       content: (
         <>
-          {isCurrentVersion && (
+          {publishedNotice}
+          {canEdit && (
             <AssignEditorsReviewers
               allUsers={allUsers}
               AssignEditor={AssignEditor}
@@ -341,10 +367,10 @@ const DecisionVersion = ({
               updateTeam={updateTeam}
             />
           )}
-          {!isCurrentVersion && (
+          {!canEdit && (
             <SectionContent>
               <SectionHeader>
-                <Title>Assigned editors</Title>
+                <Title>{t('decisionPage.assignedEditors')}</Title>
               </SectionHeader>
               <SectionRow>
                 {version?.teams?.map(team => {
@@ -374,6 +400,7 @@ const DecisionVersion = ({
             invitations={invitations}
             isCurrentVersion={isCurrentVersion}
             manuscript={version}
+            readOnly={!canEdit}
             removeInvitation={removeInvitation}
             removeReviewer={removeReviewer}
             reviewForm={reviewForm}
@@ -389,7 +416,7 @@ const DecisionVersion = ({
             version={version}
             versionNumber={versionNumber}
           />
-          {isCurrentVersion && (
+          {canEdit && (
             <AdminSection>
               <InviteReviewer
                 addReviewer={addReviewer}
@@ -418,6 +445,7 @@ const DecisionVersion = ({
               isAuthorBoard
               isCurrentVersion={isCurrentVersion}
               manuscript={version}
+              readOnly={!canEdit}
               removeAuthor={removeAuthor}
               removeInvitation={removeInvitation}
               reviewForm={reviewForm}
@@ -438,7 +466,7 @@ const DecisionVersion = ({
             <AdminSection>
               <AssignAuthorForProofing
                 assignAuthorForProofing={assignAuthorForProofing}
-                isCurrentVersion={isCurrentVersion}
+                isCurrentVersion={canEdit}
                 manuscript={version}
               />
             </AdminSection>
@@ -463,17 +491,9 @@ const DecisionVersion = ({
     return {
       content: (
         <>
-          {!isCurrentVersion && (
-            <SectionContent>
-              <SectionHeader>
-                <Title>{t('decisionPage.decisionTab.Archived version')}</Title>
-              </SectionHeader>
-              <SectionRow>
-                {t('decisionPage.decisionTab.notCurrentVersion')}
-              </SectionRow>
-            </SectionContent>
-          )}
-          {!isCurrentVersion && (
+          {publishedNotice}
+          {archivedNotice}
+          {!canEdit && (
             <DecisionAndReviews
               createFile={createFile}
               currentUser={currentUser}
@@ -489,7 +509,7 @@ const DecisionVersion = ({
               threadedDiscussionProps={threadedDiscussionExtendedProps}
             />
           )}
-          {isCurrentVersion && (
+          {canEdit && (
             <AdminSection key="decision-form">
               <SectionContent>
                 <FormTemplate
@@ -583,17 +603,9 @@ const DecisionVersion = ({
     return {
       content: (
         <>
-          {!isCurrentVersion && (
-            <SectionContent>
-              <SectionHeader>
-                <Title>{t('decisionPage.decisionTab.Archived version')}</Title>
-              </SectionHeader>
-              <SectionRow>
-                {t('decisionPage.decisionTab.notCurrentVersion')}
-              </SectionRow>
-            </SectionContent>
-          )}
-          {!isCurrentVersion && (
+          {publishedNotice}
+          {archivedNotice}
+          {!canEdit && (
             <DecisionAndReviews
               createFile={createFile}
               currentUser={currentUser}
@@ -609,7 +621,7 @@ const DecisionVersion = ({
               threadedDiscussionProps={threadedDiscussionExtendedProps}
             />
           )}
-          {isCurrentVersion && (
+          {canEdit && (
             <DecisionReviews
               canEditReviews={config?.controlPanel?.editorsEditReviewsEnabled}
               canHideReviews={canHideReviews}
@@ -635,7 +647,7 @@ const DecisionVersion = ({
         </>
       ),
       key: 'reviews',
-      label: 'Reviews',
+      label: t('decisionPage.Reviews'),
     }
   }
 
