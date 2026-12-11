@@ -1284,6 +1284,9 @@ const esLa = {
       askedToRevise: `Se le ha solicitado <strong>revisar</strong> su manuscrito;
                   consulte las revisiones y la decisión a continuación. Puede modificar y volver a enviar una
                   nueva versión de su manuscrito.`,
+      publishedManuscript: 'Este manuscrito ha sido publicado',
+      publishedManuscriptReadOnly:
+        'Las ediciones están restringidas porque este manuscrito ha sido publicado.',
       'Submitted info': 'Información Enviada',
       Reviews: 'Revisiones',
       'No reviews to show': 'No hay revisiones para mostrar.',

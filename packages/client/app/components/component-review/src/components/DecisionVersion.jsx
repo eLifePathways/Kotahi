@@ -19,6 +19,7 @@ import { AdminSection } from './style'
 import {
   Alert,
   HiddenTabs,
+  PublishedAlert,
   SectionContent,
   SectionHeader,
   SectionRow,
@@ -160,13 +161,7 @@ const DecisionVersion = ({
   const canEdit = isCurrentVersion && !isPublished
 
   const publishedNotice = isCurrentVersion && isPublished && (
-    <Alert
-      bottomMargin={4}
-      description={t('decisionPage.decisionTab.unpublishManuscriptToEdit')}
-      message={t('decisionPage.decisionTab.publishedManuscript')}
-      showIcon
-      type="warning"
-    />
+    <PublishedAlert isAdmin />
   )
 
   const archivedNotice = !isCurrentVersion && (

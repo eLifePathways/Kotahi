@@ -1304,6 +1304,9 @@ const fr = {
         'Vous pouvez modifier et resoumettre une nouvelle version de votre manuscrit.',
       askedToRevise:
         'Il vous a été demandé de <strong>réviser</strong> votre manuscrit ; consultez les évaluations et la décision ci-dessous. Vous pouvez modifier et resoumettre une nouvelle version de votre manuscrit.',
+      publishedManuscript: 'Ce manuscrit a été publié',
+      publishedManuscriptReadOnly:
+        'Les modifications sont restreintes car ce manuscrit a été publié.',
       'Submitted info': 'Informations soumises',
       Reviews: 'Avis',
       'No reviews to show': 'Aucun avis à afficher.',
