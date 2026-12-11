@@ -403,26 +403,33 @@ class Manuscript extends BaseModel {
       .orderBy('created', 'desc')
   }
 
-  /** Latest versions of published manuscripts in the group, most recently published first.
+  /** Latest published version of each manuscript in the group, most recently published first.
+   * A later version that isn't published yet (eg. in revision) doesn't hide the published one.
+   * With allVersions, every published version is returned instead, not just the latest.
    * Each row includes a totalCount of all matching rows. */
   static async findPublishedLatestVersions(groupId, params = {}, options = {}) {
-    const { startDate, limit, offset } = params
+    const { startDate, limit, offset, allVersions = false } = params
     const { trx } = options
-
-    const subQuery = Manuscript.query(trx)
-      .select('short_id')
-      .max('created as latest_created')
-      .where('group_id', groupId)
-      .groupBy('short_id')
 
     const query = Manuscript.query(trx)
       .select('m.*', raw('count(*) over () as "totalCount"'))
       .from(Manuscript.query(trx).as('m'))
-      .innerJoin(subQuery.as('sub'), 'm.short_id', 'sub.short_id')
-      .andWhere('m.created', '=', raw('sub.latest_created'))
       .whereNotNull('m.published')
       .where('m.group_id', groupId)
       .orderBy('m.published', 'desc')
+
+    if (!allVersions) {
+      const subQuery = Manuscript.query(trx)
+        .select('short_id')
+        .max('created as latest_created')
+        .where('group_id', groupId)
+        .whereNotNull('published')
+        .groupBy('short_id')
+
+      query
+        .innerJoin(subQuery.as('sub'), 'm.short_id', 'sub.short_id')
+        .andWhere('m.created', '=', raw('sub.latest_created'))
+    }
 
     if (startDate) query.where('m.published', '>=', new Date(startDate))
     if (limit) query.limit(limit)
@@ -1226,6 +1233,15 @@ class Manuscript extends BaseModel {
     )
   }
 
+  // Whether the submitter may start a new version: either the group always
+  // allows it, or an editor asked for a revision.
+  canSubmitterCreateNewVersion(activeConfig) {
+    return (
+      !!activeConfig.formData.submission?.allowAuthorsSubmitNewVersion ||
+      this.status === 'revise'
+    )
+  }
+
   async createNewVersion() {
     const { File } = require('@coko/server')
     const Config = require('../config/config.model')
@@ -1268,14 +1284,12 @@ class Manuscript extends BaseModel {
 
       const newVersion = await Manuscript.insert(
         {
-          ...omit(this, ['id', 'created', 'updated', 'decision']),
+          ...omit(this, ['id', 'created', 'updated', 'decision', 'published']),
           // All versions should be linked to one parent, original manuscript
           parentId: this.parentId || this.id,
-          status:
-            activeConfig.formData.submission.allowAuthorsSubmitNewVersion ||
-            this.status === 'revise'
-              ? 'revising'
-              : this.status,
+          status: this.canSubmitterCreateNewVersion(activeConfig)
+            ? 'revising'
+            : this.status,
           authorFeedback: {},
           meta: this.meta?.source
             ? {

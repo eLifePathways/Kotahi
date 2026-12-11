@@ -77,6 +77,7 @@ const ru = {
         daysAgo_few: '{{count}} дня назад',
         daysAgo_many: '{{count}} дней назад',
       },
+      dateAtTime: '{{date}} в {{time}}',
       recommendations: {
         Accept: 'Принять',
         Revise: 'Нуждается в исправлении',
@@ -393,11 +394,13 @@ const ru = {
       'Current version': 'Текущая версия',
       Team: 'Исполнители',
       Decision: 'Решение',
+      Reviews: 'Отзывы',
       'Manuscript text': 'Текст статьи',
       Metadata: 'Основные данные',
       'Tasks & Notifications': 'Задачи и уведомления',
       'COAR Notify Metadata': 'Метаданные COAR Notify',
       'Assign Editors': 'Назначить редактора',
+      assignedEditors: 'Назначенные редакторы',
       'Reviewer Status': 'Этап рецензирования',
       authorStatus: 'Статус автора',
       Version: 'Версия',
@@ -457,6 +460,9 @@ const ru = {
         Republish: 'Опубликовать Заново',
         Unpublish: 'Снять с Публикации',
         unpublishResponse: 'Рукопись была успешно снята с публикации',
+        publishedManuscript: 'Эта рукопись опубликована',
+        unpublishManuscriptToEdit:
+          'Редактирование ограничено. Чтобы внести изменения, сначала снимите рукопись с публикации.',
         postedTo: 'Опубликовано в {{stepLabel}}',
         errorPosting: 'Ошибка при публикации в {{stepLabel}}',
         publishedOn: 'Опубликовано {{date}}',
@@ -741,6 +747,9 @@ const ru = {
       hideDiscussionFromReviewers: 'Скрыть обсуждение только от рецензентов',
       Publishing: 'Публикация',
       Integrations: 'Интеграции',
+      cms: 'CMS',
+      generatePdfsOnPublish:
+        'Автоматически создавать PDF рукописей при публикации, если у рукописи есть содержимое',
       Hypothesis: 'Гипотезы',
       'Hypothesis API key': 'API-ключ для гипотез',
       'Hypothesis group id': 'ID группы гипотез',
@@ -1261,9 +1270,15 @@ const ru = {
       'get back to your submission': 'Вернуться назад',
       'Submit a new version': 'Отправить новую версию',
       submitVersionButton: 'Отправить новую версию',
+      newVersionNotAllowed:
+        'Для этой рукописи больше нельзя отправить новую версию. Обновите страницу, чтобы увидеть её текущий статус.',
+      newVersionFailed: 'Не удалось создать новую версию. Попробуйте ещё раз.',
       canModify:
         'Вы можете изменить и повторно отправить новую версию своей рукописи.',
       askedToRevise: `Вам было предложено <strong>пересмотреть</strong> свою рукопись: ознакомьтесь,пожалуйста, с приведенными ниже рецензиями и решением. Вы можете внести изменения и повторно отправить новый вариант рукописи. `,
+      publishedManuscript: 'Эта рукопись опубликована',
+      publishedManuscriptReadOnly:
+        'Редактирование ограничено, так как рукопись опубликована.',
       'Submitted info': 'Отправленная информация',
       Reviews: 'Рецензии',
       'No reviews to show': 'Нет рецензий для показа.',
