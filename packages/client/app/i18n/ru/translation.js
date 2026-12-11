@@ -747,6 +747,9 @@ const ru = {
       hideDiscussionFromReviewers: 'Скрыть обсуждение только от рецензентов',
       Publishing: 'Публикация',
       Integrations: 'Интеграции',
+      cms: 'CMS',
+      generatePdfsOnPublish:
+        'Автоматически создавать PDF рукописей при публикации, если у рукописи есть содержимое',
       Hypothesis: 'Гипотезы',
       'Hypothesis API key': 'API-ключ для гипотез',
       'Hypothesis group id': 'ID группы гипотез',

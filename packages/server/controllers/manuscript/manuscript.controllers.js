@@ -1319,7 +1319,10 @@ const publishManuscript = async (id, groupId) => {
     }
   }
 
-  if (manuscript.meta?.source) {
+  if (
+    activeConfig.formData.publishing.cms?.generatePdfsOnPublish &&
+    manuscript.meta?.source
+  ) {
     try {
       await pdfHandler(id)
     } catch (err) {

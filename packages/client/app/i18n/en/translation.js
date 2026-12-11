@@ -744,6 +744,9 @@ const en = {
       hideDiscussionFromReviewers: 'Hide discussion from reviewers only',
       Publishing: 'Publishing',
       Integrations: 'Integrations',
+      cms: 'CMS',
+      generatePdfsOnPublish:
+        'Automatically generate PDFs for manuscripts on publish, when there is manuscript content',
       Hypothesis: 'Hypothesis',
       'Hypothesis API key': 'Hypothesis API key',
       'Hypothesis group id': 'Hypothesis group id',

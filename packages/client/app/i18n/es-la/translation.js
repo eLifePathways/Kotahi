@@ -751,6 +751,9 @@ const esLa = {
       hideDiscussionFromReviewers: 'Ocultar la discusión solo a los revisores',
       Publishing: 'Publicación',
       Integrations: 'Integraciones',
+      cms: 'CMS',
+      generatePdfsOnPublish:
+        'Generar automáticamente PDF de los manuscritos al publicarlos, cuando haya contenido del manuscrito',
       Hypothesis: 'Hipótesis',
       'Hypothesis API key': 'Clave de API de Hipótesis',
       'Hypothesis group id': 'ID de Grupo de Hipótesis',

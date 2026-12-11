@@ -768,6 +768,9 @@ const fr = {
         'Masquer la discussion aux évaluateurs uniquement',
       Publishing: 'Publication',
       Integrations: 'Intégrations',
+      cms: 'CMS',
+      generatePdfsOnPublish:
+        "Générer automatiquement les PDF des manuscrits lors de la publication, lorsqu'il y a du contenu de manuscrit",
       Hypothesis: 'Hypothèse',
       'Hypothesis API key': 'Clé API Hypothèse',
       'Hypothesis group id': 'ID du groupe Hypothèse',
