@@ -76,6 +76,7 @@ const fr = {
         daysAgo: 'il y a {{count}} jour',
         daysAgo_plural: '{{count}} jours auparavant',
       },
+      dateAtTime: '{{date}} à {{time}}',
       recommendations: {
         Accept: 'Accepter',
         Revise: 'Réviser',
@@ -401,11 +402,13 @@ const fr = {
       'Current version': 'Version actuelle',
       Team: 'Équipe',
       Decision: 'Décision',
+      Reviews: 'Commentaires',
       'Manuscript text': 'Texte du manuscrit',
       Metadata: 'Métadonnées',
       'Tasks & Notifications': 'Tâches et notifications',
       'COAR Notify Metadata': 'Métadonnées COAR Notify',
       'Assign Editors': 'Attribuer des éditeurs',
+      assignedEditors: 'Éditeurs attribués',
       'Reviewer Status': 'Statut du réviseur',
       authorStatus: "Statut d'auteur",
       Version: 'Version',
@@ -466,6 +469,9 @@ const fr = {
         Republish: 'Republier',
         Unpublish: 'Dépublier',
         unpublishResponse: 'Le manuscrit a été dépublié avec succès',
+        publishedManuscript: 'Ce manuscrit a été publié',
+        unpublishManuscriptToEdit:
+          "Les modifications sont restreintes. Pour apporter des changements, dépubliez d'abord le manuscrit.",
         postedTo: 'Publié sur {{stepLabel}}',
         errorPosting: 'Erreur de publication sur {{stepLabel}}',
         publishedOn: 'Cette soumission a été publiée le {{date}}',
@@ -762,6 +768,9 @@ const fr = {
         'Masquer la discussion aux évaluateurs uniquement',
       Publishing: 'Publication',
       Integrations: 'Intégrations',
+      cms: 'CMS',
+      generatePdfsOnPublish:
+        "Générer automatiquement les PDF des manuscrits lors de la publication, lorsqu'il y a du contenu de manuscrit",
       Hypothesis: 'Hypothèse',
       'Hypothesis API key': 'Clé API Hypothèse',
       'Hypothesis group id': 'ID du groupe Hypothèse',
@@ -1290,10 +1299,17 @@ const fr = {
       'get back to your submission': 'revenir à votre soumission',
       'Submit a new version': 'Soumettre une nouvelle version',
       submitVersionButton: 'Soumettre une nouvelle version...',
+      newVersionNotAllowed:
+        'Ce manuscrit ne peut plus recevoir de nouvelle version. Veuillez actualiser la page pour voir son statut actuel.',
+      newVersionFailed:
+        "La nouvelle version n'a pas pu être créée. Veuillez réessayer.",
       canModify:
         'Vous pouvez modifier et resoumettre une nouvelle version de votre manuscrit.',
       askedToRevise:
         'Il vous a été demandé de <strong>réviser</strong> votre manuscrit ; consultez les évaluations et la décision ci-dessous. Vous pouvez modifier et resoumettre une nouvelle version de votre manuscrit.',
+      publishedManuscript: 'Ce manuscrit a été publié',
+      publishedManuscriptReadOnly:
+        'Les modifications sont restreintes car ce manuscrit a été publié.',
       'Submitted info': 'Informations soumises',
       Reviews: 'Avis',
       'No reviews to show': 'Aucun avis à afficher.',

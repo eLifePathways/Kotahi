@@ -447,8 +447,8 @@ const DecisionPage = () => {
       },
     })
 
-  const unpublish = (versionId, manuscriptDelta) =>
-    doUpdateManuscript({
+  const unpublish = async (versionId, manuscriptDelta) => {
+    const res = await doUpdateManuscript({
       variables: {
         id: versionId,
         input: JSON.stringify({
@@ -458,6 +458,9 @@ const DecisionPage = () => {
         }),
       },
     })
+    await refetchData()
+    return res
+  }
 
   const updateReview = async (reviewId, reviewData, id) => {
     doUpdateReview({

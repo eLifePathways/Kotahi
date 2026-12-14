@@ -11,8 +11,8 @@ export const CONVERT_TO_JATS = gql`
 `
 
 export const CONVERT_TO_PDF = gql`
-  query ConvertToPdf($manuscriptId: String!, $useHtml: Boolean) {
-    convertToPdf(manuscriptId: $manuscriptId, useHtml: $useHtml) {
+  query ConvertToPdf($manuscriptId: String!) {
+    convertToPdf(manuscriptId: $manuscriptId) {
       pdfUrl
     }
   }

@@ -76,6 +76,7 @@ const en = {
         daysAgo: '{{count}} day ago',
         daysAgo_plural: '{{count}} days ago',
       },
+      dateAtTime: '{{date}}, at {{time}}',
       recommendations: {
         Accept: 'Accept',
         Revise: 'Revise',
@@ -388,12 +389,14 @@ const en = {
       'Current version': 'Current version',
       Team: 'Team',
       Decision: 'Decision',
+      Reviews: 'Reviews',
       'Manuscript text': 'Manuscript text',
       'read-only': ' (read-only)',
       Metadata: 'Metadata',
       'Tasks & Notifications': 'Tasks & Notifications',
       'COAR Notify Metadata': 'COAR Notify Metadata',
       'Assign Editors': 'Assign Editors',
+      assignedEditors: 'Assigned editors',
       'Reviewer Status': 'Reviewer Status',
       authorStatus: 'Author Status',
       Version: 'Version',
@@ -451,6 +454,9 @@ const en = {
         Republish: 'Republish',
         Unpublish: 'Unpublish',
         unpublishResponse: 'The manuscript has been unpublished successfully',
+        publishedManuscript: 'This manuscript has been published',
+        unpublishManuscriptToEdit:
+          'Edits have been restricted. In order to make changes, first unpublish the manuscript.',
         postedTo: 'Posted to {{stepLabel}}',
         errorPosting: 'Error posting to {{stepLabel}}',
         publishedOn: 'This submission was published on {{date}}',
@@ -738,6 +744,9 @@ const en = {
       hideDiscussionFromReviewers: 'Hide discussion from reviewers only',
       Publishing: 'Publishing',
       Integrations: 'Integrations',
+      cms: 'CMS',
+      generatePdfsOnPublish:
+        'Automatically generate PDFs for manuscripts on publish, when there is manuscript content',
       Hypothesis: 'Hypothesis',
       'Hypothesis API key': 'Hypothesis API key',
       'Hypothesis group id': 'Hypothesis group id',
@@ -1244,11 +1253,18 @@ const en = {
       'get back to your submission': 'get back to your submission',
       'Submit a new version': 'Submit a new version',
       submitVersionButton: 'Submit a new version...',
+      newVersionNotAllowed:
+        'This manuscript can no longer take a new version. Please refresh the page to see its current status.',
+      newVersionFailed:
+        'The new version could not be created. Please try again.',
       canModify:
         'You can modify and resubmit a new version of your manuscript.',
       askedToRevise: `You have been asked to <strong>revise</strong> your manuscript;
               see the reviews and decision below. You may modify and resubmit a
               new version of your manuscript.`,
+      publishedManuscript: 'This manuscript has been published',
+      publishedManuscriptReadOnly:
+        'Edits have been restricted because this manuscript has been published.',
       'Submitted info': 'Submitted info',
       Reviews: 'Reviews',
       'No reviews to show': 'No reviews to show.',

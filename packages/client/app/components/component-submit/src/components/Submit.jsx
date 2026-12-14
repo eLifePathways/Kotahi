@@ -6,6 +6,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { set, debounce } from 'lodash'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 import { th } from '@coko/client'
 import { ConfigContext } from '../../../config/src'
 import DecisionAndReviews from './DecisionAndReviews'
@@ -21,6 +22,7 @@ import {
   Manuscript,
   ErrorBoundary,
   SectionContent,
+  PublishedAlert,
 } from '../../../shared'
 
 // TODO: Improve the import, perhaps a shared component?
@@ -80,6 +82,11 @@ const Submit = ({
   onDiscussionVisibilityChange,
 }) => {
   const config = useContext(ConfigContext)
+  const location = useLocation()
+
+  // The evaluation flow edits and republishes published manuscripts
+  const isEvaluation = location.pathname.includes('/evaluation')
+  const isGroupAdmin = currentUser.groupRoles.includes('groupAdmin')
 
   const channelData = chatProps?.channelsData?.find(
     channel => channel?.channelId === channelId,
@@ -117,11 +124,14 @@ const Submit = ({
   }, [versions.length])
 
   versions.forEach(({ manuscript: version, label }, index) => {
+    const isLockedByPublishing =
+      index === 0 && !!version.published && !isEvaluation
+
     const userCanEditManuscriptAndFormData =
       index === 0 &&
+      !isLockedByPublishing &&
       (['new', 'revising'].includes(version.status) ||
-        (currentUser.groupRoles.includes('groupAdmin') &&
-          version.status !== 'rejected'))
+        (isGroupAdmin && version.status !== 'rejected'))
 
     const editorSection = {
       content: (
@@ -220,6 +230,7 @@ const Submit = ({
     decisionSections.push({
       content: (
         <>
+          {isLockedByPublishing && <PublishedAlert isAdmin={isGroupAdmin} />}
           {['preprint2'].includes(config.instanceName) && (
             <AssignEditorsReviewers
               AssignEditor={AssignEditor}

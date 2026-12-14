@@ -3,6 +3,7 @@ import Review from '../review/review.model'
 import User from '../user/user.model'
 import Team from '../team/team.model'
 import Channel from '../channel/channel.model'
+import Config from '../config/config.model'
 
 type Options = { trx?: Transaction }
 
@@ -38,9 +39,9 @@ declare class Manuscript extends BaseModel {
   authors: Record<string, unknown>[] | null
   meta: ManuscriptMeta
   submission: any
-  submittedDate: string | Record<string, unknown> | null
+  submittedDate: string | Date | null
   submitterId: string | null
-  published: string | Record<string, unknown> | null
+  published: string | Date | null
   evaluationsHypothesisMap: any
   isImported: boolean | null
   importSource: string | null
@@ -56,6 +57,7 @@ declare class Manuscript extends BaseModel {
   getDecisions(options?: Options): Promise<Review[]>
   getManuscriptAuthor(options?: Options): Promise<User | null>
   getManuscriptEditor(options?: Options): Promise<User | null>
+  canSubmitterCreateNewVersion(activeConfig: Config): boolean
   createNewVersion(): Promise<Manuscript>
 
   static assignRole(
@@ -213,7 +215,12 @@ declare class Manuscript extends BaseModel {
   static findNonHiddenFirstVersions(options?: Options): Promise<Manuscript[]>
   static findPublishedLatestVersions(
     groupId: string,
-    params?: { startDate?: string; limit?: number; offset?: number },
+    params?: {
+      startDate?: string
+      limit?: number
+      offset?: number
+      allVersions?: boolean
+    },
     options?: Options,
   ): Promise<(Manuscript & { totalCount: string })[]>
   static findPublishedInGroup(

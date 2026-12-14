@@ -217,7 +217,7 @@ const makeZipFile = async (manuscriptId, jats) => {
 
   const { url } = downloadReadyZipFile.storedObjects[0]
 
-  await fsPromised.rmdir('tmp', { recursive: true })
+  await fsPromised.rm('tmp', { recursive: true, force: true })
 
   return { link: url, jats: cleanedSource } // returns link to where the ZIP file is.
 }

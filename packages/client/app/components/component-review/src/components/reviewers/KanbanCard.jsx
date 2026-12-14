@@ -93,7 +93,7 @@ const KanbanCard = ({
   status,
   reviewForm,
   review,
-  isCurrentVersion,
+  readOnly,
   updateSharedStatusForInvitedReviewer,
   updateTeamMember,
   updateCollaborativeTeamMember,
@@ -120,7 +120,7 @@ const KanbanCard = ({
         manuscriptId={manuscript.id}
         manuscriptShortId={manuscript.shortId}
         onClose={() => setOpen(false)}
-        readOnly={!isCurrentVersion}
+        readOnly={readOnly}
         removeAuthor={removeAuthor}
         removeInvitation={removeInvitation}
         removeReviewer={removeReviewer}
@@ -188,6 +188,7 @@ KanbanCard.propTypes = {
     }),
   }).isRequired,
   isInvitation: PropTypes.bool.isRequired,
+  readOnly: PropTypes.bool,
 }
 
 export default KanbanCard

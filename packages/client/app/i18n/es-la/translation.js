@@ -76,6 +76,7 @@ const esLa = {
         daysAgo: 'hace {{count}} día',
         daysAgo_plural: 'hace {{count}} días',
       },
+      dateAtTime: '{{date}} a las {{time}}',
       recommendations: {
         Accept: 'Aceptar',
         Revise: 'Revisar',
@@ -393,11 +394,13 @@ const esLa = {
       'Current version': 'Versión Actual',
       Team: 'Equipo',
       Decision: 'Decisión',
+      Reviews: 'Reseñas',
       'Manuscript text': 'Texto del Manuscrito',
       Metadata: 'Metadatos',
       'Tasks & Notifications': 'Tareas y Notificaciones',
       'COAR Notify Metadata': 'Metadatos de COAR Notify',
       'Assign Editors': 'Asignar Editores',
+      assignedEditors: 'Editores asignados',
       'Reviewer Status': 'Estado del Revisor',
       authorStatus: 'Estado del autor',
       Version: 'Versión',
@@ -457,6 +460,9 @@ const esLa = {
         Republish: 'Volver a Publicar',
         Unpublish: 'Despublicar',
         unpublishResponse: 'El manuscrito ha sido despublicado con éxito',
+        publishedManuscript: 'Este manuscrito ha sido publicado',
+        unpublishManuscriptToEdit:
+          'Las ediciones están restringidas. Para realizar cambios, primero despublique el manuscrito.',
         postedTo: 'Publicado en {{stepLabel}}',
         errorPosting: 'Error al publicar en {{stepLabel}}',
         publishedOn: 'Esta presentación se publicó el {{date}}',
@@ -745,6 +751,9 @@ const esLa = {
       hideDiscussionFromReviewers: 'Ocultar la discusión solo a los revisores',
       Publishing: 'Publicación',
       Integrations: 'Integraciones',
+      cms: 'CMS',
+      generatePdfsOnPublish:
+        'Generar automáticamente PDF de los manuscritos al publicarlos, cuando haya contenido del manuscrito',
       Hypothesis: 'Hipótesis',
       'Hypothesis API key': 'Clave de API de Hipótesis',
       'Hypothesis group id': 'ID de Grupo de Hipótesis',
@@ -1269,11 +1278,18 @@ const esLa = {
       'get back to your submission': 'volver a su envío',
       'Submit a new version': 'Enviar una nueva versión',
       submitVersionButton: 'Enviar una nueva versión...',
+      newVersionNotAllowed:
+        'Ya no se puede enviar una nueva versión de este manuscrito. Actualiza la página para ver su estado actual.',
+      newVersionFailed:
+        'No se pudo crear la nueva versión. Inténtalo de nuevo.',
       canModify:
         'Puede modificar y volver a enviar una nueva versión de su manuscrito.',
       askedToRevise: `Se le ha solicitado <strong>revisar</strong> su manuscrito;
                   consulte las revisiones y la decisión a continuación. Puede modificar y volver a enviar una
                   nueva versión de su manuscrito.`,
+      publishedManuscript: 'Este manuscrito ha sido publicado',
+      publishedManuscriptReadOnly:
+        'Las ediciones están restringidas porque este manuscrito ha sido publicado.',
       'Submitted info': 'Información Enviada',
       Reviews: 'Revisiones',
       'No reviews to show': 'No hay revisiones para mostrar.',
