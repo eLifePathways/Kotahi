@@ -6,6 +6,17 @@
 
 #### Bug fixes
 
+### Version 2026.12.14-0
+
+#### Features
+* Published manuscripts for `journal` and `prc` workflows are now locked from editing, to standardise available data to third party consumers. 
+* If a publication has editable manuscript text, a PDF is automatically generated on publish. This can be disabled in Configuration > Integrations and Publishing Endpoints > Publishing > CMS > Automatically generate PDFs for manuscripts on publish, when there is manuscript content.
+* These changes ensure that all data is in sync for a published manuscript.
+
+#### Bug fixes
+* Addressed an issue where new versions would be marked as "published".
+* Fixed a bug when generating PDFs.
+
 ### Version 2026.11.30-0
 
 #### Features
