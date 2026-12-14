@@ -31,13 +31,21 @@ const copyFile = promisify(fs.copyFile)
 
 const randomBytes = promisify(crypto.randomBytes)
 
-const { clientId, clientSecret, port, protocol, host } = config.get('pagedjs')
+// Read when needed rather than at import, as config may not be initialised yet
+const getPagedJsConfig = () => {
+  const { clientId, clientSecret, port, protocol, host } = config.get('pagedjs')
 
-const serverUrl = `${protocol}://${host}${port ? `:${port}` : ''}`
+  return {
+    clientId,
+    clientSecret,
+    serverUrl: `${protocol}://${host}${port ? `:${port}` : ''}`,
+  }
+}
 
 let pagedJsAccessToken = '' // maybe this should be saved somewhere?
 
 const serviceHandshake = async () => {
+  const { clientId, clientSecret, serverUrl } = getPagedJsConfig()
   const buff = Buffer.from(`${clientId}:${clientSecret}`, 'utf8')
   const base64data = buff.toString('base64')
 
@@ -181,6 +189,8 @@ const pdfHandler = async manuscriptId => {
   form.append('zip', fs.createReadStream(`${zipPath}`))
 
   const filename = `${raw.toString('hex')}_${manuscriptId}.pdf`
+
+  const { serverUrl } = getPagedJsConfig()
 
   return new Promise((resolve, reject) => {
     axios({
