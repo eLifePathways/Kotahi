@@ -90,6 +90,12 @@ const seedConfig = async (group, instanceName, index, options) => {
           },
         }
 
+  // PRC and journal instances generate PDFs for the CMS on publish by default
+  const publishingWithCmsPdfs = {
+    ...publishing,
+    cms: { generatePdfsOnPublish: true },
+  }
+
   const notification = {
     eventsConfig,
   }
@@ -257,7 +263,7 @@ const seedConfig = async (group, instanceName, index, options) => {
               allowAuthorUploadWithForm: true,
             },
           },
-          publishing,
+          publishing: publishingWithCmsPdfs,
           production,
           taskManager: {
             teamTimezone: process.env.TEAM_TIMEZONE || 'Etc/UTC',
@@ -319,7 +325,7 @@ const seedConfig = async (group, instanceName, index, options) => {
               allowAuthorUploadWithForm: true,
             },
           },
-          publishing,
+          publishing: publishingWithCmsPdfs,
           production,
           taskManager: {
             teamTimezone: process.env.TEAM_TIMEZONE || 'Etc/UTC',
@@ -383,7 +389,7 @@ const seedConfig = async (group, instanceName, index, options) => {
               allowAuthorUploadWithForm: true,
             },
           },
-          publishing,
+          publishing: publishingWithCmsPdfs,
           production,
           taskManager: {
             teamTimezone: process.env.TEAM_TIMEZONE || 'Etc/UTC',

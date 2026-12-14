@@ -25,6 +25,7 @@ vi.mock('../../channel.controllers', () => ({
 // eslint-disable-next-line import/first
 import {
   addReviewer,
+  createNewVersion,
   makeDecision,
   removeReviewer,
   reviewerResponse,
@@ -282,6 +283,95 @@ describe('manuscript.controllers events', () => {
         manuscriptId: revisionManuscript.id,
         shortId: revisionManuscript.shortId,
       })
+    })
+  })
+
+  describe('createNewVersion', () => {
+    const setUp = async ({
+      allowAuthorsSubmitNewVersion,
+      status,
+    }: {
+      allowAuthorsSubmitNewVersion: boolean
+      status: string
+    }): Promise<{
+      manuscript: Manuscript
+      submitter: User
+      countVersions: () => Promise<number>
+    }> => {
+      const group = await Group.insert({})
+
+      await Config.insert({
+        groupId: group.id,
+        active: true,
+        formData: { submission: { allowAuthorsSubmitNewVersion } },
+      })
+
+      const submitter = await User.insert({})
+
+      const manuscript = await Manuscript.createNewManuscript({
+        groupId: group.id,
+        submitterId: submitter.id,
+        status,
+        submission: {},
+        meta: {},
+      })
+
+      const countVersions = async (): Promise<number> =>
+        (await Manuscript.find({ parentId: manuscript.id })).totalCount
+
+      return { manuscript, submitter, countVersions }
+    }
+
+    it('stops the submitter when the config disallows it and no revision was asked for', async () => {
+      const { manuscript, submitter, countVersions } = await setUp({
+        allowAuthorsSubmitNewVersion: false,
+        status: 'accepted',
+      })
+
+      await expect(
+        createNewVersion(manuscript.id, submitter.id),
+      ).rejects.toMatchObject({
+        extensions: { code: 'NEW_VERSION_NOT_ALLOWED' },
+      })
+
+      expect(await countVersions()).toBe(0)
+    })
+
+    it('lets the submitter through after a revise decision', async () => {
+      const { manuscript, submitter, countVersions } = await setUp({
+        allowAuthorsSubmitNewVersion: false,
+        status: 'revise',
+      })
+
+      const version = await createNewVersion(manuscript.id, submitter.id)
+
+      expect(version.status).toBe('revising')
+      expect(await countVersions()).toBe(1)
+    })
+
+    it('lets the submitter through when the config always allows it', async () => {
+      const { manuscript, submitter, countVersions } = await setUp({
+        allowAuthorsSubmitNewVersion: true,
+        status: 'accepted',
+      })
+
+      await createNewVersion(manuscript.id, submitter.id)
+
+      expect(await countVersions()).toBe(1)
+    })
+
+    it('does not limit users other than the submitter', async () => {
+      const { manuscript, countVersions } = await setUp({
+        allowAuthorsSubmitNewVersion: false,
+        status: 'accepted',
+      })
+
+      const editor = await User.insert({})
+
+      const version = await createNewVersion(manuscript.id, editor.id)
+
+      expect(version.status).toBe('accepted')
+      expect(await countVersions()).toBe(1)
     })
   })
 })

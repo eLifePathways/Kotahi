@@ -533,6 +533,97 @@ describe('Config Migrations', () => {
     })
   })
 
+  describe('default generate PDFs on publish', () => {
+    const MIGRATION = '1797002672-default-generate-pdfs-on-publish.ts'
+    const MIGRATION_BEFORE =
+      '1796290387-clear-copied-version-published-dates.ts'
+
+    const hypothesis = { apiKey: null, group: null }
+
+    const insertConfig = async (
+      formData: Record<string, unknown>,
+    ): Promise<Config> => {
+      const group = await Group.insert({})
+      return Config.insert({ active: true, groupId: group.id, formData })
+    }
+
+    beforeEach(async () => {
+      await migrationManager.migrate({ to: MIGRATION_BEFORE })
+    })
+
+    it.each(['prc', 'journal'])(
+      'turns the flag on for %s configs and keeps the other publishing settings',
+      async instanceName => {
+        const { id } = await insertConfig({
+          instanceName,
+          publishing: { hypothesis },
+        })
+
+        await migrationManager.migrate({ to: MIGRATION })
+
+        expect((await Config.findById(id)).formData.publishing).toEqual({
+          hypothesis,
+          cms: { generatePdfsOnPublish: true },
+        })
+      },
+    )
+
+    it('adds the publishing settings when a config has none', async () => {
+      const { id } = await insertConfig({ instanceName: 'journal' })
+
+      await migrationManager.migrate({ to: MIGRATION })
+
+      expect((await Config.findById(id)).formData.publishing).toEqual({
+        cms: { generatePdfsOnPublish: true },
+      })
+    })
+
+    it('keeps a flag that was already turned off', async () => {
+      const { id } = await insertConfig({
+        instanceName: 'prc',
+        publishing: { cms: { generatePdfsOnPublish: false } },
+      })
+
+      await migrationManager.migrate({ to: MIGRATION })
+
+      expect(
+        (await Config.findById(id)).formData.publishing.cms
+          .generatePdfsOnPublish,
+      ).toBe(false)
+    })
+
+    it.each(['preprint1', 'preprint2'])(
+      'leaves %s configs alone',
+      async instanceName => {
+        const formData = { instanceName, publishing: { hypothesis } }
+        const { id } = await insertConfig(formData)
+
+        await migrationManager.migrate({ to: MIGRATION })
+
+        expect((await Config.findById(id)).formData).toEqual(formData)
+      },
+    )
+
+    it('removes the flag on rollback', async () => {
+      const prc = await insertConfig({
+        instanceName: 'prc',
+        publishing: { hypothesis },
+      })
+
+      const journal = await insertConfig({ instanceName: 'journal' })
+
+      await migrationManager.migrate({ to: MIGRATION })
+      await migrationManager.rollback({ step: 1 })
+
+      expect((await Config.findById(prc.id)).formData.publishing).toEqual({
+        hypothesis,
+      })
+      expect((await Config.findById(journal.id)).formData.publishing).toEqual(
+        {},
+      )
+    })
+  })
+
   it('removes the deprecated COAR Notify IP allow list', async () => {
     await migrationManager.migrate({
       to: '1791456947-change-default-brand-colours.ts',

@@ -176,8 +176,8 @@ const resolvers = {
       return submitAuthorProofingFeedback(id, input, ctx.userId)
     },
 
-    async createNewVersion(_, { id }) {
-      return createNewVersion(id)
+    async createNewVersion(_, { id }, ctx) {
+      return createNewVersion(id, ctx.userId)
     },
 
     async submitManuscript(_, { id, input }, ctx) {
@@ -318,7 +318,7 @@ const resolvers = {
 
     async manuscriptsPublishedSinceDate(
       _,
-      { startDate, limit, offset, groupName },
+      { startDate, limit, offset, groupName, allVersions },
       ctx,
     ) {
       return manuscriptsPublishedSinceDate(
@@ -327,6 +327,7 @@ const resolvers = {
         offset,
         groupName,
         ctx.req.headers['group-id'],
+        allVersions,
       )
     },
 

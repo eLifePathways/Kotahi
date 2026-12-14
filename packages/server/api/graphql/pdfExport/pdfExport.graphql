@@ -1,5 +1,5 @@
 extend type Query {
-  convertToPdf(manuscriptId: String!, useHtml: Boolean): ConvertToPdfType
+  convertToPdf(manuscriptId: String!): ConvertToPdfType
   builtCss: BuiltCssType
 }
 

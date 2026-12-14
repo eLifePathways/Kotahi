@@ -1,4 +1,5 @@
 import { merge, cloneDeep } from 'lodash'
+import i18next from 'i18next'
 import en from './en/translation'
 import esLa from './es-la/translation'
 import fr from './fr/translation'
@@ -41,13 +42,49 @@ const getResources = (groupName, groupTranslationOverrides = {}) => {
   return merge(cloneDeep(baseTranslations), translationOverrides.resources)
 }
 
+/**
+ * Format a date (and optionally its time) in the given locale's own style.
+ * `lng` is the i18next language whose `common.dateAtTime` joins date and time.
+ */
+const makeFormatDate =
+  (locale, lng = locale) =>
+  (date, time = false, withSeconds = true) => {
+    const newDate = typeof date === 'object' ? date : new Date(date)
+    const dateStr = newDate.toLocaleDateString(locale)
+
+    if (!time) return dateStr
+
+    const timeStr = newDate.toLocaleTimeString(locale, {
+      timeStyle: withSeconds ? 'medium' : 'short',
+    })
+
+    return i18next.t('common.dateAtTime', {
+      lng,
+      date: dateStr,
+      time: timeStr,
+      interpolation: { escapeValue: false },
+    })
+  }
+
 const getLanguagesLabels = groupName => {
   const translationOverrides = getTranslationOverrides(groupName)
 
   return [
-    { value: 'en', label: 'English' },
-    { value: 'es-LA', label: 'Español Latinoamericano' },
-    { value: 'fr', label: 'Français' },
+    {
+      value: 'en',
+      label: 'English',
+      funcs: { formatDate: makeFormatDate('en-GB', 'en') },
+    },
+    {
+      value: 'es-LA',
+      label: 'Español Latinoamericano',
+      funcs: { formatDate: makeFormatDate('es-LA') },
+    },
+    {
+      value: 'fr',
+      label: 'Français',
+      funcs: { formatDate: makeFormatDate('fr') },
+    },
     {
       value: 'ru-RU',
       label: 'Русский',
@@ -67,22 +104,7 @@ const getLanguagesLabels = groupName => {
       ],
       dateFormat: 'dd.MM.yyyy',
       funcs: {
-        formatDate: (date, time = false, withSeconds = true) => {
-          let newDate = date
-
-          if (typeof date !== 'object') {
-            newDate = new Date(date)
-          }
-
-          let dateStr = newDate.toLocaleDateString('ru-RU')
-
-          if (time) dateStr += ` ${newDate.toLocaleTimeString('ru-RU')}`
-
-          if (!!time && !withSeconds)
-            dateStr = dateStr.substring(0, dateStr.length - 3)
-
-          return dateStr
-        },
+        formatDate: makeFormatDate('ru-RU'),
         convertTimestampToDateString: (date, month, pad) => {
           const day = date.getDate()
           const year = date.getFullYear()

@@ -14,11 +14,6 @@ const getSimplifiedTitle = title => {
   return trimmed || 'title'
 }
 
-const useHtml = false
-
-// If this is set to TRUE, we generate HTML and send back the HTML address instead of the PDF address
-// This is a temporary measure, though it's useful to test what's coming out.
-
 const DownloadPdfComponent = ({ manuscript, resetMakingPdf }) => {
   const [downloading, setDownloading] = React.useState(false)
   const [modalIsOpen, setModalIsOpen] = React.useState(true)
@@ -27,7 +22,6 @@ const DownloadPdfComponent = ({ manuscript, resetMakingPdf }) => {
     fetchPolicy: 'network-only',
     variables: {
       manuscriptId: manuscript.id,
-      useHtml,
     },
   })
 
@@ -37,31 +31,15 @@ const DownloadPdfComponent = ({ manuscript, resetMakingPdf }) => {
     const { pdfUrl } = data.convertToPdf // this is the relative url, like "uploads/filename.pdf"
     // console.log(pdfUrl)
 
-    if (useHtml) {
-      // use this to open the PDF in a new tab:
-      const pdfWindow = window.open(`/${pdfUrl}`)
-      pdfWindow.print()
-    } else {
-      const newWin = window.open(`${pdfUrl}`)
+    const newWin = window.open(`${pdfUrl}`)
 
-      if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
-        // if popups are blocked, try downloading it instead.
-        const link = document.createElement('a')
-        link.href = `${pdfUrl}`
-        link.download = `${getSimplifiedTitle(
-          manuscript.submission.$title,
-        )}.pdf`
-        link.target = '_blank'
-        link.click()
-      }
-      // use this code for downloading the PDF:
-
-      // const link = document.createElement('a')
-      // link.href = `/${pdfUrl}`
-      // link.download = `${manuscript.submission.$title || 'title'}.pdf`
-      // link.click()
-
-      // console.log(`Downloading ${link.download}`)
+    if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
+      // if popups are blocked, try downloading it instead.
+      const link = document.createElement('a')
+      link.href = `${pdfUrl}`
+      link.download = `${getSimplifiedTitle(manuscript.submission.$title)}.pdf`
+      link.target = '_blank'
+      link.click()
     }
 
     // For Firefox it is necessary to delay revoking the ObjectURL.

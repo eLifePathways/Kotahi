@@ -453,6 +453,7 @@ const userFragmentFields = `
   }
   decision
   status
+  published
   authorFeedback {
     text
     fileIds

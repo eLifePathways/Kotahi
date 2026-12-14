@@ -1,6 +1,7 @@
 // #region import
 const { chunk, orderBy, uniqBy, flatten } = require('lodash')
 const axios = require('axios')
+const { GraphQLError } = require('graphql')
 
 const { File, logger, useTransaction } = require('@coko/server')
 
@@ -119,6 +120,7 @@ const {
 
 const { applyTemplate, generateCss } = require('../../utils/applyTemplate')
 const { decrypt } = require('../../utils/encryptDecryptUtils')
+const { pdfHandler } = require('../pdfExport.controllers')
 
 // #endregion import
 
@@ -264,8 +266,20 @@ const authorFeedback = async manuscript => {
   return manuscript.authorFeedback || {}
 }
 
-const createNewVersion = async id => {
+const createNewVersion = async (id, userId) => {
   const manuscript = await Manuscript.findById(id)
+
+  // verify if the submitter can still create a new version
+  if (userId && userId === manuscript.submitterId) {
+    const activeConfig = await Config.getActive(manuscript.groupId)
+
+    if (!manuscript.canSubmitterCreateNewVersion(activeConfig)) {
+      throw new GraphQLError(
+        'A new version cannot be submitted for this manuscript',
+        { extensions: { code: 'NEW_VERSION_NOT_ALLOWED' } },
+      )
+    }
+  }
 
   seekEvent('manuscript-new-version', {
     manuscript,
@@ -808,6 +822,7 @@ const manuscriptsPublishedSinceDate = async (
   offset,
   groupName,
   groupIdFromHeader,
+  allVersions = false,
 ) => {
   const { result: groups } = await Group.find({ isArchived: false })
   let group = null
@@ -822,6 +837,7 @@ const manuscriptsPublishedSinceDate = async (
     startDate,
     limit,
     offset,
+    allVersions: !!allVersions,
   })
 }
 
@@ -1300,6 +1316,18 @@ const publishManuscript = async (id, groupId) => {
         succeeded: false,
         errorMessage: err.message,
       })
+    }
+  }
+
+  if (
+    activeConfig.formData.publishing.cms?.generatePdfsOnPublish &&
+    manuscript.meta?.source
+  ) {
+    try {
+      await pdfHandler(id)
+    } catch (err) {
+      logger.error(err)
+      // no steps, as we are generating for CMS
     }
   }
 

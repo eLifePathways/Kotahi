@@ -33,12 +33,14 @@ extend type Query {
 
   """
   Get published manuscripts with irrelevant fields stripped out. Optionally, you can specify a startDate and/or limit.
+  By default only the latest published version of each manuscript is returned; set allVersions to get every published version.
   """
   manuscriptsPublishedSinceDate(
     startDate: DateTime
     limit: Int
     offset: Int
     groupName: String
+    allVersions: Boolean
   ): [PublishedManuscript!]!
   """
   Get a published manuscript by ID, or null if this manuscript is not published or not found
@@ -287,6 +289,8 @@ A simplified Manuscript object containing only relevant fields for publishing
 type PublishedManuscript {
   id: ID!
   shortId: Int!
+  parentId: ID
+  created: DateTime!
   files: [File]
   status: String
   meta: ManuscriptMeta

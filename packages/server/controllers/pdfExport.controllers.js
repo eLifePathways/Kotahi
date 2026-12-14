@@ -9,12 +9,7 @@ const axios = require('axios')
 const { promisify } = require('util')
 const { config } = require('@coko/server')
 
-const {
-  createFile,
-  File,
-  fileStorage,
-  tempFolderPath,
-} = require('@coko/server')
+const { createFile, File, fileStorage } = require('@coko/server')
 
 const { ArticleTemplate, Config, Manuscript } = require('../models')
 const { applyTemplate, generateCss } = require('../utils/applyTemplate')
@@ -36,13 +31,21 @@ const copyFile = promisify(fs.copyFile)
 
 const randomBytes = promisify(crypto.randomBytes)
 
-const { clientId, clientSecret, port, protocol, host } = config.get('pagedjs')
+// Read when needed rather than at import, as config may not be initialised yet
+const getPagedJsConfig = () => {
+  const { clientId, clientSecret, port, protocol, host } = config.get('pagedjs')
 
-const serverUrl = `${protocol}://${host}${port ? `:${port}` : ''}`
+  return {
+    clientId,
+    clientSecret,
+    serverUrl: `${protocol}://${host}${port ? `:${port}` : ''}`,
+  }
+}
 
 let pagedJsAccessToken = '' // maybe this should be saved somewhere?
 
 const serviceHandshake = async () => {
+  const { clientId, clientSecret, serverUrl } = getPagedJsConfig()
   const buff = Buffer.from(`${clientId}:${clientSecret}`, 'utf8')
   const base64data = buff.toString('base64')
 
@@ -187,6 +190,8 @@ const pdfHandler = async manuscriptId => {
 
   const filename = `${raw.toString('hex')}_${manuscriptId}.pdf`
 
+  const { serverUrl } = getPagedJsConfig()
+
   return new Promise((resolve, reject) => {
     axios({
       method: 'post',
@@ -223,7 +228,7 @@ const pdfHandler = async manuscriptId => {
         const printReadyPdfFile = await getFileWithUrl(createdFile)
         const { url } = printReadyPdfFile.storedObjects[0]
 
-        await fsPromised.rmdir(dirName, { recursive: true })
+        await fsPromised.rm(dirName, { recursive: true, force: true })
         resolve(url)
       })
       .catch(async err => {
@@ -250,32 +255,6 @@ const pdfHandler = async manuscriptId => {
   })
 }
 
-const htmlHandler = async manuscriptId => {
-  const articleData = await getManuscriptById(manuscriptId)
-  const groupData = await getGroupAssets(articleData.groupId)
-
-  const raw = await randomBytes(16)
-  const filename = `${raw.toString('hex')}_${manuscriptId}.html`
-
-  const templatedHtml = await applyTemplate({ articleData, groupData })
-
-  const css = await generateCss()
-
-  const outHtml = templatedHtml
-    .replace('</body>', `<style>${css}</style></body>`)
-    .replace(
-      '<body>',
-      `<body><div class="disclaimer">Please note: this HTML is formatted for the page, not for the screen! Print this to a PDF, where the styling will display correctly (and this message will not be visible).</div>`,
-    )
-
-  const tempPath = path.join(tempFolderPath, filename)
-
-  await fsPromised.appendFile(`${tempFolderPath}/${filename}`, outHtml)
-
-  return `${tempPath}`
-}
-
 module.exports = {
-  htmlHandler,
   pdfHandler,
 }

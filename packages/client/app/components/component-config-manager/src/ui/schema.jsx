@@ -3384,6 +3384,17 @@ export const generateSchemas = ({
           type: 'object',
           title: t('configPage.Publishing'),
           properties: {
+            cms: {
+              type: 'object',
+              title: t('configPage.cms'),
+              properties: {
+                generatePdfsOnPublish: {
+                  type: 'boolean',
+                  title: t('configPage.generatePdfsOnPublish'),
+                  default: true,
+                },
+              },
+            },
             hypothesis: {
               type: 'object',
               title: t('configPage.Hypothesis'),
@@ -4636,6 +4647,17 @@ export const generateSchemas = ({
           type: 'object',
           title: t('configPage.Publishing'),
           properties: {
+            cms: {
+              type: 'object',
+              title: t('configPage.cms'),
+              properties: {
+                generatePdfsOnPublish: {
+                  type: 'boolean',
+                  title: t('configPage.generatePdfsOnPublish'),
+                  default: true,
+                },
+              },
+            },
             hypothesis: {
               type: 'object',
               title: t('configPage.Hypothesis'),
@@ -5184,6 +5206,9 @@ export const generateSchemas = ({
         },
       },
       publishing: {
+        cms: {
+          classNames: 'col-md-12 col-md-offset-0',
+        },
         hypothesis: {
           classNames: 'col-md-12 col-md-offset-0',
         },
