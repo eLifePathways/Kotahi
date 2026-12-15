@@ -387,10 +387,7 @@ const layoutFavicon = async layout => {
   try {
     const { groupId } = layout
 
-    const activeConfig = await Config.findOne({
-      groupId,
-      active: true,
-    })
+    const activeConfig = await Config.getActive(groupId)
 
     const faviconId = activeConfig?.formData?.groupIdentity?.favicon
     if (!faviconId) return null

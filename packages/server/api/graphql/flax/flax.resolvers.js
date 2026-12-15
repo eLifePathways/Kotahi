@@ -1,4 +1,4 @@
-const { rebuildCMSSite } = require('../../../controllers/flax.controllers')
+const { rebuildFlaxSite } = require('../../../controllers/flax.controllers')
 
 module.exports = {
   Mutation: {
@@ -9,7 +9,7 @@ module.exports = {
 
       try {
         const groupId = ctx.req.headers['group-id']
-        status = await rebuildCMSSite(groupId, params)
+        status = await rebuildFlaxSite(groupId, params)
       } catch (e) {
         error = e
       }

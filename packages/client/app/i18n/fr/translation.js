@@ -771,6 +771,7 @@ const fr = {
       cms: 'CMS',
       generatePdfsOnPublish:
         "Générer automatiquement les PDF des manuscrits lors de la publication, lorsqu'il y a du contenu de manuscrit",
+      cmsEndpoint: 'Adresse du CMS, sans chemin (ex. https://cms.example.org)',
       Hypothesis: 'Hypothèse',
       'Hypothesis API key': 'Clé API Hypothèse',
       'Hypothesis group id': 'ID du groupe Hypothèse',

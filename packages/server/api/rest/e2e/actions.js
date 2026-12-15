@@ -288,6 +288,7 @@ const createGroup = async groupName => {
           publishedArticleLocationPrefix: null,
           useSandbox: false,
         },
+        cms: {},
       },
       production: {
         crossrefRetrievalEmail: '',

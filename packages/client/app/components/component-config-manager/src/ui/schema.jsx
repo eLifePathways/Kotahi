@@ -934,6 +934,16 @@ export const generateSchemas = ({
           type: 'object',
           title: t('configPage.Publishing'),
           properties: {
+            cms: {
+              type: 'object',
+              title: t('configPage.cms'),
+              properties: {
+                endpoint: {
+                  type: ['string', 'null'],
+                  description: t('configPage.cmsEndpoint'),
+                },
+              },
+            },
             hypothesis: {
               type: 'object',
               title: t('configPage.Hypothesis'),
@@ -2137,6 +2147,16 @@ export const generateSchemas = ({
           type: 'object',
           title: t('configPage.Publishing'),
           properties: {
+            cms: {
+              type: 'object',
+              title: t('configPage.cms'),
+              properties: {
+                endpoint: {
+                  type: ['string', 'null'],
+                  description: t('configPage.cmsEndpoint'),
+                },
+              },
+            },
             hypothesis: {
               type: 'object',
               title: t('configPage.Hypothesis'),
@@ -3392,6 +3412,10 @@ export const generateSchemas = ({
                   type: 'boolean',
                   title: t('configPage.generatePdfsOnPublish'),
                   default: true,
+                },
+                endpoint: {
+                  type: ['string', 'null'],
+                  description: t('configPage.cmsEndpoint'),
                 },
               },
             },
@@ -4655,6 +4679,10 @@ export const generateSchemas = ({
                   type: 'boolean',
                   title: t('configPage.generatePdfsOnPublish'),
                   default: true,
+                },
+                endpoint: {
+                  type: ['string', 'null'],
+                  description: t('configPage.cmsEndpoint'),
                 },
               },
             },

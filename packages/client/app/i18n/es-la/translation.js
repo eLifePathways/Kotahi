@@ -754,6 +754,8 @@ const esLa = {
       cms: 'CMS',
       generatePdfsOnPublish:
         'Generar automáticamente PDF de los manuscritos al publicarlos, cuando haya contenido del manuscrito',
+      cmsEndpoint:
+        'Dirección del CMS, sin ruta (p. ej., https://cms.example.org)',
       Hypothesis: 'Hipótesis',
       'Hypothesis API key': 'Clave de API de Hipótesis',
       'Hypothesis group id': 'ID de Grupo de Hipótesis',

@@ -22,14 +22,39 @@ vi.mock('../../channel.controllers', () => ({
   removeUserFromManuscriptChatChannel: vi.fn().mockResolvedValue(undefined),
 }))
 
+// manuscript.controllers.js loads these with require, which vi.mock does not
+// reach, so their exports are swapped before it loads and restored after
+const { syncCms, rebuildFlaxSite, restoreRequiredMocks } = vi.hoisted(() => {
+  const { createRequire } = process.getBuiltinModule('node:module')
+  // vitest runs from packages/server
+  const req = createRequire(`${process.cwd()}/`)
+  const cms = req('./services/publishing/cms')
+  const flax = req('./controllers/flax.controllers')
+  const originals = { cms: cms.syncCms, flax: flax.rebuildFlaxSite }
+
+  cms.syncCms = vi.fn()
+  flax.rebuildFlaxSite = vi.fn()
+
+  return {
+    syncCms: cms.syncCms,
+    rebuildFlaxSite: flax.rebuildFlaxSite,
+    restoreRequiredMocks: (): void => {
+      cms.syncCms = originals.cms
+      flax.rebuildFlaxSite = originals.flax
+    },
+  }
+})
+
 // eslint-disable-next-line import/first
 import {
   addReviewer,
   createNewVersion,
   makeDecision,
+  publishOnCMS,
   removeReviewer,
   reviewerResponse,
   submitManuscript,
+  updateManuscript,
 } from '../manuscript.controllers'
 
 describe('manuscript.controllers events', () => {
@@ -46,6 +71,7 @@ describe('manuscript.controllers events', () => {
   })
 
   afterAll(async () => {
+    restoreRequiredMocks()
     await DbTestUtils.clearDb()
   })
 
@@ -372,6 +398,96 @@ describe('manuscript.controllers events', () => {
 
       expect(version.status).toBe('accepted')
       expect(await countVersions()).toBe(1)
+    })
+  })
+
+  describe('publishOnCMS', () => {
+    it('syncs the CMS and rebuilds the Flax site', async () => {
+      syncCms.mockResolvedValueOnce(true)
+      rebuildFlaxSite.mockResolvedValueOnce(undefined)
+
+      expect(await publishOnCMS('group-id', 'manuscript-id')).toBe(true)
+      expect(syncCms).toHaveBeenCalledWith('group-id')
+      expect(rebuildFlaxSite).toHaveBeenCalledWith('group-id', {
+        manuscriptId: 'manuscript-id',
+      })
+    })
+
+    it('still rebuilds the Flax site when the CMS fails, then throws', async () => {
+      syncCms.mockRejectedValueOnce(new Error('CMS is down'))
+      rebuildFlaxSite.mockResolvedValueOnce(undefined)
+
+      await expect(publishOnCMS('group-id', 'manuscript-id')).rejects.toThrow(
+        'CMS is down',
+      )
+      expect(rebuildFlaxSite).toHaveBeenCalledTimes(1)
+    })
+
+    it('throws when the Flax rebuild fails', async () => {
+      syncCms.mockResolvedValueOnce(true)
+      rebuildFlaxSite.mockRejectedValueOnce(new Error('Flax is down'))
+
+      await expect(publishOnCMS('group-id', 'manuscript-id')).rejects.toThrow(
+        'Flax is down',
+      )
+    })
+  })
+
+  describe('updateManuscript', () => {
+    const insertManuscript = async (status: string): Promise<Manuscript> => {
+      const group = await Group.insert({})
+
+      await Config.insert({
+        groupId: group.id,
+        active: true,
+        formData: { instanceName: 'journal' },
+      })
+
+      return Manuscript.insert({
+        groupId: group.id,
+        status,
+        meta: {},
+        submission: {},
+      })
+    }
+
+    const unpublish = (id: string): Promise<Manuscript> =>
+      updateManuscript(id, JSON.stringify({ status: 'unpublished' }))
+
+    it('syncs the CMS after saving an unpublished manuscript', async () => {
+      const manuscript = await insertManuscript('published')
+      let statusSeenByCms: string | undefined
+
+      syncCms.mockImplementationOnce(async () => {
+        statusSeenByCms = (await Manuscript.findById(manuscript.id)).status
+        return true
+      })
+
+      await unpublish(manuscript.id)
+
+      expect(syncCms).toHaveBeenCalledWith(manuscript.groupId)
+      expect(statusSeenByCms).toBe('unpublished')
+    })
+
+    it('unpublishes the manuscript even when the CMS fails', async () => {
+      const manuscript = await insertManuscript('published')
+
+      syncCms.mockRejectedValueOnce(new Error('CMS is down'))
+
+      const updated = await unpublish(manuscript.id)
+
+      expect(updated.status).toBe('unpublished')
+      expect((await Manuscript.findById(manuscript.id)).status).toBe(
+        'unpublished',
+      )
+    })
+
+    it('does not sync the CMS for a manuscript that was not published', async () => {
+      const manuscript = await insertManuscript('accepted')
+
+      await unpublish(manuscript.id)
+
+      expect(syncCms).not.toHaveBeenCalled()
     })
   })
 })

@@ -4,7 +4,7 @@ const axios = require('axios')
 
 const { config } = require('@coko/server')
 
-const rebuildCMSSite = async (groupId, params) => {
+const rebuildFlaxSite = async (groupId, params) => {
   const { clientId, clientSecret, clientAPIURL, port, protocol, host } =
     config.get('flax-site')
   const serverUrl = `${protocol}://${host}${port ? `:${port}` : ''}`
@@ -56,4 +56,4 @@ const rebuildCMSSite = async (groupId, params) => {
   })
 }
 
-module.exports = { rebuildCMSSite }
+module.exports = { rebuildFlaxSite }
