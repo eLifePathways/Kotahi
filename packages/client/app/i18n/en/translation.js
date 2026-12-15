@@ -747,6 +747,7 @@ const en = {
       cms: 'CMS',
       generatePdfsOnPublish:
         'Automatically generate PDFs for manuscripts on publish, when there is manuscript content',
+      cmsEndpoint: 'CMS address, without a path (e.g. https://cms.example.org)',
       Hypothesis: 'Hypothesis',
       'Hypothesis API key': 'Hypothesis API key',
       'Hypothesis group id': 'Hypothesis group id',

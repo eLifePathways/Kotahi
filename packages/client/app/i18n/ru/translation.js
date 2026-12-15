@@ -750,6 +750,7 @@ const ru = {
       cms: 'CMS',
       generatePdfsOnPublish:
         'Автоматически создавать PDF рукописей при публикации, если у рукописи есть содержимое',
+      cmsEndpoint: 'Адрес CMS без пути (например, https://cms.example.org)',
       Hypothesis: 'Гипотезы',
       'Hypothesis API key': 'API-ключ для гипотез',
       'Hypothesis group id': 'ID группы гипотез',
