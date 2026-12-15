@@ -22,6 +22,7 @@ class CoarNotification extends BaseModel {
         groupId: { type: 'string', format: 'uuid' },
         status: { type: 'boolean' },
       },
+      required: ['payload'],
     }
   }
 

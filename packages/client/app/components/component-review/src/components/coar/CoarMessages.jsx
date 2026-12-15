@@ -61,7 +61,7 @@ const getPatternType = rawType => {
 const getActivityType = rawType =>
   Array.isArray(rawType)
     ? rawType
-        .find(t => t.startsWith('coar-notify:'))
+        .find(t => typeof t === 'string' && t.startsWith('coar-notify:'))
         ?.replace('coar-notify:', '')
     : undefined
 
@@ -107,10 +107,12 @@ const CoarLabel = ({
     <div>
       <FlexRow>
         <FlexRowItem>
-          <Badge small variant={badgeVariant}>
-            {t(`decisionPage.coarTab.${type}`)}
-            {activityType && `: ${t(`decisionPage.coarTab.${activityType}`)}`}
-          </Badge>
+          {type && (
+            <Badge small variant={badgeVariant}>
+              {t(`decisionPage.coarTab.${type}`)}
+              {activityType && `: ${t(`decisionPage.coarTab.${activityType}`)}`}
+            </Badge>
+          )}
           <DateParser dateFormat="DD MMM YYYY, HH:mm:ss" timestamp={created} />
         </FlexRowItem>
         {$title && (
@@ -166,15 +168,15 @@ const CoarMessage = ({ payload }) => {
 
   const actorName = actor?.name
 
-  const actorOrcid = actor.id?.match(/\d{4}-\d{4}-\d{4}-\d{3}[0-9X]\b/) ?? ''
+  const actorOrcid = actor?.id?.match(/\d{4}-\d{4}-\d{4}-\d{3}[0-9X]\b/) ?? ''
 
-  const doi = object['ietf:cite-as']?.includes('doi.org/')
-    ? object['ietf:cite-as'].split('org/')[1]
-    : object['ietf:cite-as']
+  const citeAs = object?.['ietf:cite-as']
 
-  const objectUrl = object.object?.id ?? object.id
+  const doi = citeAs?.includes('doi.org/') ? citeAs.split('org/')[1] : citeAs
 
-  const originId = origin.id
+  const objectUrl = object?.object?.id ?? object?.id
+
+  const originId = origin?.id
 
   return (
     <MessageWrapper>
@@ -239,7 +241,8 @@ const CoarMessages = ({
 
   const parsedMessages = messages.map(m => ({
     ...m,
-    payload: JSON.parse(m.payload),
+    // A notification stored without a payload comes through as "null"
+    payload: JSON.parse(m.payload) ?? {},
   }))
 
   const handleSelectPayload = message => {
