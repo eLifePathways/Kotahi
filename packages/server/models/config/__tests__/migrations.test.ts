@@ -624,6 +624,77 @@ describe('Config Migrations', () => {
     })
   })
 
+  describe('ensure publishing CMS settings', () => {
+    const MIGRATION = '1797322444-ensure-publishing-cms.ts'
+    const MIGRATION_BEFORE = '1797002672-default-generate-pdfs-on-publish.ts'
+
+    const hypothesis = { apiKey: null, group: null }
+
+    const insertConfig = async (
+      formData: Record<string, unknown>,
+    ): Promise<Config> => {
+      const group = await Group.insert({})
+      return Config.insert({ active: true, groupId: group.id, formData })
+    }
+
+    beforeEach(async () => {
+      await migrationManager.migrate({ to: MIGRATION_BEFORE })
+    })
+
+    it('adds CMS settings and keeps the other publishing settings', async () => {
+      const { id } = await insertConfig({ publishing: { hypothesis } })
+
+      await migrationManager.migrate({ to: MIGRATION })
+
+      expect((await Config.findById(id)).formData.publishing).toEqual({
+        hypothesis,
+        cms: {},
+      })
+    })
+
+    it('adds the publishing settings when a config has none', async () => {
+      const { id } = await insertConfig({})
+
+      await migrationManager.migrate({ to: MIGRATION })
+
+      expect((await Config.findById(id)).formData.publishing).toEqual({
+        cms: {},
+      })
+    })
+
+    it('leaves existing CMS settings alone', async () => {
+      const formData = {
+        publishing: {
+          cms: { endpoint: 'https://cms.test', generatePdfsOnPublish: true },
+        },
+      }
+
+      const { id } = await insertConfig(formData)
+
+      await migrationManager.migrate({ to: MIGRATION })
+
+      expect((await Config.findById(id)).formData).toEqual(formData)
+    })
+
+    it('removes CMS settings without the PDF flag on rollback', async () => {
+      const withoutFlag = await insertConfig({ publishing: { hypothesis } })
+
+      const withFlag = await insertConfig({
+        publishing: { cms: { generatePdfsOnPublish: false } },
+      })
+
+      await migrationManager.migrate({ to: MIGRATION })
+      await migrationManager.rollback({ step: 1 })
+
+      expect(
+        (await Config.findById(withoutFlag.id)).formData.publishing,
+      ).toEqual({ hypothesis })
+      expect((await Config.findById(withFlag.id)).formData.publishing).toEqual({
+        cms: { generatePdfsOnPublish: false },
+      })
+    })
+  })
+
   it('removes the deprecated COAR Notify IP allow list', async () => {
     await migrationManager.migrate({
       to: '1791456947-change-default-brand-colours.ts',

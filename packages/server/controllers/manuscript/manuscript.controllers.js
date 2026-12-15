@@ -46,7 +46,7 @@ const {
 const { publishToDOAJ } = require('../../services/publishing/doaj')
 const publishToGoogleSpreadSheet = require('../../services/publishing/google-spreadsheet')
 const { tryPublishDocMaps } = require('../../services/publishing/docmaps')
-const { rebuildCMSSite } = require('../flax.controllers')
+const { rebuildFlaxSite } = require('../flax.controllers')
 
 const {
   sendAnnouncementNotification,
@@ -121,6 +121,7 @@ const {
 const { applyTemplate, generateCss } = require('../../utils/applyTemplate')
 const { decrypt } = require('../../utils/encryptDecryptUtils')
 const { pdfHandler } = require('../pdfExport.controllers')
+const { syncCms } = require('../../services/publishing/cms')
 
 // #endregion import
 
@@ -1575,8 +1576,18 @@ const refreshAdaStatus = async id => {
 }
 
 const publishOnCMS = async (groupId, manuscriptId) => {
-  await rebuildCMSSite(groupId, { manuscriptId })
-  return true // rebuildCMSSite will throw an exception on any failure, so no need to check its response
+  let cmsError
+
+  try {
+    await syncCms(groupId)
+  } catch (error) {
+    cmsError = error
+  }
+
+  await rebuildFlaxSite(groupId, { manuscriptId })
+  if (cmsError) throw cmsError
+
+  return true // syncCms and rebuildFlaxSite throw on any failure, so no need to check their responses
 }
 
 const removeReviewer = async (manuscriptId, userId) => {
@@ -2066,6 +2077,7 @@ const tryPublishingWebhook = async manuscriptId => {
   }
 }
 
+// TODO use transaction
 const updateManuscript = async (id, input) => {
   const msDelta = JSON.parse(input) // Convert the JSON input to JavaScript object
   if (msDelta.submission?.$doi?.startsWith('https://doi.org/'))
@@ -2132,7 +2144,19 @@ const updateManuscript = async (id, input) => {
   }
 
   // convert to json, otherwise you're bypassing validation
-  return Manuscript.updateAndFetchById(id, updatedMs.toJSON())
+  const savedMs = await Manuscript.updateAndFetchById(id, updatedMs.toJSON())
+
+  // after saving, so the CMS no longer sees the manuscript as published
+  if (msDelta.status === 'unpublished' && ms.status === 'published') {
+    // a CMS failure should not stop the manuscript from being unpublished
+    try {
+      await syncCms(ms.groupId)
+    } catch (error) {
+      logger.error(`failed to sync with CMS for group ${ms.groupId}`, error)
+    }
+  }
+
+  return savedMs
 }
 
 const unarchiveManuscripts = async ids => {
@@ -2247,6 +2271,7 @@ module.exports = {
   publishedManuscriptReviews,
   publishedManuscripts,
   publishManuscript,
+  publishOnCMS,
   refreshAdaStatus,
   removeAuthor,
   removeReviewer,
