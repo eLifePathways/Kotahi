@@ -28,6 +28,12 @@ setImmediate(() => {
 })
 
 const supportedDoiRegistrationAgencies = ['Crossref', 'DataCite']
+
+const isNonEmptyObject = value =>
+  !!value &&
+  typeof value === 'object' &&
+  !Array.isArray(value) &&
+  !!Object.keys(value).length
 const raUrl = 'https://doi.org/doiRA'
 
 const getDoiRegistrationAgency = async doi => {
@@ -710,6 +716,16 @@ class InboxMessageRejection extends Error {
  * Runs in its own transaction, after the processing transaction has rolled back.
  */
 const recordRejectedInboxMessage = async (message, payload, groupId) => {
+  // Without a payload there is nothing to show in the inbox and no origin to
+  // reply to, so only log it
+  if (!isNonEmptyObject(payload)) {
+    logger.warn(
+      `COAR: rejected inbox message without a payload not recorded: ${message}`,
+    )
+
+    return
+  }
+
   try {
     await useTransaction(async trx => {
       await createNotification(payload, groupId, null, { trx })
@@ -745,13 +761,7 @@ const handleIncomingInboxMessage = async (payload, groupName, authHeader) => {
         })
       }
 
-      if (
-        !(
-          payload &&
-          typeof payload === 'object' &&
-          !!Object.keys(payload).length
-        )
-      ) {
+      if (!isNonEmptyObject(payload)) {
         throw new InboxMessageRejection({
           status: 400,
           message: 'No payload provided',

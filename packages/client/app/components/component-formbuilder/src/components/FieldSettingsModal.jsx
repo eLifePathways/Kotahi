@@ -201,8 +201,16 @@ const FieldSettingsModal = ({
     if (key === 'options') {
       return opts => {
         const list = Array.isArray(opts) ? opts : []
-        const hasHalf = list.some(o => !!o?.label !== !!o?.value)
-        return hasHalf ? t('formBuilder.errorIncompleteOption') : undefined
+        // The internal name is trimmed on save, so spaces alone would store ''
+        const isBlank = text => !text?.trim()
+
+        const hasIncomplete = list.some(
+          o => isBlank(o?.label) || isBlank(o?.value),
+        )
+
+        return hasIncomplete
+          ? t('formBuilder.errorIncompleteOption')
+          : undefined
       }
     }
 
