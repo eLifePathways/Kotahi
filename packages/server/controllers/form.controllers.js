@@ -1,9 +1,33 @@
 const { NotFoundError } = require('@coko/server')
+const { GraphQLError } = require('graphql')
 const { mergeWith } = require('lodash')
 
 const { Form } = require('../models')
 
+const isBlank = text => typeof text !== 'string' || !text.trim()
+
+/**
+ * Every option needs a label and an internal name. A blank one is stored as ''
+ * and dropped by the form builder, after which no save of the form succeeds.
+ */
+const assertOptionsComplete = elements => {
+  const incomplete = elements.find(element =>
+    element?.options?.some(
+      option => isBlank(option?.label) || isBlank(option?.value),
+    ),
+  )
+
+  if (incomplete) {
+    throw new GraphQLError(
+      `Every option of field "${incomplete.title || incomplete.name}" needs a label and an internal name`,
+      { extensions: { code: 'BAD_USER_INPUT' } },
+    )
+  }
+}
+
 const createForm = async form => {
+  assertOptionsComplete(form.structure?.children ?? [])
+
   const insertedForm = await Form.insert(form)
   return Form.findById(insertedForm.id)
 }
@@ -82,6 +106,8 @@ const notFoundError = (property, value, className) =>
   new NotFoundError(`Object not found: ${className} with ${property} ${value}`)
 
 const updateForm = async form => {
+  assertOptionsComplete(form.structure.children)
+
   const originalForm = await Form.findById(form.id)
 
   const s3Components =
@@ -125,6 +151,8 @@ const updateForm = async form => {
 }
 
 const updateFormElement = async (element, formId) => {
+  assertOptionsComplete([element])
+
   const form = await Form.findById(formId, { throwIfNotFound: false })
   if (!form) return null
 
