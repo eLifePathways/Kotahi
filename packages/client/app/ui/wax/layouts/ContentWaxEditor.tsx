@@ -3,11 +3,10 @@ import styled from 'styled-components'
 
 import { WaxProvider, WaxSurface } from '../editor'
 import type { HandlebarsVariable } from '../features/handlebars'
-import { createHandlebarsListener, HandlebarsAutocomplete } from '../ui'
-import type { AssetFile, UploadResult } from '../features/images'
+import type { AssetFile } from '../features/images'
 import { contentFeatureSet, simpleFeatureSet } from './featureSets'
 import BlurArea from './shared/BlurArea'
-import { inlineImage } from './shared/imageUpload'
+import useLatest from './shared/useLatest'
 import { FullToolbar, SimpleToolbar, fullScreenStyle } from './shared/toolbars'
 import {
   EditorDiv,
@@ -41,7 +40,6 @@ export type ContentWaxEditorProps = {
   onChange?: (html: string) => void
   onBlur?: () => void
   placeholder?: string
-  fileUpload?: (file: File) => Promise<UploadResult>
   readonly?: boolean
   onAssetManager?: () => Promise<AssetFile | AssetFile[] | null>
   handlebarsVariables?: HandlebarsVariable[]
@@ -53,24 +51,25 @@ const ContentWaxEditor = ({
   onChange,
   onBlur,
   placeholder = '',
-  fileUpload = inlineImage,
   readonly = false,
   onAssetManager,
   handlebarsVariables,
   simple = false,
 }: ContentWaxEditorProps): ReactNode => {
   const [fullScreen, setFullScreen] = useState(false)
-  const [listener] = useState(createHandlebarsListener)
+  const latestVariables = useLatest(handlebarsVariables)
   const withHandlebars = !!handlebarsVariables
 
   const featureSet = useMemo(
     () =>
       simple
         ? simpleFeatureSet({
-            handlebarsActions: withHandlebars ? listener.onAction : undefined,
+            handlebarsVariables: withHandlebars
+              ? (): HandlebarsVariable[] => latestVariables.current ?? []
+              : undefined,
           })
         : contentFeatureSet(),
-    [simple, withHandlebars, listener],
+    [simple, withHandlebars, latestVariables],
   )
 
   return (
@@ -92,10 +91,11 @@ const ContentWaxEditor = ({
                   <FullToolbar
                     findAndReplace={false}
                     fullScreen={{ value: fullScreen, onChange: setFullScreen }}
-                    images={{
-                      upload: fileUpload,
-                      pickFromAssets: onAssetManager,
-                    }}
+                    images={
+                      onAssetManager
+                        ? { pickFromAssets: onAssetManager }
+                        : undefined
+                    }
                     notes={false}
                   />
                 )}
@@ -109,12 +109,6 @@ const ContentWaxEditor = ({
                   className="wax-surface-scroll panelWrapper"
                 >
                   <WaxSurface readonly={readonly} />
-                  {handlebarsVariables ? (
-                    <HandlebarsAutocomplete
-                      listener={listener}
-                      variables={handlebarsVariables}
-                    />
-                  ) : null}
                 </EditorDiv>
               </FullWaxEditorGrid>
             </Grid>

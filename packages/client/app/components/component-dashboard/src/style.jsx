@@ -45,7 +45,7 @@ export const FeedbackForm = styled.div`
 
 export const DeclinedInfoString = styled.p`
   color: ${th('color.text')};
-  font-family: ${th('fontWriting')};
+  font-family: ${th('fontInterface')};
   font-size: 20px;
   font-weight: 600;
   margin-bottom: 6px;
@@ -54,7 +54,7 @@ export const DeclinedInfoString = styled.p`
 
 export const ErrorMessage = styled.p`
   color: ${th('color.text')};
-  font-family: ${th('fontWriting')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   margin-bottom: 6px;
   text-align: left;
@@ -73,7 +73,7 @@ export const InvitationContainer = styled.div`
 
 export const ButtonWrapper = styled.div`
   button {
-    font-family: ${th('fontWriting')};
+    font-family: ${th('fontInterface')};
     font-size: 16px;
     font-weight: 500;
     margin-bottom: 15px;
@@ -84,7 +84,7 @@ export const ButtonWrapper = styled.div`
 
 export const SubmitFeedbackNote = styled.p`
   color: ${th('color.gray40')};
-  font-family: ${th('fontWriting')};
+  font-family: ${th('fontInterface')};
   font-size: 16px;
   font-weight: 500;
   margin-bottom: 15px;
@@ -93,7 +93,7 @@ export const SubmitFeedbackNote = styled.p`
 
 export const ThankYouString = styled.p`
   color: ${th('color.gray40')};
-  font-family: ${th('fontWriting')};
+  font-family: ${th('fontInterface')};
   font-size: 16px;
   font-weight: 500;
   margin-bottom: 15px;

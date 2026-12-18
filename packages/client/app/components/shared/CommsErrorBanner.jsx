@@ -6,7 +6,7 @@ const ErrorBox = styled.div`
   background-color: ${th('colorFurniture')};
   border-radius: ${th('borderRadius')};
   color: #e33;
-  font-size: ${th('fontSizeHeading5')};
+  font-size: 1.266rem;
   margin: ${grid(6)};
   padding: ${grid(4)} ${grid(6)};
 `

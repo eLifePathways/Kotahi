@@ -1,20 +1,14 @@
 import { useMemo, type CSSProperties, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 import { th, grid } from '@coko/client'
 
 import { useWax, WaxSurface } from '../../editor'
 import { getComments } from '../../features/comments'
+import { jatsLabelStyle } from '../../features/jatsTags'
 import { findNotes } from '../../features/notes'
-import {
-  findTrackedChanges,
-  type TrackPermissions,
-} from '../../features/trackChanges'
-import {
-  CommentsPanel,
-  NotesPanel,
-  TrackChangesPanel,
-  WordCount,
-} from '../../ui'
+import type { TrackPermissions } from '../../features/trackChanges'
+import { ChangeNavigator, CommentsPanel, NotesPanel, WordCount } from '../../ui'
 import {
   EditorArea,
   EditorContainer,
@@ -79,7 +73,6 @@ const CommentTrackOptions = styled.div`
 `
 
 const NotesAreaContainer = styled.div`
-  /* stylelint-disable selector-class-pattern */
   background: ${th('color.backgroundA')};
   bottom: ${grid(-2)};
   box-shadow: 0 ${grid(-0.3)} ${grid(0.5)} ${grid(-0.2)} gray;
@@ -101,7 +94,6 @@ const NotesAreaContainer = styled.div`
     display: inline;
   }
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}
 `
 
@@ -116,7 +108,6 @@ const ReadOnlyNotesAreaContainer = styled.div`
     display: inline;
   }
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}
 `
 
@@ -162,9 +153,7 @@ const Comments = ({
   toolsPosition,
 }: CommentsArea): ReactNode => {
   const { state } = useWax()
-  const { doc } = state
-  const changeCount = useMemo(() => findTrackedChanges(doc).length, [doc])
-  const count = getComments(state).length + changeCount
+  const count = getComments(state).length
 
   return (
     <CommentsContainer>
@@ -173,14 +162,14 @@ const Comments = ({
         style={toolsPosition ? { position: toolsPosition } : undefined}
       >
         <CommentTrackTools>
-          {count} COMMENTS AND SUGGESTIONS
+          {count} COMMENTS
           <CommentTrackOptions>
+            <ChangeNavigator />
             <TrackCommentOptions permissions={permissions} user={user} />
           </CommentTrackOptions>
         </CommentTrackTools>
       </CommentTrackToolsContainer>
       <CommentsPanel showTitle user={user} />
-      <TrackChangesPanel permissions={permissions} user={user} />
     </CommentsContainer>
   )
 }
@@ -193,12 +182,24 @@ type ManuscriptLayoutProps = {
   comments?: CommentsArea
 }
 
+const useLayoutStyle = (fullScreen: boolean): CSSProperties => {
+  const { t } = useTranslation()
+
+  return useMemo(
+    () => ({
+      ...fullScreenStyle(fullScreen),
+      ...jatsLabelStyle(label => t(`waxEditor.${label}`)),
+    }),
+    [fullScreen, t],
+  )
+}
+
 export const FullLayout = ({
   readonly,
   fullScreen,
   toolbar,
 }: Omit<ManuscriptLayoutProps, 'sideMenu' | 'comments'>): ReactNode => (
-  <div id="wax-container" style={fullScreenStyle(fullScreen)}>
+  <div id="wax-container" style={useLayoutStyle(fullScreen)}>
     <Grid $readonly={readonly}>
       {readonly ? null : <Menu className="waxmenu">{toolbar}</Menu>}
       <FullWaxEditorGrid $useComments={false}>
@@ -227,7 +228,7 @@ export const ProductionLayout = ({
   sideMenu,
   comments,
 }: ManuscriptLayoutProps): ReactNode => (
-  <div id="main-wax-editor" style={fullScreenStyle(fullScreen)}>
+  <div id="main-wax-editor" style={useLayoutStyle(fullScreen)}>
     <Grid $production $readonly={readonly}>
       <Menu className="waxmenu">{toolbar}</Menu>
       <ProductionEditorDiv>

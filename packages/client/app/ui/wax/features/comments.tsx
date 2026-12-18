@@ -11,8 +11,11 @@ import {
 } from 'prosemirror-state'
 import { Decoration, DecorationSet } from 'prosemirror-view'
 import { uuid } from '@coko/client'
+import { css } from 'styled-components'
+import { Comment as CommentIcon } from '../../base/Icons'
 
-import type { WaxFeature } from '../editor'
+import { positionMapping } from './helpers'
+import type { SelectionAction, WaxFeature } from '../editor'
 
 const commentMark = (showTitle: boolean): MarkSpec => {
   const comment: MarkSpec = {
@@ -118,10 +121,13 @@ const applyAction = (comments: Comment[], action: CommentAction): Comment[] => {
   )
 }
 
-const mapComments = (comments: Comment[], tr: Transaction): Comment[] =>
-  comments
-    .map(c => withRange(c, tr.mapping.map(c.from), tr.mapping.map(c.to)))
+const mapComments = (comments: Comment[], tr: Transaction): Comment[] => {
+  const mapping = positionMapping(tr)
+
+  return comments
+    .map(c => withRange(c, mapping.map(c.from, 1), mapping.map(c.to, -1)))
     .filter(c => c.from < c.to)
+}
 
 export const getComments = (state: EditorState): Comment[] =>
   commentsKey.getState(state)?.comments ?? []
@@ -152,35 +158,33 @@ export const addComment =
   (group = 'main'): Command =>
   (state, dispatch) => {
     if (!canAddComment(state)) return false
+    if (!dispatch) return true
     const { from, to } = state.selection
 
-    if (dispatch) {
-      const comment = withRange(
-        {
-          id: uuid(),
-          from,
-          to,
-          data: {
-            type: 'comment',
-            pmFrom: from,
-            pmTo: to,
-            conversation: [],
-            title: '',
-            group,
-            viewId: 'main',
-          },
-        },
+    const comment = withRange(
+      {
+        id: uuid(),
         from,
         to,
-      )
+        data: {
+          type: 'comment',
+          pmFrom: from,
+          pmTo: to,
+          conversation: [],
+          title: '',
+          group,
+          viewId: 'main',
+        },
+      },
+      from,
+      to,
+    )
 
-      dispatch(
-        state.tr
-          .setMeta(commentsKey, { type: 'add', comment })
-          .setSelection(TextSelection.create(state.doc, from)),
-      )
-    }
-
+    dispatch(
+      state.tr
+        .setMeta(commentsKey, { type: 'add', comment })
+        .setSelection(TextSelection.create(state.doc, from)),
+    )
     return true
   }
 
@@ -190,19 +194,16 @@ export const replyToComment =
     const comment = getComments(state).find(c => c.id === id)
     if (!comment) return false
 
-    if (dispatch) {
-      dispatch(
-        state.tr.setMeta(commentsKey, {
-          type: 'update',
-          id,
-          data: {
-            conversation: [...comment.data.conversation, entry],
-            title: title ?? comment.data.title,
-          },
-        }),
-      )
-    }
-
+    dispatch?.(
+      state.tr.setMeta(commentsKey, {
+        type: 'update',
+        id,
+        data: {
+          conversation: [...comment.data.conversation, entry],
+          title: title ?? comment.data.title,
+        },
+      }),
+    )
     return true
   }
 
@@ -210,8 +211,7 @@ export const resolveComment =
   (id: string): Command =>
   (state, dispatch) => {
     if (!getComments(state).some(c => c.id === id)) return false
-    if (dispatch)
-      dispatch(state.tr.setMeta(commentsKey, { type: 'delete', id }))
+    dispatch?.(state.tr.setMeta(commentsKey, { type: 'delete', id }))
     return true
   }
 
@@ -255,7 +255,7 @@ const commentsPlugin = ({
                   c.id === active?.id ? 'comment active-comment' : 'comment',
                 'data-id': c.id,
               },
-              { id: c.id, inclusiveEnd: true },
+              { id: c.id },
             ),
           ),
         )
@@ -269,14 +269,39 @@ const commentsPlugin = ({
     }),
   })
 
+const isMac =
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+
+const commentAction: SelectionAction = {
+  label: 'Comment',
+  icon: <CommentIcon />,
+  title: `Add comment (${isMac ? '⌥⌘M' : 'Ctrl+Alt+M'})`,
+  run: addComment(),
+}
+
 type CommentsFeatureOptions = CommentsPluginOptions & { showTitle?: boolean }
+
+const styles = css`
+  :where(&) span.comment {
+    background-color: color-mix(in srgb, #ffd666 35%, transparent);
+    transition: background-color 0.15s ease;
+  }
+
+  :where(&) span.comment.active-comment {
+    background-color: #ffd666;
+  }
+`
 
 const comments = ({
   showTitle = false,
   ...options
 }: CommentsFeatureOptions = {}): WaxFeature => ({
   name: 'comments',
+  excludeFromNestedViews: true,
+  styles,
   marks: { comment: commentMark(showTitle) },
+  shortcuts: { 'Mod-Alt-m': addComment() },
+  selectionActions: [commentAction],
   plugins: () => ({ comments: commentsPlugin(options) }),
 })
 

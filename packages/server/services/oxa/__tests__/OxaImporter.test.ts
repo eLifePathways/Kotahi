@@ -14,6 +14,11 @@ const toOxa = (source: string): OxaDocument =>
 const toHtml = (document: unknown): string =>
   new OxaImporter(ALL).fromOxa(document as OxaDocument).body
 
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g
+
+const withGeneratedIds = (html: string): string =>
+  html.replace(UUID, '(generated)')
+
 const doc = (...children: unknown[]): unknown => ({
   type: 'Document',
   children,
@@ -51,40 +56,42 @@ describe('OxaImporter', () => {
 
   it('renders the HTML the editor expects', () => {
     expect(
-      toHtml(
-        doc(
-          {
-            type: 'Paragraph',
-            id: 'p1',
-            classes: ['intro'],
-            children: [{ type: 'Text', value: 'a < b & "c"' }],
-          },
-          {
-            type: 'Heading',
-            level: 3,
-            children: [{ type: 'Text', value: 'H' }],
-          },
-          {
-            type: 'Paragraph',
-            children: [
-              {
-                type: 'CiteGroup',
-                kind: 'parenthetical',
-                children: [
-                  { type: 'Cite', xref: 'r1' },
-                  { type: 'Cite', xref: 'r2' },
-                ],
-                data: { calloutText: '[1, 2]' },
-              },
-            ],
-          },
+      withGeneratedIds(
+        toHtml(
+          doc(
+            {
+              type: 'Paragraph',
+              id: 'p1',
+              classes: ['intro'],
+              children: [{ type: 'Text', value: 'a < b & "c"' }],
+            },
+            {
+              type: 'Heading',
+              level: 3,
+              children: [{ type: 'Text', value: 'H' }],
+            },
+            {
+              type: 'Paragraph',
+              children: [
+                {
+                  type: 'CiteGroup',
+                  kind: 'parenthetical',
+                  children: [
+                    { type: 'Cite', xref: 'r1' },
+                    { type: 'Cite', xref: 'r2' },
+                  ],
+                  data: { calloutText: '[1, 2]' },
+                },
+              ],
+            },
+          ),
         ),
       ),
     ).toBe(
       [
         '<p id="p1" class="paragraph intro">a &lt; b &amp; &quot;c&quot;</p>',
         '<h3>H</h3>',
-        '<p class="paragraph"><span class="callout" ',
+        '<p class="paragraph"><span class="callout" id="(generated)" ',
         'data-citationitems="[{&quot;id&quot;:&quot;r1&quot;},{&quot;id&quot;:&quot;r2&quot;}]" ',
         'data-citationcallouttext="[1, 2]">[1, 2]</span></p>',
       ].join(''),
@@ -137,11 +144,13 @@ describe('OxaImporter', () => {
 
   it('renders a cite outside a group as its own callout', () => {
     expect(
-      toHtml(
-        doc({ type: 'Paragraph', children: [{ type: 'Cite', xref: 'r1' }] }),
+      withGeneratedIds(
+        toHtml(
+          doc({ type: 'Paragraph', children: [{ type: 'Cite', xref: 'r1' }] }),
+        ),
       ),
     ).toBe(
-      '<p class="paragraph"><span class="callout" data-citationitems="[{&quot;id&quot;:&quot;r1&quot;}]"></span></p>',
+      '<p class="paragraph"><span class="callout" id="(generated)" data-citationitems="[{&quot;id&quot;:&quot;r1&quot;}]"></span></p>',
     )
   })
 

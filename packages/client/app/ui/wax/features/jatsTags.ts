@@ -1,457 +1,184 @@
-import { wrapIn } from 'prosemirror-commands'
-import type { MarkSpec, NodeSpec } from 'prosemirror-model'
-import type { Command, EditorState } from 'prosemirror-state'
+import { toggleMark, wrapIn } from 'prosemirror-commands'
+import { NodeRange, type MarkSpec, type NodeSpec } from 'prosemirror-model'
+import type { Command } from 'prosemirror-state'
+import { liftTarget } from 'prosemirror-transform'
+import { css } from 'styled-components'
+import { grid, th } from '@coko/client'
 
-import { markActive, setBlockType, toggleMarkByName } from './helpers'
+import {
+  parseTrackedBlock,
+  trackedBlockAttrs,
+  trackedBlockDOM,
+} from './helpers'
+import { setBlockType, type WaxFeature } from '../editor'
 
-import type { WaxFeature } from '../editor'
-
-const jatsNodes: Record<string, NodeSpec> = {
-  refList: {
-    content: 'block+',
-    // content: 'referenceHeader? reference*', // this was more specific
-    group: 'block',
-    defining: true,
-    attrs: {
-      class: { default: 'reflist' },
-    },
-    parseDOM: [
-      {
-        tag: 'section.reflist',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = { class: 'reflist' }
-      return ['section', attrs, 0]
-    },
-  },
-
-  appendix: {
-    content: 'block+',
-    group: 'block',
-    defining: true,
-    attrs: {
-      class: { default: 'appendix' },
-    },
-    parseDOM: [
-      {
-        tag: 'section.appendix',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = { class: 'appendix' }
-      return ['section', attrs, 0]
-    },
-  },
-
-  frontMatter: {
-    content: 'block+',
-    group: 'block',
-    defining: true,
-    attrs: {
-      class: { default: 'frontmatter' },
-    },
-    parseDOM: [
-      {
-        tag: 'section.frontmatter',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = { class: 'frontmatter' }
-      return ['section', attrs, 0]
-    },
-  },
-
-  awardId: {
-    content: 'inline*',
-    group: 'block',
-    priority: 0,
-    defining: true,
-    attrs: {
-      class: { default: 'awardid' },
-    },
-    parseDOM: [
-      {
-        tag: 'p.awardid',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = {
-        class: 'awardid',
-        title: 'Award ID',
+const trackedSpec = (tag: string, tracked: boolean): Partial<NodeSpec> =>
+  tracked
+    ? {
+        attrs: trackedBlockAttrs,
+        parseDOM: [{ tag, getAttrs: parseTrackedBlock }],
       }
+    : { parseDOM: [{ tag }] }
 
-      return ['p', attrs, 0]
-    },
-  },
+const jatsSection = (
+  className: string,
+  tracked: boolean,
+  content = 'block+',
+): NodeSpec => ({
+  ...trackedSpec(`section.${className}`, tracked),
+  content,
+  group: 'jatsSection',
+  defining: true,
+  toDOM: node => [
+    'section',
+    { class: className, ...trackedBlockDOM(node.attrs) },
+    0,
+  ],
+})
 
-  fundingSource: {
-    content: 'inline*',
-    group: 'block',
-    priority: 0,
-    defining: true,
-    attrs: {
-      class: { default: 'fundingsource' },
-    },
-    parseDOM: [
-      {
-        tag: 'p.fundingsource',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = {
-        class: 'fundingsource',
-        title: 'Funding Source',
-      }
+const jatsBlock = (
+  className: string,
+  title: string,
+  tracked: boolean,
+): NodeSpec => ({
+  ...trackedSpec(`p.${className}`, tracked),
+  content: 'inline*',
+  group: 'block',
+  defining: true,
+  toDOM: node => [
+    'p',
+    { class: className, title, ...trackedBlockDOM(node.attrs) },
+    0,
+  ],
+})
 
-      return ['p', attrs, 0]
-    },
-  },
+const jatsMark = (
+  className: string,
+  title: string,
+  spec: MarkSpec,
+): MarkSpec => ({
+  ...spec,
+  parseDOM: [{ tag: `span.${className}` }],
+  toDOM: () => ['span', { class: className, title }, 0],
+})
 
-  fundingStatement: {
-    content: 'inline*',
-    group: 'block',
-    priority: 0,
-    defining: true,
-    attrs: {
-      class: { default: 'fundingstatement' },
-    },
-    parseDOM: [
-      {
-        tag: 'p.fundingstatement',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = {
-        class: 'fundingstatement',
-        title: 'Funding Statement',
-      }
+const citationPart = (className: string, title: string): MarkSpec =>
+  jatsMark(className, title, {
+    group: 'citationMarks',
+    excludes: 'citationMarks',
+  })
 
-      return ['p', attrs, 0]
-    },
-  },
-
-  abstractSection: {
-    content: 'block+',
-    group: 'block',
-    defining: true,
-    attrs: {
-      class: { default: 'abstractSection' },
-    },
-    parseDOM: [
-      {
-        tag: 'section.abstractSection',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = { class: 'abstractSection' }
-      return ['section', attrs, 0]
-    },
-  },
-
-  acknowledgementsSection: {
-    content: 'block+',
-    group: 'block',
-    defining: true,
-    attrs: {
-      class: { default: 'acknowledgementsSection' },
-    },
-    parseDOM: [
-      {
-        tag: 'section.acknowledgementsSection',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = {
-        class: 'acknowledgementsSection',
-      }
-
-      return ['section', attrs, 0]
-    },
-  },
-
-  keywordList: {
-    content: 'inline*',
-    group: 'block',
-    priority: 0,
-    defining: true,
-    attrs: {
-      class: { default: 'keyword-list' },
-    },
-    parseDOM: [
-      {
-        tag: 'p.keyword-list',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = {
-        class: 'keyword-list',
-        title: 'Keyword list',
-      }
-
-      return ['p', attrs, 0]
-    },
-  },
-
-  glossarySection: {
-    content: 'block+',
-    group: 'block',
-    defining: true,
-    attrs: {
-      class: { default: 'glossary' },
-    },
-    parseDOM: [
-      {
-        tag: 'section.glossary',
-        getAttrs: () => null,
-      },
-    ],
-    toDOM() {
-      const attrs = { class: 'glossary' }
-      return ['section', attrs, 0]
-    },
-  },
-}
+const jatsNodes = ({
+  tracked,
+}: {
+  tracked: boolean
+}): Record<string, NodeSpec> => ({
+  doc: { content: '(block | jatsSection)+' },
+  refList: jatsSection('reflist', tracked),
+  appendix: jatsSection('appendix', tracked),
+  frontMatter: jatsSection(
+    'frontmatter',
+    tracked,
+    '(block | abstractSection)+',
+  ),
+  awardId: jatsBlock('awardid', 'Award ID', tracked),
+  fundingSource: jatsBlock('fundingsource', 'Funding Source', tracked),
+  fundingStatement: jatsBlock('fundingstatement', 'Funding Statement', tracked),
+  abstractSection: jatsSection('abstractSection', tracked),
+  acknowledgementsSection: jatsSection('acknowledgementsSection', tracked),
+  keywordList: jatsBlock('keyword-list', 'Keyword list', tracked),
+  glossarySection: jatsSection('glossary', tracked),
+})
 
 const jatsMarks: Record<string, MarkSpec> = {
-  mixedCitationSpan: {
-    attrs: {
-      class: { default: 'mixed-citation' },
-    },
-    excludes: 'mixedCitationSpan', // so we can't embed it inside itself
-    parseDOM: [{ tag: 'span.mixed-citation' }],
-    toDOM() {
-      // const {
-      //   pmViews: { main },
-      // } = useContext(WaxContext)
-
-      // const citationCount = getMixedCitations()
-      // console.log('Citation count: ', citationCount)
-      // TODO: This should send this to Crossref to get back content!
-      // TODO: count how many mixed-citations are in the document and add a number to the end of the ID
-      return [
-        'span',
-        {
-          class: 'mixed-citation',
-          title: 'Mixed Citation',
-          // id: `mixed-citation-${citationCount}`, // can we have a function in here
-        },
-        0,
-      ]
-    },
-  },
-
-  articleTitle: {
-    attrs: {
-      class: { default: 'article-title' },
-    },
+  mixedCitationSpan: jatsMark('mixed-citation', 'Mixed Citation', {
+    excludes: 'mixedCitationSpan',
+  }),
+  articleTitle: citationPart('article-title', 'Article Title'),
+  journalTitle: citationPart('journal-title', 'Journal Title'),
+  authorGroup: jatsMark('author-group', 'Author Group', {
     group: 'citationMarks',
-    excludes: 'citationMarks',
-    parseDOM: [{ tag: 'span.article-title' }],
-    toDOM() {
-      return ['span', { class: 'article-title', title: 'Article Title' }, 0]
-    },
-  },
-
-  journalTitle: {
-    attrs: {
-      class: { default: 'journal-title' },
-    },
-    group: 'citationMarks',
-    excludes: 'citationMarks',
-    parseDOM: [{ tag: 'span.journal-title' }],
-    toDOM() {
-      return ['span', { class: 'journal-title', title: 'Journal Title' }, 0]
-    },
-  },
-
-  authorGroup: {
-    attrs: {
-      class: { default: 'author-group' },
-    },
-    group: 'citationMarks',
-    excludes: 'authorGroup', // so we can't embed it inside itself
-    parseDOM: [{ tag: 'span.author-group' }],
-    toDOM() {
-      return ['span', { class: 'author-group', title: 'Author Group' }, 0]
-    },
-  },
-
-  authorName: {
-    attrs: {
-      class: { default: 'author-name' },
-    },
-    group: 'citationMarks',
-    excludes: 'citationMarks',
-    parseDOM: [{ tag: 'span.author-name' }],
-    toDOM() {
-      return ['span', { class: 'author-name', title: 'Author Name' }, 0]
-    },
-  },
-
-  citationLabel: {
-    attrs: {
-      class: { default: 'citation-label' },
-    },
-    group: 'citationMarks',
-    excludes: 'citationMarks',
-    parseDOM: [{ tag: 'span.citation-label' }],
-    toDOM() {
-      return ['span', { class: 'citation-label', title: 'Citation Label' }, 0]
-    },
-  },
-
-  volume: {
-    attrs: {
-      class: { default: 'volume' },
-    },
-    group: 'citationMarks',
-    excludes: 'citationMarks',
-    parseDOM: [{ tag: 'span.volume' }],
-    toDOM() {
-      return ['span', { class: 'volume', title: 'Volume' }, 0]
-    },
-  },
-
-  issue: {
-    attrs: {
-      class: { default: 'issue' },
-    },
-    group: 'citationMarks',
-    excludes: 'citationMarks',
-    parseDOM: [{ tag: 'span.issue' }],
-    toDOM() {
-      return ['span', { class: 'issue', title: 'Issue' }, 0]
-    },
-  },
-
-  year: {
-    attrs: {
-      class: { default: 'year' },
-    },
-    group: 'citationMarks',
-    excludes: 'citationMarks',
-    parseDOM: [{ tag: 'span.year' }],
-    toDOM() {
-      return ['span', { class: 'year', title: 'Year' }, 0]
-    },
-  },
-
-  firstPage: {
-    attrs: {
-      class: { default: 'first-page' },
-    },
-    group: 'citationMarks',
-    excludes: 'citationMarks',
-    parseDOM: [{ tag: 'span.first-page' }],
-    toDOM() {
-      return ['span', { class: 'first-page', title: 'First Page' }, 0]
-    },
-  },
-
-  lastPage: {
-    attrs: {
-      class: { default: 'last-page' },
-    },
-    group: 'citationMarks',
-    excludes: 'citationMarks',
-    parseDOM: [{ tag: 'span.last-page' }],
-    toDOM() {
-      return ['span', { class: 'last-page', title: 'Last Page' }, 0]
-    },
-  },
-
+    excludes: 'authorGroup',
+  }),
+  authorName: citationPart('author-name', 'Author Name'),
+  citationLabel: citationPart('citation-label', 'Citation Label'),
+  volume: citationPart('volume', 'Volume'),
+  issue: citationPart('issue', 'Issue'),
+  year: citationPart('year', 'Year'),
+  firstPage: citationPart('first-page', 'First Page'),
+  lastPage: citationPart('last-page', 'Last Page'),
   doi: {
-    // QUESTION: this should set the content as the href. Does it do that?
-    attrs: {
-      href: { default: null },
-      rel: { default: '' },
-      target: { default: 'blank' },
-      title: { default: null },
-      class: { default: 'doi' },
-    },
     group: 'citationMarks',
     excludes: 'citationMarks',
-    inclusive: false, // see: https://prosemirror.net/examples/schema/
-    parseDOM: [
-      // but see https://github.com/Coko-Foundation/wax-prosemirror/blob/master/wax-prosemirror-services/src/LinkService/schema/linkMark.js
-      {
-        tag: 'a.doi',
-        getAttrs(dom: HTMLElement): { href: string } {
-          return { href: (dom as HTMLAnchorElement).href }
-        },
-      },
-    ],
-    toDOM() {
-      // TODO: figure out how to get the href to go to the content?
-      return ['a', { class: 'doi', href: '', title: 'DOI' }, 0]
-    },
+    inclusive: false,
+    parseDOM: [{ tag: 'a.doi' }],
+    toDOM: () => ['a', { class: 'doi', href: '', title: 'DOI' }, 0],
   },
-
-  keyword: {
-    attrs: {
-      class: { default: 'keyword' },
-    },
-    excludes: 'keyword',
-    parseDOM: [{ tag: 'span.keyword' }],
-    toDOM() {
-      return ['span', { class: 'keyword', title: 'Keyword' }, 0]
-    },
-  },
-
-  glossaryTerm: {
-    attrs: {
-      class: { default: 'glossary-term' },
-    },
+  keyword: jatsMark('keyword', 'Keyword', { excludes: 'keyword' }),
+  glossaryTerm: jatsMark('glossary-term', 'Glossary term', {
     excludes: 'glossaryTerm',
-    parseDOM: [{ tag: 'span.glossary-term' }],
-    toDOM() {
-      return ['span', { class: 'glossary-term', title: 'Glossary term' }, 0]
-    },
-  },
+  }),
 }
 
 export type JatsCommand = {
   run: Command
-  isActive: (state: EditorState) => boolean
+  node?: string
+  mark?: string
 }
 
-const hasNode =
-  (name: string) =>
-  (state: EditorState): boolean => {
-    const { from, to } = state.selection
-    let found = false
+const unwrap =
+  (name: string): Command =>
+  (state, dispatch) => {
+    const { $from } = state.selection
 
-    state.doc.nodesBetween(from, to, node => {
-      if (node.type.name === name) found = true
-    })
+    for (let depth = $from.depth; depth > 0; depth -= 1) {
+      const node = $from.node(depth)
 
-    return found
+      if (node.type.name === name) {
+        const { doc } = state
+        const start = $from.start(depth)
+        const range = new NodeRange(
+          doc.resolve(start),
+          doc.resolve(start + node.content.size),
+          depth,
+        )
+        const target = liftTarget(range)
+        if (target === null) return false
+
+        dispatch?.(state.tr.lift(range, target).scrollIntoView())
+        return true
+      }
+    }
+
+    return false
   }
 
 const section = (name: string): JatsCommand => ({
-  run: (state, dispatch) => wrapIn(state.schema.nodes[name])(state, dispatch),
-  isActive: hasNode(name),
+  run: (state, dispatch) =>
+    unwrap(name)(state, dispatch) ||
+    wrapIn(state.schema.nodes[name])(state, dispatch),
+  node: name,
 })
 
 const block = (name: string): JatsCommand => ({
-  run: (state, dispatch) =>
-    setBlockType(state.schema.nodes[name])(state, dispatch),
-  isActive: hasNode(name),
+  run: (state, dispatch): boolean => {
+    const { from, to } = state.selection
+    let tagged = true
+
+    state.doc.nodesBetween(from, to, node => {
+      if (node.isTextblock && node.type.name !== name) tagged = false
+      return !node.isTextblock
+    })
+
+    return setBlockType(tagged ? 'paragraph' : name)(state, dispatch)
+  },
+  node: name,
 })
 
 const mark = (name: string): JatsCommand => ({
-  run: toggleMarkByName(name),
-  isActive: (state): boolean => markActive(state.schema.marks[name])(state),
+  run: (state, dispatch) =>
+    toggleMark(state.schema.marks[name])(state, dispatch),
+  mark: name,
 })
 
 export const jatsCommands = {
@@ -469,8 +196,152 @@ export const jatsCommands = {
   refList: section('refList'),
 }
 
+const blockLabels: Record<string, string> = {
+  'section.frontmatter': 'Front matter',
+  'section.abstractSection': 'Abstract',
+  'section.acknowledgementsSection': 'Acknowledgements',
+  'section.appendix': 'Appendix',
+  'section.glossary': 'Glossary',
+  'section.reflist': 'Reference list',
+  'p.fundingsource': 'Funding source',
+  'p.fundingstatement': 'Funding statement',
+  'p.awardid': 'Award ID',
+  'p.keyword-list': 'Keyword list',
+}
+
+const inlineLabels: Record<string, string> = {
+  'span.mixed-citation': 'Mixed citation',
+  'span.citation-label': 'Citation label',
+  'span.author-group': 'Author group',
+  'span.author-name': 'Author name',
+  'span.article-title': 'Article title',
+  'span.journal-title': 'Journal title',
+  'span.volume': 'Volume',
+  'span.issue': 'Issue',
+  'span.year': 'Year',
+  'span.first-page': 'First page',
+  'span.last-page': 'Last page',
+  'a.doi': 'DOI',
+  'span.keyword': 'Keyword',
+  'span.glossary-term': 'Glossary term',
+}
+
+const labelVariable = (selector: string): string =>
+  `--jats-${selector.split('.')[1]}`
+
+const labelContent = (labels: Record<string, string>): string =>
+  Object.entries(labels)
+    .map(
+      ([selector, label]) =>
+        `:where(&) ${selector}::before { content: var(${labelVariable(selector)}, '${label}'); }`,
+    )
+    .join('\n')
+
+const cssString = (text: string): string =>
+  `"${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ')}"`
+
+export const jatsLabelStyle = (
+  translate: (label: string) => string,
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries({ ...blockLabels, ...inlineLabels }).map(
+      ([selector, label]) => [
+        labelVariable(selector),
+        cssString(translate(label)),
+      ],
+    ),
+  )
+
+const blocks = Object.keys(blockLabels).join(', ')
+const inlines = Object.keys(inlineLabels).join(', ')
+
+const label = css`
+  color: ${th('colorTextPlaceholder')};
+  font-size: calc(${th('fontSizeBaseSmaller')} * 0.9);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  pointer-events: none;
+  text-decoration: none;
+  text-transform: uppercase;
+  user-select: none;
+  white-space: nowrap;
+`
+
+const styles = css`
+  :where(&) :is(${blocks}) {
+    border-left: 3px solid ${th('colorBorder')};
+    padding-left: ${grid(2)};
+    padding-top: calc(${th('fontSizeBaseSmaller')} * 0.9 * 1.5);
+    position: relative;
+  }
+
+  :where(&) :is(${blocks})::before {
+    ${label}
+    left: ${grid(2)};
+    position: absolute;
+    top: 0;
+  }
+
+  :where(&) :is(${blocks})[data-track] {
+    border-left-color: ${th('colorWarning')};
+    padding-left: ${grid(2)};
+  }
+
+  :where(&) :is(${blocks})[data-track*='"type":"insertion"'] {
+    border-left-color: ${th('colorSuccess')};
+  }
+
+  :where(&) :is(${blocks})[data-track*='"type":"deletion"'] {
+    border-left-color: ${th('colorError')};
+  }
+
+  :where(&.track-changes-hidden) :is(${blocks})[data-track] {
+    border-left-color: ${th('colorBorder')};
+  }
+
+  :where(&) :is(${blocks})[data-track]::before {
+    border-left: 0;
+    display: block;
+    height: auto;
+  }
+
+  :where(&) :is(${blocks})[data-track-label]::after {
+    left: auto;
+    right: 0;
+  }
+
+  :where(&) :is(${inlines}) {
+    background-color: color-mix(
+      in srgb,
+      ${th('colorPrimary')} 15%,
+      transparent
+    );
+    border-radius: ${th('borderRadius')};
+    display: inline-flex;
+    padding: 0 ${grid(1)} 0 0;
+    vertical-align: bottom;
+  }
+
+  :where(&) :is(${inlines})::before {
+    ${label}
+    align-items: center;
+    background-color: ${th('colorPrimary')};
+    border-radius: ${th('borderRadius')} 0 0 ${th('borderRadius')};
+    color: ${th('colorTextReverse')};
+    display: flex;
+    margin-right: ${grid(1)};
+    padding: 0 ${grid(1)};
+  }
+
+  ${labelContent(blockLabels)}
+  ${labelContent(inlineLabels)}
+`
+
 const jatsTags: WaxFeature = {
   name: 'jatsTags',
+  styles,
   nodes: jatsNodes,
   marks: jatsMarks,
 }

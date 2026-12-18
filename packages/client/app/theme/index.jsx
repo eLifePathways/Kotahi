@@ -23,6 +23,7 @@ import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
 import '@fontsource/roboto/900.css'
 import '@fontsource/roboto/400-italic.css'
+import '@fontsource/roboto-mono/400.css'
 
 import '@fontsource/spectral-sc'
 
@@ -175,18 +176,20 @@ export const makeTheme = (
     colorWarningLight: '#fff9ed',
 
     // fonts
-    fontInterface:
-      "Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'",
-    fontHeading: "'Spectral SC', Georgia, 'Times New Roman', serif",
-    fontReading:
-      "Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'",
-    fontWriting:
-      "Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'",
+    fontInterface: 'Roboto, sans-serif',
+    fontMonospace: "'Roboto Mono', monospace",
+    fontPageTitle: "'Spectral SC', serif",
 
     // https://typescale.com (major second)
     fontSizeBase: '1rem',
     fontSizeBaseSmall: '0.889rem',
     fontSizeBaseSmaller: '0.79rem',
+
+    /**
+     * Heading size variables are only here so that both the ant theme and our
+     * global styles pick up the same values. Avoid using directly. If you need
+     * a heading, just use an h1, h2 etc. tag directly.
+     */
     fontSizeHeading1: '2.027rem',
     fontSizeHeading2: '1.802rem',
     fontSizeHeading3: '1.602rem',
@@ -197,12 +200,6 @@ export const makeTheme = (
     lineHeightBase: '1.5',
     lineHeightBaseSmall: '1.5',
     lineHeightBaseSmaller: '1.4',
-    lineHeightHeading1: '1.1',
-    lineHeightHeading2: '1.15',
-    lineHeightHeading3: '1.2',
-    lineHeightHeading4: '1.25',
-    lineHeightHeading5: '1.3',
-    lineHeightHeading6: '1.35',
 
     /* Spacing */
     gridUnit: '4px',

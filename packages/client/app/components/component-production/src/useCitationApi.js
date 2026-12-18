@@ -160,14 +160,10 @@ const useCitationApi = client => {
           // console.log('Citeproc result:', result)
 
           if (
-            result?.data?.formatMultipleCitations?.orderedCitations &&
             result?.data?.formatMultipleCitations?.calloutTexts &&
             result?.data?.formatMultipleCitations?.orderedReferenceIds
           ) {
-            // This returns an array of orderedCitations and calloutTexts
             return {
-              orderedCitations:
-                result.data.formatMultipleCitations.orderedCitations,
               calloutTexts: result.data.formatMultipleCitations.calloutTexts,
               orderedReferenceIds:
                 result.data.formatMultipleCitations.orderedReferenceIds,

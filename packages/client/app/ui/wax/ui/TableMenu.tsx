@@ -1,31 +1,12 @@
 import { useState, type ReactNode } from 'react'
-import { Dropdown, InputNumber, Popover } from 'antd'
-import type { Command } from 'prosemirror-state'
-import { DownOutlined, TableOutlined } from '@ant-design/icons'
+import { InputNumber, Popover } from 'antd'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
+import { Table } from '../../base/Icons'
 
 import Button from '../../shared/Button'
 import { useWax } from '../editor'
-import {
-  addCaption,
-  addColumnAfter,
-  addColumnBefore,
-  addRowAfter,
-  addRowBefore,
-  canInsertTable,
-  deleteCaption,
-  deleteColumn,
-  deleteRow,
-  deleteTable,
-  insertTable,
-  isInTable,
-  mergeCells,
-  splitCell,
-  toggleHeaderCell,
-  toggleHeaderColumn,
-  toggleHeaderRow,
-} from '../features/tables'
+import { canInsertTable, insertTable } from '../features/tables'
 
 const Form = styled.form`
   align-items: center;
@@ -34,7 +15,9 @@ const Form = styled.form`
 `
 
 export const InsertTableButton = (): ReactNode => {
-  const { view, state } = useWax()
+  const {
+    active: { view, state },
+  } = useWax()
   const enabled = canInsertTable(state)
   const [open, setOpen] = useState(false)
   const [rows, setRows] = useState(2)
@@ -84,81 +67,11 @@ export const InsertTableButton = (): ReactNode => {
       <Button
         aria-label="Insert table"
         disabled={!enabled}
-        icon={<TableOutlined />}
+        icon={<Table />}
         size="small"
         title="Insert table"
         type="text"
       />
     </Popover>
-  )
-}
-
-const actions: { key: string; label: string; command: Command }[] = [
-  {
-    key: 'addColumnBefore',
-    label: 'Add column before',
-    command: addColumnBefore,
-  },
-  { key: 'addColumnAfter', label: 'Add column after', command: addColumnAfter },
-  { key: 'addRowBefore', label: 'Add row before', command: addRowBefore },
-  { key: 'addRowAfter', label: 'Add row after', command: addRowAfter },
-  { key: 'deleteColumn', label: 'Delete column', command: deleteColumn },
-  { key: 'deleteRow', label: 'Delete row', command: deleteRow },
-  { key: 'mergeCells', label: 'Merge cells', command: mergeCells },
-  { key: 'splitCell', label: 'Split cell', command: splitCell },
-  {
-    key: 'toggleHeaderRow',
-    label: 'Toggle header row',
-    command: toggleHeaderRow,
-  },
-  {
-    key: 'toggleHeaderColumn',
-    label: 'Toggle header column',
-    command: toggleHeaderColumn,
-  },
-  {
-    key: 'toggleHeaderCell',
-    label: 'Toggle header cell',
-    command: toggleHeaderCell,
-  },
-  { key: 'addCaption', label: 'Add caption', command: addCaption },
-  { key: 'deleteCaption', label: 'Delete caption', command: deleteCaption },
-  { key: 'deleteTable', label: 'Delete table', command: deleteTable },
-]
-
-export const TableActions = (): ReactNode => {
-  const { view, state } = useWax()
-
-  const available = isInTable(state)
-    ? actions.filter(a => a.command(state)).map(a => a.key)
-    : []
-
-  const items = actions.map(action => ({
-    key: action.key,
-    label: action.label,
-    disabled: !available.includes(action.key),
-  }))
-
-  const handleClick = ({ key }: { key: string }): void => {
-    const action = actions.find(a => a.key === key)
-    if (view && action) action.command(view.state, view.dispatch, view)
-    view?.focus()
-  }
-
-  return (
-    <Dropdown
-      disabled={!available.length}
-      menu={{ items, onClick: handleClick }}
-      trigger={['click']}
-    >
-      <Button
-        aria-label="Table options"
-        size="small"
-        title="Table options"
-        type="text"
-      >
-        Table <DownOutlined />
-      </Button>
-    </Dropdown>
   )
 }

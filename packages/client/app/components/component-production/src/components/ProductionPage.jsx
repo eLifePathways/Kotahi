@@ -1,5 +1,3 @@
-/* eslint-disable promise/catch-or-return, promise/always-return */
-
 import React, { useCallback, useContext, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client/react'
@@ -11,9 +9,8 @@ import Spinner from '../../../../ui/shared/Spinner'
 import ModalContext from '../../../asset-manager/src/ui/Modal/ModalContext'
 import DownloadPdfComponent from './DownloadPdf'
 import DownloadJatsComponent from './DownloadJats'
-import { waxAiToolSystem } from '../../helpers'
+import { waxAiQuery } from '../../helpers'
 import { useCurrentUser } from '../../../../pages/hooks/useCurrentUser'
-import useUploadManuscriptImage from '../../../../hooks/useUploadManuscriptImage'
 
 import {
   GET_SPECIFIC_FILES,
@@ -56,7 +53,6 @@ const ProductionPage = () => {
   const currentUser = useCurrentUser()
   const { groupId, controlPanel, submission } = useContext(ConfigContext)
   const client = useApolloClient()
-  const uploadManuscriptImage = useUploadManuscriptImage()
   const [suggesting, setSuggesting] = useState(false)
   const {
     showModal,
@@ -260,28 +256,8 @@ const ProductionPage = () => {
     [data],
   )
 
-  const queryAI = useCallback(
-    input => {
-      const [userInput, highlightedText] = input.text
-
-      const formattedInput = {
-        text: [`${userInput}.\nHighlighted text: ${highlightedText}`],
-      }
-
-      return new Promise(resolve => {
-        refetch({
-          system: waxAiToolSystem,
-          input: formattedInput,
-          groupId,
-        }).then(({ data: { openAi } }) => {
-          const {
-            message: { content },
-          } = JSON.parse(openAi)
-
-          resolve(content)
-        })
-      })
-    },
+  const queryAI = useMemo(
+    () => waxAiQuery(refetch, groupId),
     [refetch, groupId],
   )
 
@@ -346,7 +322,6 @@ const ProductionPage = () => {
           unparsedManuscript={unparsedManuscript}
           updateManuscript={updateManuscript}
           updateTemplate={updateTemplate}
-          uploadImage={uploadManuscriptImage}
         />
       </div>
     </>

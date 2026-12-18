@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import { debounce } from 'lodash'
 
 import { WaxProvider } from '../editor'
 import type { HandlebarsVariable } from '../features/handlebars'
-import { createHandlebarsListener } from '../ui'
 import { addFeatures, simpleFeatureSet } from './featureSets'
 import BlurArea from './shared/BlurArea'
 import SimpleLayout from './shared/SimpleLayout'
@@ -34,14 +33,13 @@ const SimpleWaxEditor = ({
   ydoc,
   name,
 }: SimpleWaxEditorProps): ReactNode => {
-  const latestOnChange = useLatest(onChange)
+  const latest = useLatest({ onChange, handlebarsVariables })
   const yjsFeatures = useYjsFeatures({ wsProvider, ydoc, name })
-  const [listener] = useState(createHandlebarsListener)
   const withHandlebars = !!handlebarsVariables
 
   const save = useMemo(
-    () => debounce((html: string) => latestOnChange.current?.(html), 1000),
-    [latestOnChange],
+    () => debounce((html: string) => latest.current?.onChange?.(html), 1000),
+    [latest],
   )
 
   useEffect(() => (): void => save.flush(), [save])
@@ -50,11 +48,14 @@ const SimpleWaxEditor = ({
     () =>
       addFeatures(
         simpleFeatureSet({
-          handlebarsActions: withHandlebars ? listener.onAction : undefined,
+          handlebarsVariables: withHandlebars
+            ? (): HandlebarsVariable[] =>
+                latest.current?.handlebarsVariables ?? []
+            : undefined,
         }),
         yjsFeatures,
       ),
-    [withHandlebars, listener, yjsFeatures],
+    [withHandlebars, latest, yjsFeatures],
   )
 
   return (
@@ -72,15 +73,7 @@ const SimpleWaxEditor = ({
             onBlur?.()
           }}
         >
-          <SimpleLayout
-            handlebars={
-              handlebarsVariables
-                ? { listener, variables: handlebarsVariables }
-                : undefined
-            }
-            readonly={readonly}
-            spellCheck={spellCheck}
-          />
+          <SimpleLayout readonly={readonly} spellCheck={spellCheck} />
         </BlurArea>
       </WaxProvider>
     </div>

@@ -24,7 +24,7 @@ const Header = styled.h1`
   color: ${th('colorPrimary')} !important;
   text-transform: capitalize;
 
-  font-family: ${th('fontHeading')};
+  font-family: ${th('fontPageTitle')};
   font-weight: normal !important;
 `
 

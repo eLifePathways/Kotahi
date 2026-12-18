@@ -1,12 +1,12 @@
-import { useState, type ReactNode } from 'react'
-import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
+import type { ReactNode } from 'react'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
+import { Eye, EyeInvisible } from '../../base/Icons'
 
 import Button from '../../shared/Button'
 import Select from '../../shared/Select'
 import { useWax } from '../editor'
-import { setChangesVisible } from '../features/trackChanges'
+import { changesHidden, setChangesVisible } from '../features/trackChanges'
 
 const StyledSelect = styled(Select)`
   min-width: ${grid(28)};
@@ -38,20 +38,18 @@ export const TrackingMode = ({
 )
 
 export const ShowChangesButton = (): ReactNode => {
-  const { view } = useWax()
-  const [hidden, setHidden] = useState(false)
+  const { view, state } = useWax()
+  const hidden = changesHidden(state)
 
   const toggle = (): void => {
-    if (!view) return
-    setChangesVisible(!hidden)(view.state, view.dispatch)
-    setHidden(!hidden)
+    if (view) setChangesVisible(hidden)(view.state, view.dispatch)
   }
 
   return (
     <Button
       aria-label={hidden ? 'Show suggestions' : 'Hide suggestions'}
       aria-pressed={hidden}
-      icon={hidden ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+      icon={hidden ? <EyeInvisible /> : <Eye />}
       onClick={toggle}
       onMouseDown={(event): void => event.preventDefault()}
       size="small"

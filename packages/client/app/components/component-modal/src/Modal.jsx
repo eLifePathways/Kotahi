@@ -29,13 +29,13 @@ const StackedHeaderContainer = styled.div`
 `
 
 const Title = styled.div`
-  font-size: ${th('fontSizeHeading5')};
+  font-size: 1.266rem;
   font-weight: 500;
 `
 
 const Subtitle = styled.div`
   color: ${th('color.gray50')};
-  font-size: ${th('fontSizeHeading6')};
+  font-size: 1.125rem;
   font-weight: normal;
 `
 

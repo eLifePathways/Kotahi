@@ -15,8 +15,7 @@ const DetailPane = styled.div`
   margin-bottom: 8px;
   padding: 8px;
 
-  & > h2 {
-    font-size: ${th('fontSizeHeading5')};
+  & > h5 {
     font-weight: bold;
     margin-right: 1em;
   }

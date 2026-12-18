@@ -1,10 +1,6 @@
 import type { NodeSpec } from 'prosemirror-model'
-import { wrapIn } from 'prosemirror-commands'
-import {
-  NodeSelection,
-  type Command,
-  type EditorState,
-} from 'prosemirror-state'
+import { css } from 'styled-components'
+import { th, grid } from '@coko/client'
 
 import type { WaxFeature } from '../editor'
 
@@ -18,22 +14,17 @@ const blockQuoteNode: NodeSpec = {
   },
 }
 
-export const wrapInBlockQuote: Command = (state, dispatch) =>
-  wrapIn(state.schema.nodes.blockquote)(state, dispatch)
-
-export const canWrapInBlockQuote = (state: EditorState): boolean =>
-  wrapIn(state.schema.nodes.blockquote)(state)
-
-export const isBlockQuoteActive = (state: EditorState): boolean => {
-  const { $from, to } = state.selection
-  const same = $from.sharedDepth(to)
-  if (same === 0) return false
-  const node = NodeSelection.create(state.doc, $from.before(same))
-  return node.$from.parent.hasMarkup(state.schema.nodes.blockquote)
-}
+const styles = css`
+  :where(&) blockquote {
+    border-left: 4px solid ${th('colorBorder')};
+    margin: ${grid(2)} 0;
+    padding-left: ${grid(3)};
+  }
+`
 
 const blockQuote: WaxFeature = {
   name: 'blockQuote',
+  styles,
   nodes: { blockquote: blockQuoteNode },
 }
 

@@ -1,9 +1,9 @@
-import { toggleMark } from 'prosemirror-commands'
+import { th } from '@coko/client'
 import { InputRule } from 'prosemirror-inputrules'
 import type { MarkSpec, MarkType } from 'prosemirror-model'
 import type { Command, EditorState } from 'prosemirror-state'
+import { css } from 'styled-components'
 
-import { createLink, isOnSameTextBlock, markActive } from './helpers'
 import type { WaxFeature } from '../editor'
 
 const linkMark: MarkSpec = {
@@ -53,20 +53,9 @@ const linkRule = (markType: MarkType): InputRule =>
       .insertText(' ', start + linkString.length)
   })
 
-export const isLinkActive = (state: EditorState): boolean =>
-  markActive(state.schema.marks.link)(state)
-
-export const canToggleLink = (state: EditorState): boolean =>
-  isOnSameTextBlock(state)
-
-export const toggleLink: Command = (state, dispatch) => {
-  if (isLinkActive(state)) {
-    toggleMark(state.schema.marks.link)(state, dispatch)
-    return true
-  }
-
-  if (dispatch) createLink(state, dispatch)
-  return true
+export const canToggleLink = (state: EditorState): boolean => {
+  const { $from, $to, from, to } = state.selection
+  return from !== to && $from.parent === $to.parent && $from.parent.isTextblock
 }
 
 export type ActiveLink = { href: string; from: number; to: number }
@@ -107,29 +96,41 @@ export const setLink =
     const { from, to } = active ?? state.selection
     if (from === to) return false
 
-    if (dispatch) {
-      dispatch(
-        state.tr
-          .removeMark(from, to, type)
-          .addMark(from, to, type.create({ href, target: 'blank' })),
-      )
-    }
-
+    dispatch?.(
+      state.tr.addMark(from, to, type.create({ href, target: 'blank' })),
+    )
     return true
   }
 
+/**
+ * Removing a link  behaves a bit differently than simply removing a mark.
+ * removing a mark would simply remove the mark for that selection, while what
+ * we want here is if the cursor is within a link (or the selection is a
+ * subselection of the link) to expand the selection to the rest of the link
+ * annotation and remove it as a whole.
+ */
 export const removeLink: Command = (state, dispatch) => {
   const active = getActiveLink(state)
   if (!active) return false
-  if (dispatch)
-    dispatch(
-      state.tr.removeMark(active.from, active.to, state.schema.marks.link),
-    )
+
+  dispatch?.(
+    state.tr.removeMark(active.from, active.to, state.schema.marks.link),
+  )
   return true
 }
 
+const styles = css`
+  :where(&) a,
+  :where(&) a:hover,
+  :where(&) a:active {
+    border-bottom: 2px solid currentcolor;
+    color: ${th('colorPrimary')};
+  }
+`
+
 const link: WaxFeature = {
   name: 'link',
+  styles,
   marks: { link: linkMark },
   rules: schema => [linkRule(schema.marks.link)],
 }

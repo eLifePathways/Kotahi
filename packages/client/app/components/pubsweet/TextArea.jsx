@@ -25,7 +25,7 @@ const Area = styled.textarea`
   border: ${th('borderWidth')} ${th('borderStyle')} ${validationColor};
   border-radius: ${th('borderRadius')};
   box-sizing: border-box;
-  font-family: ${th('fontWriting')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: ${th('lineHeightBase')};
   max-width: 100%;

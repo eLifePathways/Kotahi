@@ -1,5 +1,19 @@
 import { stylelint } from '@coko/lint'
 
-stylelint.ignoreFiles = ['packages/client/app/ui/wax/**']
+stylelint.rules = {
+  ...stylelint.rules,
+  'selector-class-pattern': [
+    '^(([a-z][a-z0-9]*)(-[a-z0-9]+)*|ProseMirror(-[a-z]+)*|selectedCell)$',
+    {
+      message: selector =>
+        `Expected class selector "${selector}" to be kebab-case (or a ProseMirror class)`,
+    },
+  ],
+}
+
+stylelint.ignoreFiles = [
+  'packages/client/_build/**',
+  'packages/client/stats.html',
+]
 
 export default stylelint

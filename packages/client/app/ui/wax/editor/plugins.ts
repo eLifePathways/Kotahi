@@ -1,11 +1,18 @@
 import { dropCursor } from 'prosemirror-dropcursor'
 import { gapCursor } from 'prosemirror-gapcursor'
 import { history } from 'prosemirror-history'
-import { inputRules, smartQuotes } from 'prosemirror-inputrules'
+import {
+  ellipsis,
+  emDash,
+  inputRules,
+  smartQuotes,
+} from 'prosemirror-inputrules'
 import type { Schema } from 'prosemirror-model'
 import { Plugin, PluginKey } from 'prosemirror-state'
 import { Decoration, DecorationSet } from 'prosemirror-view'
 
+import { emptySelection } from './emptySelection'
+import { selectionActionsFocus } from './SelectionActions'
 import type { WaxFeature } from './types'
 import createKeymap from './keymap'
 
@@ -44,6 +51,28 @@ type PluginOptions = {
   placeholder: string
 }
 
+const featurePlugins = (features: WaxFeature[]): Plugin[] =>
+  features.flatMap(feature =>
+    feature.plugins ? Object.values(feature.plugins()) : [],
+  )
+
+const featureKeymap = (features: WaxFeature[], schema: Schema): Plugin =>
+  createKeymap(
+    features.flatMap(({ shortcuts }) =>
+      typeof shortcuts === 'function' ? shortcuts(schema) : (shortcuts ?? []),
+    ),
+  )
+
+const featureInputRules = (features: WaxFeature[], schema: Schema): Plugin =>
+  inputRules({
+    rules: [
+      ...smartQuotes,
+      emDash,
+      ellipsis,
+      ...features.flatMap(feature => feature.rules?.(schema) ?? []),
+    ],
+  })
+
 const createPlugins = ({
   features,
   schema,
@@ -53,16 +82,27 @@ const createPlugins = ({
   dropCursor(),
   gapCursor(),
   placeholder(placeholderText),
-  ...features.flatMap(feature =>
-    feature.plugins ? Object.values(feature.plugins()) : [],
-  ),
-  createKeymap(features.flatMap(feature => feature.shortcuts ?? [])),
-  inputRules({
-    rules: [
-      ...smartQuotes,
-      ...features.flatMap(feature => feature.rules?.(schema) ?? []),
-    ],
-  }),
+  emptySelection(),
+  selectionActionsFocus.plugin(),
+  ...featurePlugins(features),
+  featureKeymap(features, schema),
+  featureInputRules(features, schema),
 ]
+
+export const createNestedViewPlugins = ({
+  features,
+  schema,
+}: Omit<PluginOptions, 'placeholder'>): Plugin[] => {
+  const included = features.filter(feature => !feature.excludeFromNestedViews)
+
+  return [
+    dropCursor(),
+    gapCursor(),
+    emptySelection(),
+    ...featurePlugins(included),
+    featureKeymap(included, schema),
+    featureInputRules(included, schema),
+  ]
+}
 
 export default createPlugins

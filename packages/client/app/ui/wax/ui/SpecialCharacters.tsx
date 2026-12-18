@@ -40,7 +40,9 @@ const Grid = styled.div`
 const SpecialCharacters = ({
   characters,
 }: SpecialCharactersProps): ReactNode => {
-  const { view } = useWax()
+  const {
+    active: { view },
+  } = useWax()
   const [search, setSearch] = useState('')
 
   const groups = useMemo(() => {

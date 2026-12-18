@@ -78,7 +78,6 @@ const Submit = ({
   validationOrcid,
   initialChatExpanded,
   onDiscussionVisibilityChange,
-  uploadImage,
   suggesting,
   onSuggestingChange,
 }) => {
@@ -141,7 +140,6 @@ const Submit = ({
             debouncedSave(source, version.id)
           }}
           suggesting={suggesting}
-          uploadImage={uploadImage}
         />
       ),
       key: `editor`,
@@ -320,7 +318,6 @@ const formPropTypes = PropTypes.shape({
 })
 
 Submit.propTypes = {
-  uploadImage: PropTypes.func,
   suggesting: PropTypes.bool,
   onSuggestingChange: PropTypes.func,
   versions: PropTypes.arrayOf(

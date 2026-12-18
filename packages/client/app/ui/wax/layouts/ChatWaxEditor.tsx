@@ -1,15 +1,14 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import type { Options } from 'prosemirror-autocomplete'
-import { Send } from 'react-feather'
+import type { EditorView } from 'prosemirror-view'
 import { useTranslation } from 'react-i18next'
 import styled, { css, type RuleSet } from 'styled-components'
 import { th } from '@coko/client'
+import { Send } from '../../base/Icons'
 
 import Button from '../../shared/Button'
 import { WaxProvider, WaxSurface, useWax } from '../editor'
-import { simulateKey } from '../features/helpers'
+import type { MentionUser } from '../features/mention'
 import { WordCount } from '../ui'
-import featureStyles from '../ui/featureStyles'
 import baseStyles from './styles/baseStyles'
 import { chatFeatureSet } from './featureSets'
 import ToolbarButton from './shared/ChatToolbarButton'
@@ -23,7 +22,6 @@ import useLatest from './shared/useLatest'
 const chatElements = css`
   /* stylelint-disable selector-class-pattern */
   ${baseStyles}
-  ${featureStyles}
 
   h1 {
     font-size: 1.75em;
@@ -59,105 +57,6 @@ const chatElements = css`
     font-size: 1.125em;
     font-weight: 500;
     margin: 1em 0;
-  }
-
-  /* JATS */
-
-  section.frontmatter {
-    background-color: rgb(255 0 0 / 25%);
-    border: 1px solid red;
-    margin-bottom: 8px;
-    padding: 8px 16px;
-    position: relative;
-
-    &::before {
-      color: white;
-      content: 'FRONT MATTER';
-      font-weight: bold;
-      left: 2px;
-      letter-spacing: 1px;
-      position: absolute;
-      top: -4px;
-    }
-  }
-
-  section.abstractSection {
-    background-color: rgb(255 0 0 / 25%);
-    border: 1px solid red;
-    margin-bottom: 8px;
-    padding: 8px 16px;
-    position: relative;
-
-    &::before {
-      color: white;
-      content: 'ABSTRACT';
-      font-weight: bold;
-      left: 2px;
-      letter-spacing: 1px;
-      position: absolute;
-      top: -4px;
-    }
-  }
-
-  section.reflist {
-    background-color: rgb(25 25 112 / 25%);
-    border: 1px solid midnightblue;
-    margin-bottom: 8px;
-    padding: 8px 16px;
-    position: relative;
-
-    &::before {
-      color: white;
-      content: 'REFERENCE LIST';
-      font-weight: bold;
-      left: 2px;
-      letter-spacing: 1px;
-      position: absolute;
-      top: -4px;
-    }
-
-    & p:not(.ref),
-    & li {
-      &::before {
-        content: '§ ';
-      }
-    }
-  }
-
-  section.acknowledgementsSection {
-    background-color: rgb(255 255 0 / 25%);
-    border: 1px solid red;
-    margin-bottom: 8px;
-    padding: 8px 16px;
-    position: relative;
-
-    &::before {
-      color: black;
-      content: 'ACKNOWLEDGEMENTS';
-      font-weight: bold;
-      left: 2px;
-      letter-spacing: 1px;
-      position: absolute;
-      top: -4px;
-    }
-  }
-
-  section.appendix {
-    background-color: rgb(0 128 128 / 25%);
-    border: 1px solid teal;
-    margin-bottom: 8px;
-    padding: 8px 16px;
-    position: relative;
-
-    &::before {
-      color: white;
-      content: 'APPENDIX';
-      font-weight: bold;
-      left: 2px;
-      letter-spacing: 1px;
-      position: absolute;
-      top: -4px;
-    }
   }
 
   /* added for figure weirdness */
@@ -259,7 +158,6 @@ const SimpleMenu = styled.div`
     top: initial;
   }
 
-  /* stylelint-disable-next-line selector-class-pattern */
   .Dropdown-menu {
     bottom: 38px;
     top: initial;
@@ -285,7 +183,6 @@ const SimpleEditorDiv = styled.div`
   /* 2. Div for Wax Overlay                    */
   /* We select the 2nd div                     */
   /* Place the WaxOverlay above the link icon  */
-  /* stylelint-disable-next-line no-descending-specificity */
   & > div:nth-child(2) {
     left: 0;
     top: -60px;
@@ -304,7 +201,6 @@ const SimpleEditorDiv = styled.div`
     border: 1px solid ${th('colorError')};
   }
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${chatElements}
 `
 
@@ -312,12 +208,10 @@ const ReadOnlySimpleEditorDiv = styled.div`
   grid-area: editor;
   position: relative;
 
-  /* stylelint-disable-next-line no-descending-specificity */
   & > div {
     height: unset; /* overrides the height: 100% set by Wax, which can be insufficient for content */
   }
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${chatElements}
 `
 
@@ -341,6 +235,18 @@ const Row = styled.div`
   display: flex;
 `
 
+const pressEnter = (view: EditorView): boolean => {
+  const event = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    code: 'Enter',
+    key: 'Enter',
+    keyCode: 13,
+  })
+
+  return !!view.someProp('handleKeyDown', handle => handle(view, event))
+}
+
 const SendMessage = (): ReactNode => {
   const { t } = useTranslation()
   const { view } = useWax()
@@ -353,7 +259,7 @@ const SendMessage = (): ReactNode => {
       icon={<Send size={18} />}
       onClick={(): void => {
         if (!view) return
-        simulateKey(view, 13, 'Enter')
+        pressEnter(view)
         view.focus()
       }}
       title={label}
@@ -371,7 +277,7 @@ export type ChatWaxEditorProps = {
   placeholder?: string
   spellCheck?: boolean
   onEnterPress?: (html: string) => void
-  autoCompleteReducer?: Options['reducer']
+  mentionUsers?: MentionUser[]
   editorType?: string
 }
 
@@ -384,18 +290,17 @@ const ChatWaxEditor = ({
   placeholder = '',
   spellCheck = false,
   onEnterPress,
-  autoCompleteReducer,
+  mentionUsers,
   editorType,
 }: ChatWaxEditorProps): ReactNode => {
   const [isTopBarOpen, setIsTopBarOpen] = useState(false)
-  const latest = useLatest({ onEnterPress, autoCompleteReducer })
+  const latest = useLatest({ onEnterPress, mentionUsers })
 
   const featureSet = useMemo(
     () =>
       chatFeatureSet({
         onEnterPress: (html): void => latest.current?.onEnterPress?.(html),
-        autoCompleteReducer: (action): boolean =>
-          Boolean(latest.current?.autoCompleteReducer?.(action)),
+        mentionUsers: (): MentionUser[] => latest.current?.mentionUsers ?? [],
       }),
     [latest],
   )

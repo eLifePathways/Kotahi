@@ -146,7 +146,7 @@ const GreetingSalutation = styled.div``
 
 const GreetingHeadline = styled.div`
   font-weight: bold;
-  font-size: ${th('fontSizeHeading4')};
+  font-size: 1.4rem;
 `
 
 const GreetingDetail = styled.div``
@@ -409,7 +409,7 @@ const NotificationsHeader = styled.div`
 
 const NotificationsHeaderLabel = styled.div`
   font-weight: bold;
-  font-size: ${th('fontSizeHeading6')};
+  font-size: 1.15rem;
 `
 
 const ClearAllButton = styled.button`

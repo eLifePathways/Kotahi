@@ -31,7 +31,7 @@ const Page = styled.div`
 
 const DetailText = styled.div`
   color: ${th('color.gray40')};
-  font-family: ${th('fontReading')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBaseSmall')};
   line-height: ${th('lineHeightBaseSmall')};
 `
@@ -61,7 +61,7 @@ const ModalContainer = styled.div`
   z-index: 9999;
 
   p {
-    font-family: ${th('fontWriting')};
+    font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
   }
 `
@@ -84,7 +84,7 @@ const SimpleWaxEditorWrapper = styled.div`
   }
 
   p {
-    font-family: ${th('fontWriting')};
+    font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
     margin: 0;
   }

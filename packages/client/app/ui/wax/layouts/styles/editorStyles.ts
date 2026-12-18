@@ -9,7 +9,6 @@ import EditorElements from './editorElements'
 
 // this grid goes around the menu and the editor area beneath it.
 export const Grid = styled.div<{ $readonly?: boolean; $production?: boolean }>`
-  /* stylelint-disable selector-class-pattern */
   display: grid;
   grid-template:
     'menu' ${(props): string => (props.$readonly ? '0' : 'minmax(40px, auto)')}
@@ -95,7 +94,6 @@ export const EditorDiv = styled.div<{ $hideComments?: boolean }>`
     ${(props): string | false => !props.$hideComments && 'max-width: 800px'};
   }
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}
 
   & .ProseMirror .comment {
@@ -126,7 +124,6 @@ export const ReadOnlyEditorDiv = styled.div`
     border-bottom-color: transparent;
   }
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}
 `
 
@@ -192,7 +189,6 @@ export const SimpleEditorDiv = styled.div`
     border: 1px solid ${th('colorError')};
   }
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}
 `
 
@@ -201,7 +197,6 @@ export const ReadOnlySimpleEditorDiv = styled.div`
   overflow: auto;
   position: relative;
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}
 `
 
@@ -277,7 +272,6 @@ export const ProductionEditorDiv = styled.div`
     border: 1px solid ${th('colorError')};
   }
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}
 `
 
@@ -299,6 +293,5 @@ export const WaxSurfaceScroll = styled.div`
   position: relative;
   width: 100%;
 
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}
 `

@@ -114,6 +114,7 @@ const Output = styled.pre`
   border-radius: ${th('borderRadius')};
   font-size: ${th('fontSizeBaseSmall')};
   margin: 0;
+  overflow-wrap: anywhere;
   padding: ${grid(2)};
   white-space: pre-wrap;
 `
@@ -530,6 +531,8 @@ const shortcuts = [
   ['Backspace / Delete', 'Join with the previous / next paragraph'],
   ['Mod-a', 'Select all'],
   ['" and \'', 'Typed as smart quotes'],
+  ['--', 'Typed as an em dash'],
+  ['...', 'Typed as an ellipsis'],
 ]
 
 const Controls = (): ReactNode => {
@@ -750,14 +753,14 @@ export const FocusOnMount = meta.story({
 
 /**
  * Every editor has history and ProseMirror's base keymap, plus a line break on
- * Shift-Enter and smart quotes. Features add their own shortcuts, which run
- * before these.
+ * Shift-Enter, smart quotes, and em dashes and ellipses as you type. Features
+ * add their own shortcuts, which run before these.
  */
 export const Keyboard = meta.story({
   render: () => (
     <WaxProvider
       featureSet={emptyFeatureSet}
-      value={'<p>Try the shortcuts here, and type "quotes".</p>'}
+      value={'<p>Try the shortcuts here, and type "quotes", -- or ...</p>'}
     >
       <Wrapper>
         <Surface />

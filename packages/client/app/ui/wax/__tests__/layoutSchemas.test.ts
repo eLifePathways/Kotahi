@@ -43,11 +43,54 @@ const fixtureModes = (name: string): string[] =>
     ? ['defaults', 'samples', 'tables']
     : ['defaults', 'samples']
 
-const withApprovedStagingChanges = (html: string): string =>
-  html.replace(
-    /<span class="strikethrough"[^>]*>/g,
-    '<span class="strikethrough">',
+const layoutsWithoutMath = ['simple', 'simple-handlebars', 'chat', 'cms']
+
+const withoutMath = (html: string): string =>
+  html
+    .replace(
+      /<math-display class="math-node">([^<]*)<\/math-display>/g,
+      '<p class="paragraph">$1</p>',
+    )
+    .replace(/<math-inline class="math-node">([^<]*)<\/math-inline>/g, '$1')
+
+const layoutsWithoutTrackChanges = [
+  'simple',
+  'simple-handlebars',
+  'chat',
+  'cms',
+]
+
+// Editors without track changes don't keep block-level tracking data.
+const withoutBlockTracking = (html: string): string =>
+  html.replace(/<(p|li|ul|ol|figure)\b[^>]*>/g, tag =>
+    tag.replace(/ data-(id|track|group|viewid)="[^"]*"/g, ''),
   )
+
+const withApprovedStagingChanges = (html: string, layout: string): string => {
+  const changed = html
+    .replace(
+      /<span class="strikethrough"[^>]*>/g,
+      '<span class="strikethrough">',
+    )
+    .replace(/<\/?math-select>/g, '')
+    .replace(/<img\b[^>]*>/g, tag => tag.replace(/ data-id="[^"]*"/, ''))
+    .replace(/<figcaption\b[^>]*>/g, '<figcaption>')
+    .replace(
+      /<span class="callout" id=""/g,
+      '<span class="callout" id="<uuid>"',
+    )
+    .replace(/<span class="(insertion|deletion)"[^>]*>/g, tag =>
+      tag.replace(/ style="[^"]*"/, ''),
+    )
+
+  const withoutTracking = layoutsWithoutTrackChanges.includes(layout)
+    ? withoutBlockTracking(changed)
+    : changed
+
+  return layoutsWithoutMath.includes(layout)
+    ? withoutMath(withoutTracking)
+    : withoutTracking
+}
 
 const noop = (): void => {}
 
@@ -55,13 +98,12 @@ const layouts: Record<string, () => FeatureSet> = {
   simple: () => simpleFeatureSet(),
   'simple-handlebars': () =>
     simpleFeatureSet({
-      handlebarsActions: noop,
+      handlebarsVariables: () => [],
     }),
   full: () => fullFeatureSet(),
   production: () => productionFeatureSet(),
   'author-proofing': () => productionFeatureSet(),
-  chat: () =>
-    chatFeatureSet({ onEnterPress: noop, autoCompleteReducer: () => false }),
+  chat: () => chatFeatureSet({ onEnterPress: noop, mentionUsers: () => [] }),
   cms: () => contentFeatureSet(),
 }
 
@@ -84,7 +126,10 @@ describe('layout schemas', () => {
         const saved = serialize(schema, parse(schema, input).content)
 
         expect(withoutApprovedChanges(saved)).toBe(
-          withApprovedStagingChanges(read(`${name}.${mode}.expected.html`)),
+          withApprovedStagingChanges(
+            read(`${name}.${mode}.expected.html`),
+            name,
+          ),
         )
       })
     })

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons'
+import { ExitFullScreen, FullScreen } from '../../base/Icons'
 
 import Button from '../../shared/Button'
 
@@ -15,7 +15,7 @@ const FullScreenButton = ({
   <Button
     aria-label={fullScreen ? 'Exit full screen' : 'Full screen'}
     aria-pressed={fullScreen}
-    icon={fullScreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+    icon={fullScreen ? <ExitFullScreen /> : <FullScreen />}
     onClick={(): void => onChange(!fullScreen)}
     onMouseDown={(event): void => event.preventDefault()}
     size="small"

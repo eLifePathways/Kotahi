@@ -50,9 +50,15 @@ const sortSpecs = <T>(
 const buildSchema = ({ features, schemaOrder }: FeatureSet): Schema => {
   const nodes: Record<string, NodeSpec> = { ...baseNodes }
   const marks: Record<string, MarkSpec> = {}
+  const tracked = features.some(({ name }) => name === 'trackChanges')
 
   features.forEach(feature => {
-    Object.assign(nodes, feature.nodes)
+    Object.assign(
+      nodes,
+      typeof feature.nodes === 'function'
+        ? feature.nodes({ tracked })
+        : feature.nodes,
+    )
     Object.assign(marks, feature.marks)
   })
 

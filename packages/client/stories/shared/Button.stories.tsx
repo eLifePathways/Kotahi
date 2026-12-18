@@ -3,7 +3,7 @@ import styled from 'styled-components'
 
 import preview from '../../.storybook/preview'
 import Button from '../../app/ui/shared/Button'
-import { ArrowRight, Plus } from '../../app/ui/base/Icons'
+import { ArrowRight, Delete, Plus } from '../../app/ui/base/Icons'
 
 const ColoredBackground = styled.div`
   display: inline-flex;
@@ -101,5 +101,64 @@ export const Small = meta.story({
     type: 'primary',
     size: 'small',
     children: 'Small',
+  },
+})
+
+export const Danger = meta.story({
+  args: {
+    danger: true,
+    children: 'Delete',
+  },
+})
+
+export const DangerPrimary = meta.story({
+  args: {
+    type: 'primary',
+    danger: true,
+    children: 'Delete',
+  },
+})
+
+export const DangerOutlined = meta.story({
+  args: {
+    type: 'primary',
+    ghost: true,
+    danger: true,
+    children: 'Delete',
+  },
+})
+
+export const DangerText = meta.story({
+  args: {
+    type: 'text',
+    danger: true,
+    children: 'Delete',
+  },
+})
+
+export const DangerWithIcon = meta.story({
+  args: {
+    type: 'primary',
+    danger: true,
+    icon: <Delete aria-hidden />,
+    children: 'Delete',
+  },
+})
+
+export const DangerIconOnly = meta.story({
+  args: {
+    type: 'text',
+    danger: true,
+    icon: <Delete aria-hidden />,
+    'aria-label': 'Delete',
+  },
+})
+
+export const DangerDisabled = meta.story({
+  args: {
+    type: 'primary',
+    danger: true,
+    disabled: true,
+    children: 'Delete',
   },
 })

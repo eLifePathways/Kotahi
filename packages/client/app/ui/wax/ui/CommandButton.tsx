@@ -1,61 +1,42 @@
-import type { MouseEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { Command, EditorState } from 'prosemirror-state'
-import styled, { css, type RuleSet } from 'styled-components'
-import { th } from '@coko/client'
 
-import Button from '../../shared/Button'
+import ToolbarButton from './ToolbarButton'
 import useCommand from './useCommand'
 
 type CommandButtonProps = {
   command: Command
-  isActive?: (state: EditorState) => boolean
+  active?: boolean
   isEnabled?: (state: EditorState) => boolean
+  target?: 'active' | 'main'
   icon?: ReactNode
   label?: ReactNode
   title: string
   className?: string
 }
 
-const StyledButton = styled(Button)<{ $active: boolean }>`
-  font-size: ${th('fontSizeBaseSmall')};
-
-  ${(props): RuleSet | false =>
-    props.$active &&
-    css`
-      background: ${th('colorBackgroundHue')} !important;
-      color: ${th('colorPrimary')} !important;
-    `}
-`
-
-const preventFocusLoss = (event: MouseEvent): void => event.preventDefault()
-
 const CommandButton = ({
   command,
-  isActive,
+  active,
   isEnabled,
+  target,
   icon,
   label,
   title,
   className,
 }: CommandButtonProps): ReactNode => {
-  const { active, enabled, run } = useCommand(command, isActive, isEnabled)
+  const { enabled, run } = useCommand(command, isEnabled, target)
 
   return (
-    <StyledButton
-      $active={active}
-      aria-label={title}
-      aria-pressed={isActive ? active : undefined}
+    <ToolbarButton
+      active={active}
       className={className}
       disabled={!enabled}
       icon={icon}
+      label={label}
       onClick={run}
-      onMouseDown={preventFocusLoss}
-      size="small"
       title={title}
-      type="text"
-    >
-      {label}
-    </StyledButton>
+    />
   )
 }
 

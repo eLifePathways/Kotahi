@@ -1,14 +1,12 @@
 import type { MarkSpec } from 'prosemirror-model'
+import { css } from 'styled-components'
 
-import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
 import type { WaxFeature } from '../editor'
 
 const strikethroughMark: MarkSpec = {
   attrs: {
     class: { default: 'strikethrough' },
   },
-  inclusive: false,
-  excludes: '',
   parseDOM: [
     {
       tag: 'span.strikethrough',
@@ -18,14 +16,15 @@ const strikethroughMark: MarkSpec = {
   toDOM: mark => ['span', mark.attrs, 0],
 }
 
-export const toggleStrikethrough = toggleMarkByName('strikethrough')
-
-export const isStrikethroughActive = isMarkActive('strikethrough')
-
-export const canToggleStrikethrough = hasSelection
+const styles = css`
+  :where(&) .strikethrough {
+    text-decoration: line-through;
+  }
+`
 
 const strikethrough: WaxFeature = {
   name: 'strikethrough',
+  styles,
   marks: { strikethrough: strikethroughMark },
 }
 

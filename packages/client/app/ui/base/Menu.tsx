@@ -111,7 +111,7 @@ const GroupRight = styled.div<{ $menuCollapsed: boolean }>`
 
 const GroupName = styled.div<{ $labelsWrap: boolean }>`
   color: ${th('colorTextReverse')};
-  font-size: ${th('fontSizeHeading5')};
+  font-size: 1.266rem;
   font-weight: 500;
   white-space: ${(props): string => (props.$labelsWrap ? 'wrap' : 'nowrap')};
 `

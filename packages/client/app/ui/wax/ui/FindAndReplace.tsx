@@ -1,19 +1,19 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Checkbox, Input, Popover } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
+import { Search } from '../../base/Icons'
 
 import Button from '../../shared/Button'
 import ButtonGroup from '../../shared/ButtonGroup'
 import { useWax } from '../editor'
 import {
   getMatches,
+  isCurrentMatch,
   replaceAll,
   replaceMatch,
   selectMatch,
-  setSearchMatchCase,
-  setSearchText,
+  setSearch,
 } from '../features/findAndReplace'
 
 const Panel = styled.div`
@@ -30,29 +30,35 @@ const Count = styled.span`
 
 const FindAndReplace = (): ReactNode => {
   const { view, state } = useWax()
-  const count = getMatches(state).length
+  const matches = getMatches(state)
+  const count = matches.length
+  const index = matches.findIndex(match => isCurrentMatch(state, match))
   const [open, setOpen] = useState(false)
   const [find, setFind] = useState('')
   const [replace, setReplace] = useState('')
   const [matchCase, setMatchCase] = useState(false)
-  const [index, setIndex] = useState(0)
 
   useEffect(() => {
     if (!view) return
-    setSearchText(open ? find : '')
-    setSearchMatchCase(matchCase)
-    view.dispatch(view.state.tr)
+    setSearch({ text: open ? find : '', matchCase })(view.state, view.dispatch)
   }, [view, open, find, matchCase])
 
-  const go = (next: number): void => {
+  const go = (step: 1 | -1): void => {
     if (!view || !count) return
-    const target = (next + count) % count
-    selectMatch(target)(view.state, view.dispatch)
-    setIndex(target)
+    const start = index < 0 && step === -1 ? count : index
+    selectMatch((start + step + count) % count)(view.state, view.dispatch)
   }
 
   const replaceCurrent = (): void => {
-    if (view) replaceMatch(index, replace)(view.state, view.dispatch)
+    if (!view) return
+    if (index < 0) {
+      go(1)
+      return
+    }
+
+    replaceMatch(index, replace)(view.state, view.dispatch)
+    const left = getMatches(view.state).length
+    if (left) selectMatch(index % left)(view.state, view.dispatch)
   }
 
   const replaceEvery = (): void => {
@@ -63,15 +69,10 @@ const FindAndReplace = (): ReactNode => {
     <Panel>
       <Input
         aria-label="Find"
-        onChange={(event): void => {
-          setFind(event.target.value)
-          setIndex(0)
-        }}
-        onPressEnter={(): void => go(index + 1)}
+        onChange={(event): void => setFind(event.target.value)}
+        onPressEnter={(): void => go(1)}
         placeholder="Find"
-        suffix={
-          <Count>{find ? `${count ? index + 1 : 0} / ${count}` : null}</Count>
-        }
+        suffix={<Count>{find ? `${index + 1} / ${count}` : null}</Count>}
         value={find}
       />
       <Input
@@ -82,26 +83,15 @@ const FindAndReplace = (): ReactNode => {
       />
       <Checkbox
         checked={matchCase}
-        onChange={(event): void => {
-          setMatchCase(event.target.checked)
-          setIndex(0)
-        }}
+        onChange={(event): void => setMatchCase(event.target.checked)}
       >
         Match case
       </Checkbox>
       <ButtonGroup justify="right">
-        <Button
-          disabled={!count}
-          onClick={(): void => go(index - 1)}
-          size="small"
-        >
+        <Button disabled={!count} onClick={(): void => go(-1)} size="small">
           Previous
         </Button>
-        <Button
-          disabled={!count}
-          onClick={(): void => go(index + 1)}
-          size="small"
-        >
+        <Button disabled={!count} onClick={(): void => go(1)} size="small">
           Next
         </Button>
         <Button disabled={!count} onClick={replaceCurrent} size="small">
@@ -128,7 +118,7 @@ const FindAndReplace = (): ReactNode => {
     >
       <Button
         aria-label="Find and replace"
-        icon={<SearchOutlined />}
+        icon={<Search />}
         size="small"
         title="Find and replace"
         type="text"

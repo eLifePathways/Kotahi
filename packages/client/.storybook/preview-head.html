@@ -1,14 +1,19 @@
 <style>
-  /* Storybook's Docs page applies a class of '.sb-show-main' 
-    or renders inside a specific container layout. 
+  /* Storybook's Docs page applies a class of '.sb-show-main'
+    or renders inside a specific container layout.
     This target breaks your app's restrictions ONLY inside Storybook.
   */
-  html,
-  body {
-    overflow: auto !important;
+  html {
+    overflow: hidden !important;
     display: block !important;
-    height: auto !important;
-    min-height: 100vh !important;
+    height: 100% !important;
+  }
+
+  body {
+    overflow: auto;
+    scrollbar-gutter: stable;
+    display: block !important;
+    height: 100% !important;
     overscroll-behavior-y: auto !important;
   }
 

@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import styled from 'styled-components'
-import { grid, th } from '@coko/client'
+import { grid } from '@coko/client'
 
 import { ArrowLeft } from '../base/Icons'
 import UILink from './Link'
@@ -10,7 +10,7 @@ const StyledBackLink = styled(UILink)`
   align-items: center;
   gap: ${grid(2)};
   margin-bottom: ${grid(3)};
-  font-size: ${th('fontSizeHeading6')};
+  font-size: 1.15rem;
 `
 
 type BackLinkProps = {

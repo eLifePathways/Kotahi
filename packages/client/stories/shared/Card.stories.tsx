@@ -1,6 +1,6 @@
 import { type ComponentProps, type ReactElement } from 'react'
 import styled from 'styled-components'
-import { grid, th } from '@coko/client'
+import { grid } from '@coko/client'
 
 import preview from '../../.storybook/preview'
 import Badge from '../../app/ui/shared/Badge'
@@ -10,11 +10,6 @@ type CardProps = ComponentProps<typeof Card>
 
 const Wrapper = styled.div`
   max-width: 480px;
-`
-
-const Count = styled.div`
-  font-size: ${th('fontSizeHeading2')};
-  font-weight: bold;
 `
 
 const StoryCard = styled(Card)`
@@ -128,7 +123,7 @@ export const WithoutTitle = meta.story({
         <Badge small variant="primary">
           Author
         </Badge>
-        <Count>14</Count>
+        <h2>14</h2>
         <strong>My Submissions</strong>
         <div>1 needs attention</div>
       </>

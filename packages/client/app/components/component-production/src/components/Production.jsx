@@ -117,7 +117,6 @@ const Production = ({
   canSubmitWithBlankEditor,
   authorList,
   addNewVersion,
-  uploadImage,
   suggesting,
   onSuggestingChange,
 }) => {
@@ -263,7 +262,6 @@ const Production = ({
                 updateCallout={updateCallout}
                 updateCiteProc={updateCiteProc}
                 updateCrossRef={updateCrossRef}
-                uploadImage={uploadImage}
                 user={currentUser}
                 value={source}
               />

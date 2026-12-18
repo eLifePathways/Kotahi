@@ -59,8 +59,8 @@
     "ws": "^8.18.0",
     "xml-js": "^1.6.11",
     "xml2js": "^0.4.23",
-    "y-protocols": "^1.0.5",
-    "yjs": "^13.5.42"
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@types/graphql-upload": "^17",

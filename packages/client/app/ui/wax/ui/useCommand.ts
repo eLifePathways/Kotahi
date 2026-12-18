@@ -3,23 +3,24 @@ import type { EditorView } from 'prosemirror-view'
 
 import { useWax } from '../editor'
 
-type Query = (state: EditorState) => boolean
-
 type CommandState = {
   view: EditorView | undefined
-  active: boolean
   enabled: boolean
   run: () => void
 }
 
+/**
+ * Commands run on the active editor (the main editor or a focused note) unless
+ * `target` is 'main', eg. for undo and redo, whose history lives in the main
+ * editor.
+ */
 const useCommand = (
   command: Command,
-  isActive?: Query,
-  isEnabled?: Query,
+  isEnabled?: (state: EditorState) => boolean,
+  target: 'active' | 'main' = 'active',
 ): CommandState => {
-  const { view, state } = useWax()
-
-  const active = Boolean(isActive && isActive(state))
+  const wax = useWax()
+  const { view, state } = target === 'main' ? wax : wax.active
 
   const enabled = isEnabled ? isEnabled(state) : command(state)
 
@@ -29,7 +30,7 @@ const useCommand = (
     view.focus()
   }
 
-  return { view, active, enabled, run }
+  return { view, enabled, run }
 }
 
 export default useCommand

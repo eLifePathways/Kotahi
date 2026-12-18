@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import characters from './characters'
 import {
   AcceptChangesButton,
-  AskAiButton,
   BlockQuoteButton,
   BlockTypeSelect,
   BulletListButton,
@@ -28,26 +27,16 @@ import {
   StrongButton,
   SubscriptButton,
   SuperscriptButton,
-  TableActions,
   Toolbar,
   TrackingMode,
   UnderlineButton,
   UndoButton,
 } from '../../ui'
-import type { AskAiOptions } from '../../ui/AskAi'
-import type { AssetFile, UploadResult } from '../../features/images'
-import type { TrackPermissions } from '../../features/trackChanges'
-
-export type AiConfig = {
-  AskAiContentTransformation?: (
-    input: { text: string[] },
-    options: AskAiOptions,
-  ) => Promise<string>
-  AiOn?: boolean
-  FreeTextPromptsOn?: boolean
-  CustomPromptsOn?: boolean
-  CustomPrompts?: string[]
-}
+import type { AssetFile } from '../../features/images'
+import type {
+  TrackingUser,
+  TrackPermissions,
+} from '../../features/trackChanges'
 
 const ListTools = (): ReactNode => (
   <>
@@ -75,11 +64,9 @@ export const SimpleToolbar = (): ReactNode => (
 )
 
 type FullToolbarProps = {
-  ai?: AiConfig
   notes?: boolean
   images?: {
-    upload: (file: File) => Promise<UploadResult>
-    pickFromAssets?: () => Promise<AssetFile | AssetFile[] | null | undefined>
+    pickFromAssets: () => Promise<AssetFile | AssetFile[] | null | undefined>
   }
   findAndReplace?: boolean
   tracking?: {
@@ -91,7 +78,6 @@ type FullToolbarProps = {
 }
 
 export const FullToolbar = ({
-  ai,
   notes = true,
   images,
   findAndReplace = true,
@@ -117,19 +103,8 @@ export const FullToolbar = ({
     <ListTools />
     {notes ? <NoteButton /> : null}
     <InsertTableButton />
-    <TableActions />
     {images ? (
-      <ImageUploadButton
-        pickFromAssets={images.pickFromAssets}
-        upload={images.upload}
-      />
-    ) : null}
-    {ai?.AiOn && ai.AskAiContentTransformation ? (
-      <AskAiButton
-        customPrompts={ai.CustomPromptsOn ? ai.CustomPrompts : []}
-        freeTextPrompts={!!ai.FreeTextPromptsOn}
-        transform={ai.AskAiContentTransformation}
-      />
+      <ImageUploadButton pickFromAssets={images.pickFromAssets} />
     ) : null}
     {findAndReplace ? <FindAndReplace /> : null}
     {tracking ? (
@@ -147,7 +122,7 @@ export const FullToolbar = ({
 )
 
 type TrackCommentOptionsProps = {
-  user: { username: string }
+  user: TrackingUser
   permissions: TrackPermissions
 }
 

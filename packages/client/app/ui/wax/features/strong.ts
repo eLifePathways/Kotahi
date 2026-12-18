@@ -1,6 +1,6 @@
+import { toggleMark } from 'prosemirror-commands'
 import type { MarkSpec } from 'prosemirror-model'
 
-import { hasSelection, isMarkActive, toggleMarkByName } from './helpers'
 import type { WaxFeature } from '../editor'
 
 const strongMark: MarkSpec = {
@@ -25,16 +25,14 @@ const strongMark: MarkSpec = {
   },
 }
 
-export const toggleStrong = toggleMarkByName('strong')
-
-export const isStrongActive = isMarkActive('strong')
-
-export const canToggleStrong = hasSelection
-
 const strong: WaxFeature = {
   name: 'strong',
   marks: { strong: strongMark },
-  shortcuts: { 'Mod-b': toggleStrong },
+  shortcuts: schema => ({
+    'Mod-b': toggleMark(schema.marks.strong, null, {
+      removeWhenPresent: false,
+    }),
+  }),
 }
 
 export default strong

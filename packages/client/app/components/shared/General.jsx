@@ -62,10 +62,9 @@ export const Container = styled.div`
   width: 100%;
 `
 
-export const Title = styled.h2.attrs({
+export const Title = styled.h5.attrs({
   'data-testid': 'section-title',
 })`
-  font-size: ${th('fontSizeHeading5')};
   font-weight: 500;
 `
 
@@ -100,16 +99,13 @@ const Page = styled.div`
   padding: ${grid(4)};
 `
 
-const Heading = styled.div.attrs({
+const Heading = styled.h3.attrs({
   'data-testid': 'general-heading',
 })`
   color: ${props =>
     props.$warning
       ? props.theme.color.warning.base
       : props.theme.color.brand1.base};
-  font-family: ${th('fontReading')};
-  font-size: ${th('fontSizeHeading3')};
-  line-height: ${th('lineHeightHeading3')};
 `
 
 const FlexRow = styled.div`

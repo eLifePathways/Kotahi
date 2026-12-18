@@ -48,32 +48,6 @@
       "toDOM": "<blockquote></blockquote>"
     },
     {
-      "name": "math_display",
-      "atom": true,
-      "code": true,
-      "content": "text*",
-      "group": "block math",
-      "parseDOM": [
-        {
-          "tag": "math-display"
-        }
-      ],
-      "toDOM": "<math-display class=\"math-node\"></math-display>"
-    },
-    {
-      "name": "math_inline",
-      "atom": true,
-      "content": "text*",
-      "group": "inline math",
-      "inline": true,
-      "parseDOM": [
-        {
-          "tag": "math-inline"
-        }
-      ],
-      "toDOM": "<math-inline class=\"math-node\"></math-inline>"
-    },
-    {
       "name": "footnote",
       "atom": true,
       "attrs": {
@@ -92,10 +66,6 @@
     {
       "name": "list_item",
       "attrs": {
-        "id": "",
-        "track": [],
-        "group": "",
-        "viewid": "",
         "listnumber": ""
       },
       "content": "paragraph block*",
@@ -108,12 +78,6 @@
     },
     {
       "name": "bulletlist",
-      "attrs": {
-        "id": "",
-        "track": [],
-        "group": "",
-        "viewid": ""
-      },
       "content": "list_item+",
       "group": "block",
       "parseDOM": [
@@ -126,11 +90,7 @@
     {
       "name": "orderedlist",
       "attrs": {
-        "order": 1,
-        "track": [],
-        "id": "",
-        "group": "",
-        "viewid": ""
+        "order": 1
       },
       "content": "list_item+",
       "group": "block",
@@ -198,9 +158,6 @@
     },
     {
       "name": "title",
-      "attrs": {
-        "level": 1
-      },
       "content": "inline*",
       "group": "block",
       "parseDOM": [
@@ -220,7 +177,9 @@
         }
       ],
       "toDOM": "<code></code>",
-      "excludes": []
+      "excludes": [
+        "code"
+      ]
     },
     {
       "name": "strong",
@@ -254,7 +213,9 @@
         }
       ],
       "toDOM": "<em></em>",
-      "excludes": []
+      "excludes": [
+        "em"
+      ]
     },
     {
       "name": "subscript",
@@ -291,14 +252,15 @@
       "attrs": {
         "class": "strikethrough"
       },
-      "inclusive": false,
       "parseDOM": [
         {
           "tag": "span.strikethrough"
         }
       ],
       "toDOM": "<span class=\"strikethrough\"></span>",
-      "excludes": []
+      "excludes": [
+        "strikethrough"
+      ]
     },
     {
       "name": "underline",
@@ -308,18 +270,8 @@
         }
       ],
       "toDOM": "<u></u>",
-      "excludes": []
-    },
-    {
-      "name": "math_select",
-      "parseDOM": [
-        {
-          "tag": "math-select"
-        }
-      ],
-      "toDOM": "<math-select></math-select>",
       "excludes": [
-        "math_select"
+        "underline"
       ]
     },
     {
@@ -333,7 +285,9 @@
         }
       ],
       "toDOM": "<span class=\"small-caps\"></span>",
-      "excludes": []
+      "excludes": [
+        "smallcaps"
+      ]
     },
     {
       "name": "link",

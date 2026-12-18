@@ -1,31 +1,28 @@
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { WaxProvider } from '../editor'
+import type {
+  FindReference,
+  FormatCallouts,
+  FormatReference,
+  ParseReference,
+} from '../features/citation'
 import type { Comment } from '../features/comments'
 import type { AssetFile } from '../features/images'
-import {
-  CalloutView,
-  CitationView,
-  JatsSideMenu,
-  ReferenceServicesProvider,
-  type ReferenceServices,
-} from '../ui'
-import { addFeatures, productionFeatureSet } from './featureSets'
-import useImageUpload, { type UploadImage } from './shared/imageUpload'
+import { JatsSideMenu } from '../ui'
+import { addFeatures, productionFeatureSet, type AiConfig } from './featureSets'
 import { ProductionLayout } from './shared/ManuscriptLayout'
-import { FullToolbar, type AiConfig } from './shared/toolbars'
+import { FullToolbar } from './shared/toolbars'
 import useLatest from './shared/useLatest'
 import { allowAll, toWaxUser, type KotahiUser } from './shared/user'
 import useYjsFeatures, { yjsKey, type YjsProps } from './shared/yjs'
 
-const nodeViews = { reference: CitationView, callout: CalloutView }
-
 export type ProductionWaxEditorProps = YjsProps & {
   aiConfig?: AiConfig
-  updateAnystyle?: ReferenceServices['anyStyle']
-  updateCrossRef?: ReferenceServices['crossRef']
-  updateCiteProc?: ReferenceServices['citeProc']
-  updateCallout?: ReferenceServices['updateCallout']
+  updateAnystyle?: ParseReference
+  updateCrossRef?: FindReference
+  updateCiteProc?: FormatReference
+  updateCallout?: FormatCallouts
   value?: string
   validationStatus?: string
   readonly?: boolean
@@ -42,7 +39,6 @@ export type ProductionWaxEditorProps = YjsProps & {
   isAuthorProofingVersion?: boolean
   getDataFromDatacite?: boolean
   citationStyleName?: string
-  uploadImage?: UploadImage
   suggesting?: boolean
   onSuggestingChange?: (suggesting: boolean) => void
 }
@@ -67,14 +63,12 @@ const ProductionWaxEditor = ({
   isAuthorProofingVersion = false,
   getDataFromDatacite = false,
   citationStyleName,
-  uploadImage,
   suggesting = false,
   onSuggestingChange,
   wsProvider,
   ydoc,
   name,
 }: ProductionWaxEditorProps): ReactNode => {
-  const upload = useImageUpload(uploadImage, manuscriptId)
   const latest = useLatest({ getComments })
   const [fullScreen, setFullScreen] = useState(false)
   const [initialComments] = useState(() => setComments?.() ?? [])
@@ -91,45 +85,45 @@ const ProductionWaxEditor = ({
           onCommentsChange: (comments): void =>
             latest.current?.getComments?.(comments),
           trackChanges: { enabled: trackingOn, user: { userId, username } },
+          ai: isAuthorProofingVersion ? undefined : aiConfig,
+          formatCallouts: isAuthorProofingVersion ? undefined : updateCallout,
+          formatReference: updateCiteProc,
+          parseReference: updateAnystyle,
+          findReference: updateCrossRef,
+          getDataFromDatacite,
+          styleName: citationStyleName,
         }),
         yjsFeatures,
       ),
-    [initialComments, latest, yjsFeatures, trackingOn, userId, username],
-  )
-
-  const references = useMemo<ReferenceServices>(
-    () => ({
-      anyStyle: updateAnystyle,
-      crossRef: updateCrossRef,
-      citeProc: updateCiteProc,
-      updateCallout: isAuthorProofingVersion ? undefined : updateCallout,
-      getDataFromDatacite,
-      readOnly: readonly,
-      styleName: citationStyleName,
-    }),
     [
+      initialComments,
+      latest,
+      yjsFeatures,
+      trackingOn,
+      userId,
+      username,
+      isAuthorProofingVersion,
+      aiConfig,
+      updateCallout,
+      updateCiteProc,
       updateAnystyle,
       updateCrossRef,
-      updateCiteProc,
-      updateCallout,
-      isAuthorProofingVersion,
       getDataFromDatacite,
-      readonly,
       citationStyleName,
     ],
   )
 
   const toolbar = (
     <FullToolbar
-      ai={isAuthorProofingVersion ? undefined : aiConfig}
       fullScreen={{ value: fullScreen, onChange: setFullScreen }}
-      images={{
-        upload,
-        pickFromAssets: onAssetManager
-          ? (): Promise<AssetFile | AssetFile[] | null> =>
-              onAssetManager(manuscriptId)
-          : undefined,
-      }}
+      images={
+        onAssetManager
+          ? {
+              pickFromAssets: (): Promise<AssetFile | AssetFile[] | null> =>
+                onAssetManager(manuscriptId),
+            }
+          : undefined
+      }
       tracking={
         onSuggestingChange
           ? {
@@ -144,35 +138,32 @@ const ProductionWaxEditor = ({
 
   return (
     <div className={validationStatus}>
-      <ReferenceServicesProvider value={references}>
-        <WaxProvider
-          featureSet={featureSet}
-          key={yjsKey({ wsProvider, ydoc, name })}
-          nodeViews={nodeViews}
-          onChange={saveSource ?? undefined}
-          placeholder={placeholder}
-          value={value}
-        >
-          <ProductionLayout
-            comments={
-              useComments
-                ? {
-                    user: {
-                      userId: waxUser.userId,
-                      displayName: waxUser.username,
-                      username: waxUser.username,
-                    },
-                    permissions: allowAll(!readonly),
-                  }
-                : undefined
-            }
-            fullScreen={fullScreen}
-            readonly={readonly}
-            sideMenu={<JatsSideMenu />}
-            toolbar={toolbar}
-          />
-        </WaxProvider>
-      </ReferenceServicesProvider>
+      <WaxProvider
+        featureSet={featureSet}
+        key={yjsKey({ wsProvider, ydoc, name })}
+        onChange={saveSource ?? undefined}
+        placeholder={placeholder}
+        value={value}
+      >
+        <ProductionLayout
+          comments={
+            useComments
+              ? {
+                  user: {
+                    userId: waxUser.userId,
+                    displayName: waxUser.username,
+                    username: waxUser.username,
+                  },
+                  permissions: allowAll(!readonly),
+                }
+              : undefined
+          }
+          fullScreen={fullScreen}
+          readonly={readonly}
+          sideMenu={<JatsSideMenu />}
+          toolbar={toolbar}
+        />
+      </WaxProvider>
     </div>
   )
 }

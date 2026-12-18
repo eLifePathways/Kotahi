@@ -267,21 +267,38 @@ const formatMultipleCitations = async (
 
     engine.setOutputFormat('text') // Available citeproc output format 'html', 'text', 'rtf'
 
+    const knownIds = new Set(itemIDs)
+
+    const citableCallouts = calloutData
+      .map(callout => ({
+        ...callout,
+        citationItems: (callout.citationItems || []).filter(item =>
+          knownIds.has(item.id),
+        ),
+      }))
+      .filter(callout => callout.citationItems.length)
+
     // eslint-disable-next-line no-unused-vars
-    const { citeData, preCitationIds } = calloutData.reduce(
+    const { citeData, preCitationIds } = citableCallouts.reduce(
       (accumulator, citation) => {
         // logger.info('citation', citation)
         // logger.info('accumulator', accumulator)
         // logger.info('preCitationIds', accumulator.preCitationIds)
         // eslint-disable-next-line no-unused-vars
-        const [res, [[_, citeHtml, id]]] = engine.processCitationCluster(
+        const [res, updates] = engine.processCitationCluster(
           citation,
           accumulator.preCitationIds,
           [],
         )
 
-        accumulator.citeData.push(citeHtml)
-        calloutTexts.push({ id: citation.citationID, text: citeHtml })
+        updates.forEach(([, text, id]) => {
+          const existing = calloutTexts.find(callout => callout.id === id)
+          if (existing) existing.text = text
+          else calloutTexts.push({ id, text })
+        })
+
+        const own = updates.find(([, , id]) => id === citation.citationID)
+        accumulator.citeData.push(own ? own[1] : '')
         accumulator.preCitationIds.push([citation.citationID, 0])
         return accumulator
       },

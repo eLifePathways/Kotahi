@@ -1,96 +1,140 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { baseKeymap } from 'prosemirror-commands'
-import { keymap } from 'prosemirror-keymap'
-import { EditorState } from 'prosemirror-state'
-import { StepMap } from 'prosemirror-transform'
-import { EditorView } from 'prosemirror-view'
-import styled from 'styled-components'
+import { Plugin, type EditorState } from 'prosemirror-state'
+import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view'
+import styled, { type RuleSet } from 'styled-components'
 import { grid, th } from '@coko/client'
 
-import { redo, undo } from 'prosemirror-history'
-import { useWax } from '../editor'
+import { useWax, type NestedView } from '../editor'
+import {
+  getMatches,
+  isCurrentMatch,
+  searchResultClass,
+  type Match,
+} from '../features/findAndReplace'
 import { findNotes, type Note } from '../features/notes'
 import { PanelEmpty, PanelHeading, PanelList, PanelMeta } from './Panel'
 
-const FROM_MAIN = 'fromMainEditor'
-
-const Mount = styled.div`
+const Mount = styled.div<{ $styles: RuleSet[] }>`
   border: 1px solid ${th('colorBorder')};
   border-radius: ${th('borderRadius')};
+  outline: none;
   padding: ${grid(1)};
 
-  .ProseMirror {
-    outline: none;
-  }
+  ${({ $styles }): RuleSet[] => $styles}
 `
+
+type Range = { from: number; to: number }
+
+/** The note's content range in the main document. */
+const contentRange = (note: Note): Range => ({
+  from: note.pos + 1,
+  to: note.pos + note.node.nodeSize - 1,
+})
+
+type NoteMatch = Match & { current: boolean }
+
+/** Find-and-replace matches inside the note, in the note editor's positions. */
+const noteMatches = (main: EditorState, note: Note): NoteMatch[] => {
+  const { from, to } = contentRange(note)
+
+  return getMatches(main)
+    .filter(match => match.from >= from && match.to <= to)
+    .map(match => ({
+      from: match.from - from,
+      to: match.to - from,
+      current: isCurrentMatch(main, match),
+    }))
+}
+
+/**
+ * Find and replace searches the main document, which includes the notes'
+ * content. The main editor cannot show highlights inside a note (it only
+ * renders the note marker), so each note editor draws its own.
+ */
+const searchHighlights = (getMatchesInNote: () => NoteMatch[]): Plugin =>
+  new Plugin({
+    props: {
+      decorations: (state): DecorationSet =>
+        DecorationSet.create(
+          state.doc,
+          getMatchesInNote().map(({ from, to, current }) =>
+            Decoration.inline(from, to, { class: searchResultClass(current) }),
+          ),
+        ),
+    },
+  })
 
 type NoteEditorProps = {
   note: Note
   view: EditorView
+  main: EditorState
 }
 
-const NoteEditor = ({ note, view }: NoteEditorProps): ReactNode => {
+const NoteEditor = ({ note, view, main }: NoteEditorProps): ReactNode => {
+  const { createNestedView, styles } = useWax()
   const mount = useRef<HTMLDivElement>(null)
-  const inner = useRef<EditorView | null>(null)
+  const inner = useRef<NestedView | null>(null)
+  const scrolledTo = useRef('')
+
   useEffect(() => {
+    if (!mount.current) return undefined
+
     const findSelf = (): Note | undefined =>
       findNotes(view.state.doc).find(n => n.id === note.id)
 
-    const onMain =
-      (command: typeof undo) =>
-      (_: EditorState, dispatch?: EditorView['dispatch']): boolean =>
-        command(view.state, dispatch ? view.dispatch : undefined)
+    const initial = findSelf()
+    if (!initial) return undefined
 
-    const innerView = new EditorView(
-      { mount: mount.current },
-      {
-        state: EditorState.create({
-          doc: findSelf()?.node,
-          plugins: [
-            keymap({
-              'Mod-z': onMain(undo),
-              'Mod-y': onMain(redo),
-              'Shift-Mod-z': onMain(redo),
-            }),
-            keymap(baseKeymap),
-          ],
-        }),
-        dispatchTransaction(tr): void {
-          const { state, transactions } = innerView.state.applyTransaction(tr)
-          innerView.updateState(state)
-          if (tr.getMeta(FROM_MAIN)) return
-
-          const self = findSelf()
-          if (!self) return
-
-          const outer = view.state.tr
-          const offset = StepMap.offset(self.pos + 1)
-
-          transactions.forEach(t =>
-            t.steps.forEach(step => outer.step(step.map(offset))),
-          )
-
-          if (outer.docChanged) view.dispatch(outer)
-        },
+    const nested = createNestedView({
+      outer: view,
+      place: { mount: mount.current },
+      node: initial.node,
+      contentStart: () => {
+        const self = findSelf()
+        return self ? contentRange(self).from : null
       },
-    )
+      plugins: [
+        searchHighlights(() => {
+          const self = findSelf()
+          return self ? noteMatches(view.state, self) : []
+        }),
+      ],
+    })
 
-    inner.current = innerView
-    return (): void => innerView.destroy()
-  }, [view, note.id])
+    inner.current = nested
+    return nested.destroy
+  }, [createNestedView, view, note.id])
 
   useEffect(() => {
-    const innerView = inner.current
-    if (!innerView || note.node.eq(innerView.state.doc)) return
-
-    innerView.dispatch(
-      innerView.state.tr
-        .replaceWith(0, innerView.state.doc.content.size, note.node.content)
-        .setMeta(FROM_MAIN, true),
-    )
+    const nested = inner.current
+    if (!nested || note.node.eq(nested.view.state.doc)) return
+    nested.sync(note.node)
   }, [note.node])
 
-  return <Mount aria-label={`Note ${note.number}`} ref={mount} />
+  /**
+   * Some of what a note editor shows depends on the main editor's state, eg.
+   * search highlights or whether tracked changes are shown. Redraw when it
+   * changes.
+   */
+  useEffect(() => {
+    const nested = inner.current
+    if (!nested) return
+    nested.refresh()
+
+    const current = noteMatches(main, note).find(match => match.current)
+    const key = current ? `${current.from}:${current.to}` : ''
+
+    if (key && key !== scrolledTo.current)
+      nested.view.dom
+        .querySelector('.search-result-current')
+        ?.scrollIntoView({ block: 'nearest' })
+
+    scrolledTo.current = key
+  }, [main, note])
+
+  return (
+    <Mount $styles={styles} aria-label={`Note ${note.number}`} ref={mount} />
+  )
 }
 
 type NotesPanelProps = {
@@ -110,7 +154,7 @@ const NotesPanel = ({ className }: NotesPanelProps): ReactNode => {
         ? notes.map(note => (
             <div key={note.id}>
               <PanelMeta>{note.number}</PanelMeta>
-              <NoteEditor note={note} view={view} />
+              <NoteEditor main={state} note={note} view={view} />
             </div>
           ))
         : null}

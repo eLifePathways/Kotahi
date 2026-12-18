@@ -29,9 +29,8 @@ declare module 'styled-components' {
     colorDisabled: string
 
     fontInterface: string
-    fontHeading: string
-    fontReading: string
-    fontWriting: string
+    fontMonospace: string
+    fontPageTitle: string
 
     fontSizeBase: string
     fontSizeBaseSmall: string
@@ -46,12 +45,6 @@ declare module 'styled-components' {
     lineHeightBase: string
     lineHeightBaseSmall: string
     lineHeightBaseSmaller: string
-    lineHeightHeading1: string
-    lineHeightHeading2: string
-    lineHeightHeading3: string
-    lineHeightHeading4: string
-    lineHeightHeading5: string
-    lineHeightHeading6: string
 
     gridUnit: string
 

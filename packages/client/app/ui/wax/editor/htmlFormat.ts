@@ -31,7 +31,7 @@ export const serialize = (schema: Schema, content: Fragment): string => {
    * Output from the serialiser doesn't need protecting, because HTML that
    * ProseMirror produces only contains what the schema allows.
    */
-  const container = document.createElement('article')
+  const container = document.createElement('div')
   container.appendChild(
     DOMSerializer.fromSchema(schema).serializeFragment(content),
   )

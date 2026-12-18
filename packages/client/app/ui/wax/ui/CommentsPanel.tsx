@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { Input } from 'antd'
-import { CommentOutlined } from '@ant-design/icons'
 import { sortBy } from 'lodash'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
@@ -9,15 +8,12 @@ import Button from '../../shared/Button'
 import ButtonGroup from '../../shared/ButtonGroup'
 import { useWax } from '../editor'
 import {
-  addComment,
-  canAddComment,
   getActiveComment,
   getComments,
   replyToComment,
   resolveComment,
   type Comment,
 } from '../features/comments'
-import CommandButton from './CommandButton'
 import {
   PanelEmpty,
   PanelHeading,
@@ -28,15 +24,6 @@ import {
 import selectRange from './selectRange'
 
 type CommentUser = { userId: string; displayName: string }
-
-export const AddCommentButton = (): ReactNode => (
-  <CommandButton
-    command={addComment()}
-    icon={<CommentOutlined />}
-    isEnabled={canAddComment}
-    title="Add comment"
-  />
-)
 
 const Entry = styled.div`
   display: flex;

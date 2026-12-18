@@ -5,13 +5,26 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
-import styled from 'styled-components'
+import { grid, th } from '@coko/client'
+import styled, { type RuleSet } from 'styled-components'
 import 'prosemirror-view/style/prosemirror.css'
 import 'prosemirror-gapcursor/style/gapcursor.css'
 
 import { WaxContext } from './context'
 
-const Mount = styled.div`
+const Mount = styled.div<{ $styles: RuleSet[] }>`
+  outline: 2px solid transparent;
+  transition: outline-color 0.2s ease;
+
+  &:focus-visible {
+    outline-color: ${th('colorPrimary')};
+    outline-offset: 0;
+  }
+
+  :where(&) p {
+    margin: ${grid(3)} 0;
+  }
+
   /* CSS to handle the placeholder text */
   :where(&) .empty-node::before {
     float: left;
@@ -22,6 +35,8 @@ const Mount = styled.div`
   :where(&) p.empty-node:first-child::before {
     content: attr(data-content);
   }
+
+  ${({ $styles }): RuleSet[] => $styles}
 `
 
 type WaxSurfaceProps = {
@@ -40,7 +55,7 @@ const WaxSurface = ({
   const context = useContext(WaxContext)
   if (!context) throw new Error('WaxSurface must be used inside a WaxProvider')
 
-  const { store, setMount } = context
+  const { store, setMount, styles } = context
   const [focusOnMountAtStart] = useState(focusOnMount)
 
   const view = useSyncExternalStore(
@@ -62,7 +77,7 @@ const WaxSurface = ({
     if (view && focusOnMountAtStart) view.focus()
   }, [view, focusOnMountAtStart])
 
-  return <Mount ref={setMount} />
+  return <Mount $styles={styles} ref={setMount} />
 }
 
 export default WaxSurface

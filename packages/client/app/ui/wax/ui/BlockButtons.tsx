@@ -1,69 +1,79 @@
 import type { ReactNode } from 'react'
-import {
-  ArrowUpOutlined,
-  MenuFoldOutlined,
-  OrderedListOutlined,
-  UnorderedListOutlined,
-} from '@ant-design/icons'
+import { ArrowUp, BulletList, OrderedList, Outdent } from '../../base/Icons'
 
 import CommandButton from './CommandButton'
-import {
-  canWrapInBlockQuote,
-  isBlockQuoteActive,
-  wrapInBlockQuote,
-} from '../features/blockQuote'
-import {
-  canWrapInList,
-  isBulletListActive,
-  isOrderedListActive,
-  joinUp,
-  lift,
-  wrapInBulletList,
-  wrapInOrderedList,
-} from '../features/lists'
+import ToolbarButton from './ToolbarButton'
+import { useWax } from '../editor'
+import { toggleBulletList, toggleOrderedList } from '../features/lists'
 
-export const BulletListButton = (): ReactNode => (
-  <CommandButton
-    command={wrapInBulletList}
-    icon={<UnorderedListOutlined />}
-    isActive={isBulletListActive}
-    isEnabled={canWrapInList}
-    title="Bullet list"
-  />
-)
+export const BulletListButton = (): ReactNode => {
+  const { isNodeActive } = useWax()
 
-export const OrderedListButton = (): ReactNode => (
-  <CommandButton
-    command={wrapInOrderedList}
-    icon={<OrderedListOutlined />}
-    isActive={isOrderedListActive}
-    isEnabled={canWrapInList}
-    title="Numbered list"
-  />
-)
+  return (
+    <CommandButton
+      active={isNodeActive('bulletlist')}
+      command={toggleBulletList}
+      icon={<BulletList />}
+      title="Bullet list"
+    />
+  )
+}
 
-export const LiftButton = (): ReactNode => (
-  <CommandButton
-    command={lift}
-    icon={<MenuFoldOutlined />}
-    title="Lift out of enclosing block"
-  />
-)
+export const OrderedListButton = (): ReactNode => {
+  const { isNodeActive } = useWax()
 
-export const JoinUpButton = (): ReactNode => (
-  <CommandButton
-    command={joinUp}
-    icon={<ArrowUpOutlined />}
-    title="Join with above block"
-  />
-)
+  return (
+    <CommandButton
+      active={isNodeActive('orderedlist')}
+      command={toggleOrderedList}
+      icon={<OrderedList />}
+      title="Numbered list"
+    />
+  )
+}
 
-export const BlockQuoteButton = (): ReactNode => (
-  <CommandButton
-    command={wrapInBlockQuote}
-    isActive={isBlockQuoteActive}
-    isEnabled={canWrapInBlockQuote}
-    label="❝"
-    title="Block quote"
-  />
-)
+export const LiftButton = (): ReactNode => {
+  const { commands, can } = useWax()
+
+  return (
+    <ToolbarButton
+      disabled={!can.lift()}
+      icon={<Outdent />}
+      onClick={(): void => {
+        commands.lift()
+      }}
+      title="Lift out of enclosing block"
+    />
+  )
+}
+
+export const JoinUpButton = (): ReactNode => {
+  const { commands, can } = useWax()
+
+  return (
+    <ToolbarButton
+      disabled={!can.joinUp()}
+      icon={<ArrowUp />}
+      onClick={(): void => {
+        commands.joinUp()
+      }}
+      title="Join with above block"
+    />
+  )
+}
+
+export const BlockQuoteButton = (): ReactNode => {
+  const { commands, can, isNodeActive } = useWax()
+
+  return (
+    <ToolbarButton
+      active={isNodeActive('blockquote')}
+      disabled={!can.wrapIn('blockquote')}
+      label="❝"
+      onClick={(): void => {
+        commands.wrapIn('blockquote')
+      }}
+      title="Block quote"
+    />
+  )
+}

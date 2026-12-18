@@ -1,14 +1,6 @@
 import styled from 'styled-components'
 import { th, grid } from '@coko/client'
 
-export { Container, Content, Heading } from '../../shared'
-
-export const Heading1 = styled.h1`
-  font-size: ${th('fontSizeHeading3')};
-  line-height: ${th('lineHeightHeading3')};
-  margin: 0 0 ${grid(6)};
-`
-
 export const Section = styled.section.attrs(props => ({
   'data-testid': props['data-testid'] || 'submission-form-section',
 }))`

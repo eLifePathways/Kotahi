@@ -84,7 +84,6 @@ const DecisionVersions = ({
   emailTemplates,
   queryAI,
   unpublish,
-  uploadImage,
   suggesting,
   onSuggestingChange,
 }) => {
@@ -181,7 +180,6 @@ const DecisionVersions = ({
                 updateTasks={updateTasks}
                 updateTeam={updateTeam}
                 updateTeamMember={updateTeamMember}
-                uploadImage={uploadImage}
                 urlFrag={urlFrag}
                 validateDoi={validateDoi}
                 validateSuffix={validateSuffix}

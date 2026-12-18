@@ -1,20 +1,25 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Attrs } from 'prosemirror-model'
 import type { Command, EditorState } from 'prosemirror-state'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
 
-import { insertCallout } from '../features/callout'
-import { isReferenceActive, setReference } from '../features/citation'
+import { useWax } from '../editor'
+import { insertCallout, setReference } from '../features/citation'
 import { jatsCommands } from '../features/jatsTags'
-import { isTitleActive, setTitle } from '../features/title'
+import { canSetTitle } from '../features/title'
 import CommandButton from './CommandButton'
+import ToolbarButton from './ToolbarButton'
 
 type Tool = {
   key: string
   label: string
-  command: Command
-  isActive?: (state: EditorState) => boolean
+  command?: Command
+  node?: string
+  mark?: string
+  attrs?: Attrs
+  isAllowed?: (state: EditorState) => boolean
 }
 
 type Group = { key: string; title: string; tools: Tool[] }
@@ -23,7 +28,8 @@ const jats = (key: keyof typeof jatsCommands, label: string): Tool => ({
   key,
   label,
   command: jatsCommands[key].run,
-  isActive: jatsCommands[key].isActive,
+  node: jatsCommands[key].node,
+  mark: jatsCommands[key].mark,
 })
 
 const frontMatter: Group[] = [
@@ -35,8 +41,8 @@ const frontMatter: Group[] = [
       {
         key: 'title',
         label: 'Title',
-        command: setTitle,
-        isActive: isTitleActive,
+        node: 'title',
+        isAllowed: canSetTitle,
       },
       jats('abstract', 'waxEditor.Abstract'),
     ],
@@ -88,9 +94,13 @@ const backMatter: Group[] = [
         key: 'reference',
         label: 'waxEditor.Reference',
         command: setReference,
-        isActive: isReferenceActive,
+        node: 'reference',
       },
-      { key: 'callout', label: 'Reference callout', command: insertCallout },
+      {
+        key: 'callout',
+        label: 'waxEditor.citation.citation',
+        command: insertCallout,
+      },
     ],
   },
 ]
@@ -140,6 +150,7 @@ type JatsSideMenuProps = {
 
 const JatsSideMenu = ({ className }: JatsSideMenuProps): ReactNode => {
   const { t } = useTranslation()
+  const { state, commands, can, isMarkActive, isNodeActive } = useWax()
   const [active, setActive] = useState(tabs[0].key)
   const tab = tabs.find(each => each.key === active) ?? tabs[0]
 
@@ -163,15 +174,37 @@ const JatsSideMenu = ({ className }: JatsSideMenuProps): ReactNode => {
         <section key={group.key}>
           <GroupTitle>{t(group.title)}</GroupTitle>
           <Tools>
-            {group.tools.map(tool => (
-              <CommandButton
-                command={tool.command}
-                isActive={tool.isActive}
-                key={tool.key}
-                label={t(tool.label)}
-                title={t(tool.label)}
-              />
-            ))}
+            {group.tools.map(tool => {
+              const pressed =
+                (tool.node && isNodeActive(tool.node)) ||
+                (tool.mark && isMarkActive(tool.mark)) ||
+                false
+
+              return tool.command ? (
+                <CommandButton
+                  active={pressed}
+                  command={tool.command}
+                  key={tool.key}
+                  label={t(tool.label)}
+                  title={t(tool.label)}
+                />
+              ) : (
+                <ToolbarButton
+                  active={pressed}
+                  disabled={
+                    !tool.node ||
+                    !can.setBlockType(tool.node, tool.attrs) ||
+                    (tool.isAllowed && !tool.isAllowed(state))
+                  }
+                  key={tool.key}
+                  label={t(tool.label)}
+                  onClick={(): void => {
+                    if (tool.node) commands.setBlockType(tool.node, tool.attrs)
+                  }}
+                  title={t(tool.label)}
+                />
+              )
+            })}
           </Tools>
         </section>
       ))}

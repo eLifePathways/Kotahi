@@ -18,8 +18,12 @@ import {
   nodeViewsPlugin,
   type NodeViews,
 } from './nodeViews'
+import { emptySelectionStyles } from './emptySelection'
+import { TRANSFORMED } from './bareNestedView'
+import nestedView from './nestedView'
 import createPlugins from './plugins'
 import buildSchema from './schema'
+import SelectionActions from './SelectionActions'
 import createStore from './store'
 
 const noop = (): void => {}
@@ -57,15 +61,22 @@ const WaxProvider = ({
   const [featureSet] = useState(currentFeatureSet)
   const { features } = featureSet
   const [portalStore] = useState(createPortalStore)
+  const [styles] = useState(() => [
+    emptySelectionStyles,
+    ...features.flatMap(feature => (feature.styles ? [feature.styles] : [])),
+  ])
   const [schema] = useState(() => buildSchema(featureSet))
+  const [reactNodeViews] = useState(() =>
+    nodeViewsPlugin(initialNodeViews, portalStore),
+  )
 
   const [store] = useState(() =>
     createStore(
       EditorState.create({
         doc: parse(schema, value),
         plugins: [
+          reactNodeViews,
           ...createPlugins({ features, schema, placeholder }),
-          nodeViewsPlugin(initialNodeViews, portalStore),
         ],
       }),
     ),
@@ -102,6 +113,7 @@ const WaxProvider = ({
         state: store.getSnapshot().state,
         dispatchTransaction(this: EditorView, transaction: Transaction): void {
           const valueSync = !!transaction.getMeta('valueSync')
+          const transformed = !!transaction.getMeta(TRANSFORMED)
 
           /**
            * Features (eg. track changes) can intercept a transaction and apply
@@ -111,16 +123,24 @@ const WaxProvider = ({
            * Do not apply when the transaction is replacing the whole doc
            * because of a value change. eg. that could mark the whole doc
            * change as a tracked change.
+           *
+           * Edits coming from a nested view may have already been
+           * transformed there.
            */
-          const tr: Transaction = valueSync
-            ? transaction
-            : features.reduce(
-                (next, feature) =>
-                  feature.transformTransaction
-                    ? feature.transformTransaction(next, this.state)
-                    : next,
-                transaction,
-              )
+          const tr: Transaction =
+            valueSync || transformed
+              ? transaction
+              : features.reduce(
+                  (next, feature) =>
+                    feature.transformTransaction
+                      ? feature.transformTransaction(
+                          next,
+                          this.state,
+                          this.state,
+                        )
+                      : next,
+                  transaction,
+                )
 
           const previous = this.state.doc
           const next = this.state.apply(tr)
@@ -143,13 +163,19 @@ const WaxProvider = ({
             emitChange(serialize(schema, next.doc.content))
           }
         },
+        handleDOMEvents: {
+          focus: (): boolean => {
+            if (store.getSnapshot().active) store.setSnapshot({ active: null })
+            return false
+          },
+        },
       },
     )
 
     store.setSnapshot({ view, state: view.state })
 
     return (): void => {
-      store.setSnapshot({ view: undefined, state: view.state })
+      store.setSnapshot({ view: undefined, state: view.state, active: null })
       view.destroy()
     }
   }, [mount, schema, features, store])
@@ -203,12 +229,30 @@ const WaxProvider = ({
     }
   }, [features, store, value])
 
-  const context = useMemo<WaxContextValue>(() => ({ store, setMount }), [store])
+  const context = useMemo<WaxContextValue>(
+    () => ({
+      store,
+      setMount,
+      styles,
+      features,
+      createNestedView: nestedView({
+        store,
+        features,
+        schema,
+        nodeViews: reactNodeViews,
+      }),
+    }),
+    [store, styles, features, schema, reactNodeViews],
+  )
 
   return (
     <WaxContext.Provider value={context}>
       {children}
       <NodeViewPortals store={portalStore} />
+      {features.map(({ name, overlay: FeatureOverlay }) =>
+        FeatureOverlay ? <FeatureOverlay key={name} /> : null,
+      )}
+      <SelectionActions />
     </WaxContext.Provider>
   )
 }

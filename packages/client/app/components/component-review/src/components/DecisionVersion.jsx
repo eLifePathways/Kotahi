@@ -107,7 +107,6 @@ const DecisionVersion = ({
   emailTemplates,
   queryAI,
   unpublish,
-  uploadImage,
   suggesting,
   onSuggestingChange,
 }) => {
@@ -178,7 +177,6 @@ const DecisionVersion = ({
           saveComments={debouncedSaveComments}
           saveSource={isReadOnly ? null : saveSource}
           suggesting={suggesting}
-          uploadImage={uploadImage}
         />
       ),
       key: `editor`,

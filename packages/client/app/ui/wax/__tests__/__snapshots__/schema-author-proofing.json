@@ -3,7 +3,7 @@
   "nodes": [
     {
       "name": "doc",
-      "content": "block+"
+      "content": "(block | jatsSection)+"
     },
     {
       "name": "text",
@@ -41,6 +41,7 @@
     },
     {
       "name": "figure",
+      "allowGapCursor": false,
       "attrs": {
         "id": "",
         "track": [],
@@ -60,10 +61,6 @@
     },
     {
       "name": "figcaption",
-      "attrs": {
-        "id": "",
-        "class": ""
-      },
       "content": "inline*",
       "group": "figure",
       "parseDOM": [
@@ -71,19 +68,15 @@
           "tag": "figcaption"
         }
       ],
-      "toDOM": "<figcaption id=\"\" class=\"\"></figcaption>"
+      "toDOM": "<figcaption></figcaption>"
     },
     {
       "name": "image",
       "attrs": {
-        "id": "",
         "src": "<required>",
         "alt": "",
         "title": null,
-        "extraData": {},
-        "fileid": null,
-        "aria-describedby": "",
-        "aria-description": ""
+        "fileid": null
       },
       "group": "figure",
       "parseDOM": [
@@ -91,7 +84,7 @@
           "tag": "img[src]"
         }
       ],
-      "toDOM": "<img src=\"<required>\" alt=\"\" data-id=\"<uuid>\">"
+      "toDOM": "<img src=\"<required>\" alt=\"\">"
     },
     {
       "name": "blockquote",
@@ -150,7 +143,10 @@
     {
       "name": "table",
       "attrs": {
-        "style": null
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "table_caption? table_body*",
       "group": "block",
@@ -165,9 +161,6 @@
     },
     {
       "name": "table_caption",
-      "attrs": {
-        "style": null
-      },
       "content": "block+",
       "isolating": true,
       "parseDOM": [
@@ -180,9 +173,6 @@
     },
     {
       "name": "table_body",
-      "attrs": {
-        "style": null
-      },
       "content": "table_row+",
       "isolating": true,
       "parseDOM": [
@@ -195,9 +185,6 @@
     },
     {
       "name": "table_row",
-      "attrs": {
-        "style": null
-      },
       "content": "(table_cell | table_header)*",
       "parseDOM": [
         {
@@ -212,8 +199,7 @@
       "attrs": {
         "colspan": 1,
         "rowspan": 1,
-        "colwidth": null,
-        "style": null
+        "colwidth": null
       },
       "content": "block+",
       "isolating": true,
@@ -230,8 +216,7 @@
       "attrs": {
         "colspan": 1,
         "rowspan": 1,
-        "colwidth": null,
-        "style": null
+        "colwidth": null
       },
       "content": "block+",
       "isolating": true,
@@ -246,11 +231,14 @@
     {
       "name": "refList",
       "attrs": {
-        "class": "reflist"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "block+",
       "defining": true,
-      "group": "block",
+      "group": "jatsSection",
       "parseDOM": [
         {
           "tag": "section.reflist"
@@ -261,11 +249,14 @@
     {
       "name": "appendix",
       "attrs": {
-        "class": "appendix"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "block+",
       "defining": true,
-      "group": "block",
+      "group": "jatsSection",
       "parseDOM": [
         {
           "tag": "section.appendix"
@@ -276,11 +267,14 @@
     {
       "name": "frontMatter",
       "attrs": {
-        "class": "frontmatter"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
-      "content": "block+",
+      "content": "(block | abstractSection)+",
       "defining": true,
-      "group": "block",
+      "group": "jatsSection",
       "parseDOM": [
         {
           "tag": "section.frontmatter"
@@ -291,7 +285,10 @@
     {
       "name": "awardId",
       "attrs": {
-        "class": "awardid"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "inline*",
       "defining": true,
@@ -301,13 +298,15 @@
           "tag": "p.awardid"
         }
       ],
-      "priority": 0,
       "toDOM": "<p class=\"awardid\" title=\"Award ID\"></p>"
     },
     {
       "name": "fundingSource",
       "attrs": {
-        "class": "fundingsource"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "inline*",
       "defining": true,
@@ -317,13 +316,15 @@
           "tag": "p.fundingsource"
         }
       ],
-      "priority": 0,
       "toDOM": "<p class=\"fundingsource\" title=\"Funding Source\"></p>"
     },
     {
       "name": "fundingStatement",
       "attrs": {
-        "class": "fundingstatement"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "inline*",
       "defining": true,
@@ -333,17 +334,19 @@
           "tag": "p.fundingstatement"
         }
       ],
-      "priority": 0,
       "toDOM": "<p class=\"fundingstatement\" title=\"Funding Statement\"></p>"
     },
     {
       "name": "abstractSection",
       "attrs": {
-        "class": "abstractSection"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "block+",
       "defining": true,
-      "group": "block",
+      "group": "jatsSection",
       "parseDOM": [
         {
           "tag": "section.abstractSection"
@@ -354,11 +357,14 @@
     {
       "name": "acknowledgementsSection",
       "attrs": {
-        "class": "acknowledgementsSection"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "block+",
       "defining": true,
-      "group": "block",
+      "group": "jatsSection",
       "parseDOM": [
         {
           "tag": "section.acknowledgementsSection"
@@ -369,7 +375,10 @@
     {
       "name": "keywordList",
       "attrs": {
-        "class": "keyword-list"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "inline*",
       "defining": true,
@@ -379,17 +388,19 @@
           "tag": "p.keyword-list"
         }
       ],
-      "priority": 0,
       "toDOM": "<p class=\"keyword-list\" title=\"Keyword list\"></p>"
     },
     {
       "name": "glossarySection",
       "attrs": {
-        "class": "glossary"
+        "id": "",
+        "track": [],
+        "group": "",
+        "viewid": ""
       },
       "content": "block+",
       "defining": true,
-      "group": "block",
+      "group": "jatsSection",
       "parseDOM": [
         {
           "tag": "section.glossary"
@@ -537,7 +548,6 @@
     {
       "name": "title",
       "attrs": {
-        "level": 1,
         "id": "",
         "track": [],
         "group": "",
@@ -560,9 +570,9 @@
         "valid": false,
         "needsReview": false,
         "needsValidation": true,
-        "structure": "{}",
+        "structure": {},
         "originalText": "",
-        "possibleStructures": "{}",
+        "possibleStructures": {},
         "citationNumber": ""
       },
       "content": "inline*",
@@ -572,7 +582,7 @@
           "tag": "p.ref"
         }
       ],
-      "toDOM": "<p class=\"ref\" data-valid=\"false\" data-needs-validation=\"true\" data-needs-review=\"false\" data-original-text=\"\" data-citation-number=\"\" id=\"<uuid>\" data-structure=\"&quot;{}&quot;\" data-possible-structures=\"&quot;{}&quot;\"></p>"
+      "toDOM": "<p class=\"ref\" data-valid=\"false\" data-needs-validation=\"true\" data-needs-review=\"false\" data-original-text=\"\" data-citation-number=\"\" id=\"<uuid>\" data-structure=\"{}\" data-possible-structures=\"{}\"></p>"
     },
     {
       "name": "callout",
@@ -603,7 +613,9 @@
         }
       ],
       "toDOM": "<code></code>",
-      "excludes": []
+      "excludes": [
+        "code"
+      ]
     },
     {
       "name": "strong",
@@ -637,7 +649,9 @@
         }
       ],
       "toDOM": "<em></em>",
-      "excludes": []
+      "excludes": [
+        "em"
+      ]
     },
     {
       "name": "subscript",
@@ -674,14 +688,15 @@
       "attrs": {
         "class": "strikethrough"
       },
-      "inclusive": false,
       "parseDOM": [
         {
           "tag": "span.strikethrough"
         }
       ],
       "toDOM": "<span class=\"strikethrough\"></span>",
-      "excludes": []
+      "excludes": [
+        "strikethrough"
+      ]
     },
     {
       "name": "underline",
@@ -691,25 +706,12 @@
         }
       ],
       "toDOM": "<u></u>",
-      "excludes": []
-    },
-    {
-      "name": "math_select",
-      "parseDOM": [
-        {
-          "tag": "math-select"
-        }
-      ],
-      "toDOM": "<math-select></math-select>",
       "excludes": [
-        "math_select"
+        "underline"
       ]
     },
     {
       "name": "mixedCitationSpan",
-      "attrs": {
-        "class": "mixed-citation"
-      },
       "parseDOM": [
         {
           "tag": "span.mixed-citation"
@@ -722,9 +724,6 @@
     },
     {
       "name": "articleTitle",
-      "attrs": {
-        "class": "article-title"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -748,9 +747,6 @@
     },
     {
       "name": "journalTitle",
-      "attrs": {
-        "class": "journal-title"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -774,9 +770,6 @@
     },
     {
       "name": "authorGroup",
-      "attrs": {
-        "class": "author-group"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -790,9 +783,6 @@
     },
     {
       "name": "authorName",
-      "attrs": {
-        "class": "author-name"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -816,9 +806,6 @@
     },
     {
       "name": "citationLabel",
-      "attrs": {
-        "class": "citation-label"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -842,9 +829,6 @@
     },
     {
       "name": "volume",
-      "attrs": {
-        "class": "volume"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -868,9 +852,6 @@
     },
     {
       "name": "issue",
-      "attrs": {
-        "class": "issue"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -894,9 +875,6 @@
     },
     {
       "name": "year",
-      "attrs": {
-        "class": "year"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -920,9 +898,6 @@
     },
     {
       "name": "firstPage",
-      "attrs": {
-        "class": "first-page"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -946,9 +921,6 @@
     },
     {
       "name": "lastPage",
-      "attrs": {
-        "class": "last-page"
-      },
       "group": "citationMarks",
       "parseDOM": [
         {
@@ -972,13 +944,6 @@
     },
     {
       "name": "doi",
-      "attrs": {
-        "href": null,
-        "rel": "",
-        "target": "blank",
-        "title": null,
-        "class": "doi"
-      },
       "group": "citationMarks",
       "inclusive": false,
       "parseDOM": [
@@ -1003,9 +968,6 @@
     },
     {
       "name": "keyword",
-      "attrs": {
-        "class": "keyword"
-      },
       "parseDOM": [
         {
           "tag": "span.keyword"
@@ -1018,9 +980,6 @@
     },
     {
       "name": "glossaryTerm",
-      "attrs": {
-        "class": "glossary-term"
-      },
       "parseDOM": [
         {
           "tag": "span.glossary-term"
@@ -1042,7 +1001,9 @@
         }
       ],
       "toDOM": "<span class=\"small-caps\"></span>",
-      "excludes": []
+      "excludes": [
+        "smallcaps"
+      ]
     },
     {
       "name": "comment",
@@ -1114,8 +1075,7 @@
         "username": "",
         "date": 0,
         "group": "",
-        "viewid": "",
-        "style": null
+        "viewid": ""
       },
       "group": "track",
       "inclusive": false,
@@ -1136,8 +1096,7 @@
         "username": "",
         "date": 0,
         "group": "",
-        "viewid": "",
-        "style": null
+        "viewid": ""
       },
       "group": "track",
       "inclusive": false,

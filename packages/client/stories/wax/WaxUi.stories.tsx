@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
 
@@ -14,7 +14,7 @@ import code from '../../app/ui/wax/features/code'
 import emphasis from '../../app/ui/wax/features/emphasis'
 import findAndReplace from '../../app/ui/wax/features/findAndReplace'
 import headings from '../../app/ui/wax/features/headings'
-import images from '../../app/ui/wax/features/images'
+import images, { type AssetFile } from '../../app/ui/wax/features/images'
 import link from '../../app/ui/wax/features/link'
 import lists from '../../app/ui/wax/features/lists'
 import smallCaps from '../../app/ui/wax/features/smallCaps'
@@ -28,29 +28,25 @@ import underline from '../../app/ui/wax/features/underline'
 import comments from '../../app/ui/wax/features/comments'
 import notes from '../../app/ui/wax/features/notes'
 import trackChanges from '../../app/ui/wax/features/trackChanges'
-import askAi from '../../app/ui/wax/features/askAi'
-import callout from '../../app/ui/wax/features/callout'
-import citation from '../../app/ui/wax/features/citation'
-import {
-  AskAiButton,
-  CalloutButton,
-  CalloutView,
-  CitationView,
-  ReferenceButton,
-  ReferenceServicesProvider,
+import askAi, { type AskAiRequest } from '../../app/ui/wax/features/askAi'
+import citation, {
   type Csl,
-  AddCommentButton,
+  type FormatCallouts,
+} from '../../app/ui/wax/features/citation'
+import {
+  CalloutButton,
+  ReferenceButton,
   CommentsPanel,
-  ImageDetails,
   NoteButton,
   NotesPanel,
-  TrackChangesPanel,
   BlockQuoteButton,
+  ChangeNavigator,
   BlockTypeSelect,
   BulletListButton,
   CodeButton,
   EmphasisButton,
   FindAndReplace,
+  TrackingMode,
   ImageUploadButton,
   InsertTableButton,
   LiftButton,
@@ -63,13 +59,11 @@ import {
   StrongButton,
   SubscriptButton,
   SuperscriptButton,
-  TableActions,
   Toolbar,
   ToolbarDivider,
   UnderlineButton,
   UndoButton,
   WordCount,
-  featureStyles,
 } from '../../app/ui/wax/ui'
 
 const featureSet: FeatureSet = {
@@ -82,22 +76,21 @@ const featureSet: FeatureSet = {
     subscript,
     superscript,
     smallCaps,
-    title(),
-    headings(),
+    title,
+    headings,
     blockQuote,
     lists,
     link,
     tables,
-    images(),
+    images,
     findAndReplace,
   ],
 }
 
-const readAsDataUrl = (file: File): Promise<string> =>
-  new Promise(resolve => {
-    const reader = new FileReader()
-    reader.onload = (): void => resolve(reader.result as string)
-    reader.readAsDataURL(file)
+const pickSampleImage = (): Promise<AssetFile> =>
+  Promise.resolve({
+    url: 'https://picsum.photos/240/120',
+    alt: 'A sample image',
   })
 
 const Wrapper = styled.div`
@@ -113,8 +106,6 @@ const Surface = styled(WaxSurface)`
   min-height: ${grid(40)};
   outline: none;
   padding: ${grid(2)};
-
-  ${featureStyles}
 `
 
 type EditorProps = {
@@ -145,9 +136,8 @@ const Editor = ({ value }: EditorProps): ReactNode => (
         <BlockQuoteButton />
         <ToolbarDivider />
         <LinkButton />
-        <ImageUploadButton upload={readAsDataUrl} />
+        <ImageUploadButton pickFromAssets={pickSampleImage} />
         <InsertTableButton />
-        <TableActions />
         <SpecialCharacters characters={characters} />
         <FindAndReplace />
       </Toolbar>
@@ -172,25 +162,24 @@ export const Base = meta.story({
   },
 })
 
-const panelFeatureSet: FeatureSet = {
+const user = { userId: 'storybook', displayName: 'Storybook user' }
+
+const panelFeatureSet = (suggesting: boolean): FeatureSet => ({
   features: [
     strong,
     emphasis,
-    title({ tracked: true }),
-    headings({ tracked: true }),
-    trackChanges(),
+    title,
+    headings,
+    trackChanges({
+      enabled: suggesting,
+      user: { userId: user.userId, username: user.displayName },
+    }),
     notes,
-    images(),
+    images,
+    findAndReplace,
     comments({ showTitle: true }),
   ],
-}
-
-const user = { userId: 'storybook', displayName: 'Storybook user' }
-
-const permissions = {
-  own: { accept: true, reject: true },
-  others: { accept: true, reject: true },
-}
+})
 
 const Columns = styled.div`
   display: grid;
@@ -204,54 +193,52 @@ const Side = styled.aside`
   gap: ${grid(3)};
 `
 
-const PanelsEditor = ({ value }: EditorProps): ReactNode => (
-  <WaxProvider featureSet={panelFeatureSet} value={value}>
-    <Wrapper>
-      <Toolbar>
-        <UndoButton />
-        <RedoButton />
-        <ToolbarDivider />
-        <StrongButton />
-        <EmphasisButton />
-        <ToolbarDivider />
-        <AddCommentButton />
-        <NoteButton />
-      </Toolbar>
-      <Columns>
-        <Surface />
-        <Side>
-          <CommentsPanel showTitle user={user} />
-          <TrackChangesPanel
-            permissions={permissions}
-            user={{ username: user.displayName }}
-          />
-          <NotesPanel />
-          <ImageDetails />
-        </Side>
-      </Columns>
-    </Wrapper>
-  </WaxProvider>
-)
+const PanelsEditor = ({ value }: EditorProps): ReactNode => {
+  const [suggesting, setSuggesting] = useState(false)
+  const panelFeatures = useMemo(() => panelFeatureSet(suggesting), [suggesting])
+
+  return (
+    <WaxProvider featureSet={panelFeatures} value={value}>
+      <Wrapper>
+        <Toolbar>
+          <UndoButton />
+          <RedoButton />
+          <ToolbarDivider />
+          <StrongButton />
+          <EmphasisButton />
+          <ToolbarDivider />
+          <NoteButton />
+          <FindAndReplace />
+          <TrackingMode onChange={setSuggesting} suggesting={suggesting} />
+          <ChangeNavigator />
+        </Toolbar>
+        <Columns>
+          <Surface />
+          <Side>
+            <CommentsPanel showTitle user={user} />
+            <NotesPanel />
+          </Side>
+        </Columns>
+      </Wrapper>
+    </WaxProvider>
+  )
+}
 
 /**
- * The comments, changes, notes and image panels are plain components placed
- * next to the surface. Select text and add a comment, insert a note, or select
- * the image to edit its alternative text.
+ * The comments and notes panels are plain components placed next to the
+ * surface. The change count in the toolbar steps through suggestions. Select
+ * text and add a comment, or insert a note. Select the image to edit its
+ * alternative text in its overlay. Notes are edited in the notes panel; while a note has focus, the toolbar, suggesting mode and find
+ * and replace work on it too.
  */
 export const Panels = meta.story({
   args: {
     value:
-      '<p>Select some text to comment on it. This sentence has a <span class="insertion" data-id="change-1" data-username="Reviewer" data-date="1700000000000">suggested </span>change.</p><figure><img src="https://picsum.photos/320/160" alt="A placeholder image"></figure>',
+      '<p>Select some text to comment on it. This sentence has a <span class="insertion" data-id="change-1" data-username="Reviewer" data-date="1700000000000">suggested </span>change. It also has a note<footnote id="note-1">Edit this note: formatting, suggesting mode and find and replace all work here.</footnote>.</p><figure><img src="https://picsum.photos/320/160" alt="A placeholder image"></figure>',
   },
   render: ({ value }) => <PanelsEditor value={value} />,
   parameters: { docs: { source: { type: 'code' } } },
 })
-
-const referenceFeatureSet: FeatureSet = {
-  features: [strong, citation(), callout(), askAi],
-}
-
-const nodeViews = { reference: CitationView, callout: CalloutView }
 
 const wait = (ms: number): Promise<void> =>
   new Promise(resolve => {
@@ -287,54 +274,57 @@ const referenceServices = {
       typeof csl.issued === 'object' ? csl.issued?.raw : csl.issued
     }). ${csl.title}.</p>`,
   }),
-  updateCallout: async (
-    references: { items: Record<string, unknown>[] },
-    callouts: { citationID: string; citationItems: unknown[] }[],
-  ): Promise<{
-    calloutTexts: { id: string; text: string }[]
-    orderedReferenceIds: string[]
-  }> => ({
-    calloutTexts: callouts.map((c, i) => ({
-      id: c.citationID,
-      text: `[${i + 1}]`,
-    })),
-    orderedReferenceIds: references.items.map(r => r.id as string),
-  }),
 }
 
-const askAiTransform = async (input: { text: string[] }): Promise<string> => {
-  await wait(600)
-  return JSON.stringify({ content: `<p>You asked: ${input.text[0]}</p>` })
+const formatCallouts: FormatCallouts = async (references, callouts) => ({
+  calloutTexts: callouts.map((c, i) => ({
+    id: c.citationID,
+    text: `[${i + 1}]`,
+  })),
+  orderedReferenceIds: references.items.map(r => r.id as string),
+})
+
+const askAiTransform = async ({
+  prompt,
+  previousAnswer,
+}: AskAiRequest): Promise<string> => {
+  await wait(1000)
+  const followUp = previousAnswer ? ` (after: ${previousAnswer})` : ''
+  return `<p>You asked: ${prompt}${followUp}</p>`
+}
+
+const referenceFeatureSet: FeatureSet = {
+  features: [
+    strong,
+    citation({
+      formatCallouts,
+      formatReference: referenceServices.citeProc,
+      parseReference: referenceServices.anyStyle,
+      findReference: referenceServices.crossRef,
+    }),
+    askAi({
+      transform: askAiTransform,
+      customPrompts: ['Summarise this', 'Make it shorter'],
+    }),
+  ],
 }
 
 const ReferencesEditor = ({ value }: EditorProps): ReactNode => (
-  <ReferenceServicesProvider value={referenceServices}>
-    <WaxProvider
-      featureSet={referenceFeatureSet}
-      nodeViews={nodeViews}
-      value={value}
-    >
-      <Wrapper>
-        <Toolbar>
-          <ReferenceButton />
-          <CalloutButton />
-          <ToolbarDivider />
-          <AskAiButton
-            customPrompts={['Summarise this', 'Make it shorter']}
-            knowledgeBase
-            transform={askAiTransform}
-          />
-        </Toolbar>
-        <Surface />
-      </Wrapper>
-    </WaxProvider>
-  </ReferenceServicesProvider>
+  <WaxProvider featureSet={referenceFeatureSet} value={value}>
+    <Wrapper>
+      <Toolbar>
+        <ReferenceButton />
+        <CalloutButton />
+      </Toolbar>
+      <Surface />
+    </Wrapper>
+  </WaxProvider>
 )
 
 /**
- * References and callouts render as React node views inside the document. The
- * lookup services here are mocks. Select text and open the AI assistant to try
- * it with a mock response.
+ * Put the cursor in a reference to check it or choose a version, and select a
+ * callout to choose what it cites. The lookup services here are mocks. Select text and pick "Ask AI" in the bubble
+ * under it to try the assistant with a mock response.
  */
 export const References = meta.story({
   args: {

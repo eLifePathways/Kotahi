@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 
 import styled from 'styled-components'
-import { th } from '@coko/client'
 
 import { dateTimeFormatter, fileSizeFormatter } from './helpers'
 import InfoItem from './InfoItem'
@@ -53,9 +52,7 @@ const InfoHeaderWrapper = styled.div`
   width: 100%;
 `
 
-const InfoHeader = styled.h2`
-  font-size: ${th('fontSizeHeading4')};
-  line-height: ${th('lineHeightHeading4')};
+const InfoHeader = styled.h4`
   margin: 0;
   padding: 0;
 `
@@ -68,9 +65,7 @@ const ItemWrapper = styled.div`
   width: 100%;
 `
 
-const ItemHeader = styled.h5`
-  font-size: ${th('fontSizeHeading6')};
-  line-height: ${th('lineHeightHeading6')};
+const ItemHeader = styled.h6`
   margin: 0;
   padding: 0;
 `

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import styled, { css, type RuleSet } from 'styled-components'
 import { th, grid } from '@coko/client'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, ChevronUp } from 'react-feather'
+import { ChevronDown, ChevronUp } from '../../../base/Icons'
 
 type Colors = { base: string; hover: string; icon: string }
 

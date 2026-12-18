@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto'
 import { text, type Element } from 'cheerio'
 import { InlineConverter } from '../OxaNodeConverter'
 import type { OxaCite, OxaInline, OxaCiteGroup, OxaNode } from '../../oxa.types'
@@ -48,7 +49,7 @@ class CitationCalloutConverter extends InlineConverter {
       'span',
       {
         class: 'callout',
-        id: node.id,
+        id: node.id || randomUUID(),
         'data-citationitems': JSON.stringify(items),
         'data-citationcallouttext': label,
       },

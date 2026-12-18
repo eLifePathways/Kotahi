@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Input, Popover } from 'antd'
-import { LinkOutlined } from '@ant-design/icons'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
+import { Link } from '../../base/Icons'
 
 import Button from '../../shared/Button'
 import ButtonGroup from '../../shared/ButtonGroup'
@@ -22,7 +22,9 @@ const Form = styled.form`
 `
 
 const LinkButton = (): ReactNode => {
-  const { view, state } = useWax()
+  const {
+    active: { view, state },
+  } = useWax()
   const [open, setOpen] = useState(false)
   const [href, setHref] = useState('')
 
@@ -86,7 +88,7 @@ const LinkButton = (): ReactNode => {
         aria-label="Link"
         aria-pressed={active}
         disabled={!enabled}
-        icon={<LinkOutlined />}
+        icon={<Link />}
         size="small"
         title="Link"
         type={active ? 'primary' : 'text'}

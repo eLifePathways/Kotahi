@@ -10,17 +10,13 @@ import { debounce } from 'lodash'
 import { WaxProvider } from '../editor'
 import type { Comment } from '../features/comments'
 import type { AssetFile } from '../features/images'
-import { CalloutView, CitationView, ReferenceServicesProvider } from '../ui'
-import { addFeatures, fullFeatureSet } from './featureSets'
+import { addFeatures, fullFeatureSet, type AiConfig } from './featureSets'
 import { ActiveViewDom } from './shared/EditorEffects'
-import useImageUpload, { type UploadImage } from './shared/imageUpload'
 import { FullLayout, ProductionLayout } from './shared/ManuscriptLayout'
-import { FullToolbar, type AiConfig } from './shared/toolbars'
+import { FullToolbar } from './shared/toolbars'
 import useLatest from './shared/useLatest'
 import { allowAll, toWaxUser, type KotahiUser } from './shared/user'
 import useYjsFeatures, { yjsKey, type YjsProps } from './shared/yjs'
-
-const nodeViews = { reference: CitationView, callout: CalloutView }
 
 export type FullWaxEditorProps = YjsProps & {
   aiConfig?: AiConfig
@@ -30,6 +26,7 @@ export type FullWaxEditorProps = YjsProps & {
   commentsToolPosition?: CSSProperties['position']
   hideNotes?: boolean
   hideImages?: boolean
+  math?: boolean
   value?: string
   validationStatus?: string
   readonly?: boolean
@@ -43,7 +40,6 @@ export type FullWaxEditorProps = YjsProps & {
   manuscriptId?: string
   getActiveViewDom?: (html: string) => void
   citationStyleName?: string
-  uploadImage?: UploadImage
   suggesting?: boolean
   onSuggestingChange?: (suggesting: boolean) => void
 }
@@ -54,6 +50,7 @@ const FullWaxEditor = ({
   commentsToolPosition,
   hideNotes = false,
   hideImages = false,
+  math = true,
   value = '',
   validationStatus,
   readonly = false,
@@ -67,22 +64,16 @@ const FullWaxEditor = ({
   manuscriptId,
   getActiveViewDom,
   citationStyleName,
-  uploadImage,
   suggesting = false,
   onSuggestingChange,
   wsProvider,
   ydoc,
   name,
 }: FullWaxEditorProps): ReactNode => {
-  const upload = useImageUpload(uploadImage, manuscriptId)
   const latest = useLatest({ saveSource, getComments, ydoc })
   const [fullScreen, setFullScreen] = useState(false)
   const [initialComments] = useState(() => setComments?.() ?? [])
 
-  const references = useMemo(
-    () => ({ readOnly: true, styleName: citationStyleName }),
-    [citationStyleName],
-  )
   const yjsFeatures = useYjsFeatures({ wsProvider, ydoc, name })
   const waxUser = toWaxUser(user)
   const { userId, username } = waxUser
@@ -95,10 +86,23 @@ const FullWaxEditor = ({
           onCommentsChange: (comments): void =>
             latest.current?.getComments?.(comments),
           trackChanges: { enabled: suggesting, user: { userId, username } },
+          math,
+          ai: aiConfig,
+          citationStyleName,
         }),
         yjsFeatures,
       ),
-    [initialComments, latest, yjsFeatures, suggesting, userId, username],
+    [
+      initialComments,
+      latest,
+      yjsFeatures,
+      suggesting,
+      userId,
+      username,
+      math,
+      aiConfig,
+      citationStyleName,
+    ],
   )
 
   const save = useMemo(
@@ -126,17 +130,13 @@ const FullWaxEditor = ({
 
   const toolbar = (
     <FullToolbar
-      ai={aiConfig}
       fullScreen={{ value: fullScreen, onChange: setFullScreen }}
       images={
-        hideImages
+        hideImages || !onAssetManager
           ? undefined
           : {
-              upload,
-              pickFromAssets: onAssetManager
-                ? (): Promise<AssetFile | AssetFile[] | null> =>
-                    onAssetManager(manuscriptId)
-                : undefined,
+              pickFromAssets: (): Promise<AssetFile | AssetFile[] | null> =>
+                onAssetManager(manuscriptId),
             }
       }
       notes={!hideNotes}
@@ -150,41 +150,38 @@ const FullWaxEditor = ({
 
   return (
     <div className={validationStatus}>
-      <ReferenceServicesProvider value={references}>
-        <WaxProvider
-          featureSet={featureSet}
-          key={yjsKey({ wsProvider, ydoc, name })}
-          nodeViews={nodeViews}
-          onChange={ydoc ? undefined : save}
-          placeholder={placeholder}
-          value={ydoc ? '' : value}
-        >
-          <ActiveViewDom onChange={getActiveViewDom} />
-          {useComments ? (
-            <ProductionLayout
-              comments={{
-                user: {
-                  userId: waxUser.userId,
-                  displayName: waxUser.username,
-                  username: waxUser.username,
-                },
-                permissions,
-                hideTools: authorComments,
-                toolsPosition: commentsToolPosition,
-              }}
-              fullScreen={fullScreen}
-              readonly={readonly}
-              toolbar={toolbar}
-            />
-          ) : (
-            <FullLayout
-              fullScreen={fullScreen}
-              readonly={readonly}
-              toolbar={toolbar}
-            />
-          )}
-        </WaxProvider>
-      </ReferenceServicesProvider>
+      <WaxProvider
+        featureSet={featureSet}
+        key={yjsKey({ wsProvider, ydoc, name })}
+        onChange={ydoc ? undefined : save}
+        placeholder={placeholder}
+        value={ydoc ? '' : value}
+      >
+        <ActiveViewDom onChange={getActiveViewDom} />
+        {useComments ? (
+          <ProductionLayout
+            comments={{
+              user: {
+                userId: waxUser.userId,
+                displayName: waxUser.username,
+                username: waxUser.username,
+              },
+              permissions,
+              hideTools: authorComments,
+              toolsPosition: commentsToolPosition,
+            }}
+            fullScreen={fullScreen}
+            readonly={readonly}
+            toolbar={toolbar}
+          />
+        ) : (
+          <FullLayout
+            fullScreen={fullScreen}
+            readonly={readonly}
+            toolbar={toolbar}
+          />
+        )}
+      </WaxProvider>
     </div>
   )
 }

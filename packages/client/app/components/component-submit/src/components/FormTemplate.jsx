@@ -32,7 +32,7 @@ import {
   CollaborativeTextField,
 } from '../../../component-formbuilder/src/components/builderComponents'
 import FormCollaborateWax from '../../../component-formbuilder/src/components/FormCollaborativeWax'
-import { Heading1, Section, Legend, SubNote } from '../style'
+import { Section, Legend, SubNote } from '../style'
 import AuthorsInput from './AuthorsInput'
 import LocalContext from './LocalContext'
 import DoisInput from './MultipleDoi'
@@ -359,7 +359,7 @@ const FormTemplate = ({
               </NoteRight>
             )}
             <header>
-              <Heading1>{form.name}</Heading1>
+              <h3>{form.name}</h3>
               <Intro
                 dangerouslySetInnerHTML={createMarkup(
                   (form.description || '').replace(

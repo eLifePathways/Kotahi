@@ -76,31 +76,35 @@ const StyledButton = styled(AntButton)<{
       font-size: ${th('fontSizeBaseSmall')};
     `}
 
-  ${(props): RuleSet | false =>
-    !props.disabled &&
-    props.type === 'primary' &&
-    !props.$ghost &&
-    css`
-      background-color: ${th('colorPrimary')};
+  ${(props): RuleSet | false => {
+    if (props.disabled || props.type !== 'primary' || props.$ghost) return false
+    const color = props.danger ? 'colorError' : 'colorPrimary'
+
+    return css`
+      background-color: ${th(color)};
 
       &:hover,
       &:focus,
       &:active {
-        background-color: ${darken('colorPrimary', 0.25)} !important;
+        background-color: ${darken(color, 0.25)} !important;
       }
-    `}
+    `
+  }}
 
-  ${(props): RuleSet | false =>
-    !props.disabled &&
-    !(props.type === 'primary' && !props.$ghost) &&
-    css`
+  ${(props): RuleSet | false => {
+    if (props.disabled || (props.type === 'primary' && !props.$ghost))
+      return false
+    const color = props.danger ? 'colorError' : 'colorPrimary'
+
+    return css`
       &:hover,
       &:focus,
       &:active {
-        border-color: ${darken('colorPrimary', 0.25)} !important;
-        color: ${darken('colorPrimary', 0.25)} !important;
+        border-color: ${darken(color, 0.25)} !important;
+        color: ${darken(color, 0.25)} !important;
       }
-    `}
+    `
+  }}
 
   ${(props): RuleSet | false =>
     props.$iconOnly &&

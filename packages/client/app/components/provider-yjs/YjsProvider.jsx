@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 
-import React, { useState, useContext } from 'react'
+import React, { useState, useContext, useEffect, useRef } from 'react'
 import { WebsocketProvider } from 'y-websocket'
 import * as Y from 'yjs'
 
@@ -42,6 +42,16 @@ const YjsProvider = ({ children }) => {
   const [wsProvider, setWsProvider] = useState(null)
   const [ydoc, setYDoc] = useState(null)
 
+  const current = useRef({ provider: null, doc: null })
+
+  const destroyCurrent = () => {
+    current.current.provider?.destroy()
+    current.current.doc?.destroy()
+    current.current = { provider: null, doc: null }
+  }
+
+  useEffect(() => destroyCurrent, [])
+
   const createYjsProvider = ({ currentUser, object, identifier }) => {
     if (!object) {
       throw new Error('You need to specify a collaborativeObject')
@@ -51,17 +61,12 @@ const YjsProvider = ({ children }) => {
       throw new Error('You need to specify a Identifier')
     }
 
-    let ydocInstance = null
-    ydocInstance = new Y.Doc()
+    destroyCurrent()
+
+    const ydocInstance = new Y.Doc()
     setYDoc(ydocInstance)
 
-    let provider = null
-
-    if (!identifier) {
-      identifier = uuid()
-    }
-
-    provider = new WebsocketProvider(
+    const provider = new WebsocketProvider(
       yjsWebSocketServerUrl,
       identifier,
       ydocInstance,
@@ -80,12 +85,11 @@ const YjsProvider = ({ children }) => {
       provider.awareness.setLocalStateField('user', {
         id: currentUser.id || uuid(),
         color,
-        displayName: currentUser
-          ? currentUser.username || currentUser.email
-          : 'Anonymous',
+        name: currentUser.username || currentUser.email || 'Anonymous',
       })
     }
 
+    current.current = { provider, doc: ydocInstance }
     setWsProvider(provider)
   }
 

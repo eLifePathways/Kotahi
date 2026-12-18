@@ -2,7 +2,7 @@
 
 /* eslint-disable react/prop-types */
 
-import { useContext, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
@@ -30,7 +30,6 @@ const EditorSection = ({
   currentUser,
   editorSection,
   queryAI,
-  uploadImage,
   suggesting,
   onSuggestingChange,
 }) => {
@@ -95,14 +94,18 @@ const EditorSection = ({
   const editorType =
     editorSection === 'CPEditor' ? 'AiControlPanelEditor' : 'AiAuthorEditor'
 
-  const aiConfig = {
-    AskAiContentTransformation: queryAI,
-    AiOn:
-      config?.groupIdentity?.toggleAi && config?.groupIdentity?.[editorType],
-    FreeTextPromptsOn: config?.groupIdentity?.AiFreeTextPrompts,
-    CustomPromptsOn: config?.groupIdentity?.customAiPrompts,
-    CustomPrompts: config?.groupIdentity?.customAiInputs || [],
-  }
+  const groupIdentity = config?.groupIdentity
+
+  const aiConfig = useMemo(
+    () => ({
+      AskAiContentTransformation: queryAI,
+      AiOn: groupIdentity?.toggleAi && groupIdentity?.[editorType],
+      FreeTextPromptsOn: groupIdentity?.AiFreeTextPrompts,
+      CustomPromptsOn: groupIdentity?.customAiPrompts,
+      CustomPrompts: groupIdentity?.customAiInputs || [],
+    }),
+    [queryAI, groupIdentity, editorType],
+  )
 
   const onAssetManager = manuscriptId =>
     new Promise(resolve => {
@@ -161,7 +164,6 @@ const EditorSection = ({
           saveSource={handleSaveSource}
           setComments={() => JSON.parse(manuscript.meta.comments) || []}
           suggesting={suggesting}
-          uploadImage={uploadImage}
           useComments={
             !!(
               currentUserIsEditor ||
@@ -191,7 +193,6 @@ EditorSection.propTypes = {
     }).isRequired,
   }).isRequired,
   readonly: PropTypes.bool,
-  uploadImage: PropTypes.func,
   suggesting: PropTypes.bool,
   onSuggestingChange: PropTypes.func,
 }

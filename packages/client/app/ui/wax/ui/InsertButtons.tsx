@@ -1,15 +1,12 @@
 import type { ReactNode } from 'react'
-import {
-  BookOutlined,
-  FileTextOutlined,
-  MessageOutlined,
-} from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+import { Chat, File, Reference } from '../../base/Icons'
 
 import CommandButton from './CommandButton'
-import { insertCallout } from '../features/callout'
+import { useWax } from '../editor'
 import {
   canSetReference,
-  isReferenceActive,
+  insertCallout,
   setReference,
 } from '../features/citation'
 import { insertNote } from '../features/notes'
@@ -17,27 +14,45 @@ import { insertNote } from '../features/notes'
 export const NoteButton = (): ReactNode => (
   <CommandButton
     command={insertNote}
-    icon={<FileTextOutlined />}
-    isEnabled={(state): boolean => !!state.schema.nodes.footnote}
+    icon={<File />}
+    isEnabled={(state): boolean =>
+      !!state.schema.nodes.footnote && insertNote(state)
+    }
     title="Insert note"
   />
 )
 
-export const CalloutButton = (): ReactNode => (
-  <CommandButton
-    command={insertCallout}
-    icon={<MessageOutlined />}
-    isEnabled={(state): boolean => !!state.schema.nodes.callout}
-    title="Reference callout"
-  />
-)
+export const CalloutButton = (): ReactNode => {
+  const { state } = useWax()
+  const { t } = useTranslation()
 
-export const ReferenceButton = (): ReactNode => (
-  <CommandButton
-    command={setReference}
-    icon={<BookOutlined />}
-    isActive={isReferenceActive}
-    isEnabled={canSetReference}
-    title="Reference"
-  />
-)
+  return (
+    <CommandButton
+      command={insertCallout}
+      icon={<Chat />}
+      isEnabled={(current): boolean =>
+        !!current.schema.nodes.callout && insertCallout(current)
+      }
+      title={t(
+        state.selection.empty
+          ? 'waxEditor.citation.citation'
+          : 'waxEditor.citation.insertCitationAfterSelection',
+      )}
+    />
+  )
+}
+
+export const ReferenceButton = (): ReactNode => {
+  const { isNodeActive } = useWax()
+  const { t } = useTranslation()
+
+  return (
+    <CommandButton
+      active={isNodeActive('reference')}
+      command={setReference}
+      icon={<Reference />}
+      isEnabled={canSetReference}
+      title={t('waxEditor.citation.reference')}
+    />
+  )
+}

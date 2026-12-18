@@ -16,7 +16,7 @@ const globalStyles = css`
     background-color: ${th('color.backgroundA')};
     box-sizing: border-box;
     color: ${th('color.text')};
-    font-family: ${th('fontInterface')}, sans-serif;
+    font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
     height: 100%;
     line-height: ${th('lineHeightBase')};
@@ -67,6 +67,67 @@ const globalStyles = css`
   strong,
   b {
     font-weight: bold;
+  }
+
+  u {
+    text-decoration: underline;
+  }
+
+  sub,
+  sup {
+    line-height: 0;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: ${th('fontMonospace')};
+  }
+
+  code {
+    background-color: ${th('colorFurniture')};
+    border-radius: ${th('borderRadius')};
+    padding: 0 ${grid(0.5)};
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: bold;
+  }
+
+  h1 {
+    font-size: ${th('fontSizeHeading1')};
+    line-height: 1.1;
+  }
+
+  h2 {
+    font-size: ${th('fontSizeHeading2')};
+    line-height: 1.15;
+  }
+
+  h3 {
+    font-size: ${th('fontSizeHeading3')};
+    line-height: 1.2;
+  }
+
+  h4 {
+    font-size: ${th('fontSizeHeading4')};
+    line-height: 1.25;
+  }
+
+  h5 {
+    font-size: ${th('fontSizeHeading5')};
+    line-height: 1.3;
+  }
+
+  h6 {
+    font-size: ${th('fontSizeHeading6')};
+    line-height: 1.35;
   }
 
   mark {

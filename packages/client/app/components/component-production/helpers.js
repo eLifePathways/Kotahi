@@ -12,24 +12,37 @@
 const waxAiToolResponseShape = {
   content:
     'An html string containing your natural language response, questions and feedback. Use the nodes you need to make it look good',
-  citations:
-    '[An array of strings containing citations if needed, otherwise omit it.]',
-  links: '[An array of strings containing links if needed, otherwise omit it.]',
 }
 
 export const waxAiToolSystem = {
-  role: `You are a co-writing ai assistant tool for a book writing app called "Ketty"`,
-  task: ` Your task is to assist users in enhancing their books and writing experience.`,
+  role: `You are a co-writing ai assistant tool for a scholarly publishing app called "Kotahi"`,
+  task: `Your task is to assist authors, editors and reviewers in improving manuscripts, reviews and editorial decisions.`,
   response: {
     type: 'json',
     shape: JSON.stringify(waxAiToolResponseShape),
   },
   notes: [
-    `The properties from the response object will appear as tabs in the UI, allowing the user to switch between them to replace or add text.`,
-    `Since the user will interact with these properties through tabs, IMPORTANT: always suggest 'user' to navigate to the tab of interest.`,
-    'Duplicated responses are forbbiden. The tabs should never contain duplicated responses',
-    `The strings should contain the html needed to represent the text in a more elegant way`,
-    `Users can highlight text from their books and request modifications or the creation of new text based on these highlights.`,
-    'Omitted properties must not be present on the response',
+    `The content should contain the html needed to represent the text in a more elegant way`,
+    `Users can highlight text from their documents and request modifications or the creation of new text based on these highlights.`,
+    `When a previous answer is included, the user's request may refer to it, for example to refine it.`,
   ],
 }
+
+export const waxAiQuery =
+  (refetch, groupId) =>
+  ({ prompt, selection, previousAnswer }) => {
+    const text = [
+      `${prompt}.`,
+      `Highlighted text: ${selection}`,
+      ...(previousAnswer ? [`Previous answer: ${previousAnswer}`] : []),
+    ].join('\n')
+
+    return refetch({
+      system: waxAiToolSystem,
+      input: { text: [text] },
+      groupId,
+    }).then(
+      ({ data: { openAi } }) =>
+        JSON.parse(JSON.parse(openAi).message.content).content,
+    )
+  }

@@ -1,39 +1,25 @@
 import type { ReactNode } from 'react'
-import type { Command, EditorState } from 'prosemirror-state'
+import type { Attrs } from 'prosemirror-model'
+import type { EditorState } from 'prosemirror-state'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
 
 import Select from '../../shared/Select'
 import { useWax } from '../editor'
-import {
-  canSetHeading,
-  isHeadingActive,
-  setHeading,
-  type HeadingLevel,
-} from '../features/headings'
-import {
-  canSetParagraph,
-  isParagraphActive,
-  setParagraph,
-} from '../features/paragraph'
-import { canSetTitle, isTitleActive, setTitle } from '../features/title'
+import { canSetTitle } from '../features/title'
 
 type BlockType = {
   value: string
   label: string
   node: string
-  command: Command
-  isActive: (state: EditorState) => boolean
-  isEnabled: (state: EditorState) => boolean
+  attrs?: Attrs
+  isAllowed?: (state: EditorState) => boolean
 }
 
-const heading = (level: HeadingLevel): BlockType => ({
+const heading = (level: number): BlockType => ({
   value: `heading${level}`,
   label: `Heading ${level}`,
   node: `heading${level}`,
-  command: setHeading(level),
-  isActive: isHeadingActive(level),
-  isEnabled: canSetHeading(level),
 })
 
 const blockTypes: BlockType[] = [
@@ -41,17 +27,13 @@ const blockTypes: BlockType[] = [
     value: 'paragraph',
     label: 'Paragraph',
     node: 'paragraph',
-    command: setParagraph,
-    isActive: isParagraphActive,
-    isEnabled: canSetParagraph,
+    attrs: { class: 'paragraph' },
   },
   {
     value: 'title',
     label: 'Title',
     node: 'title',
-    command: setTitle,
-    isActive: isTitleActive,
-    isEnabled: canSetTitle,
+    isAllowed: canSetTitle,
   },
   heading(2),
   heading(3),
@@ -70,25 +52,27 @@ type BlockTypeSelectProps = {
 }
 
 const BlockTypeSelect = ({ className }: BlockTypeSelectProps): ReactNode => {
-  const { view, state } = useWax()
+  const { state, commands, can, isNodeActive } = useWax()
+
+  const isEnabled = (type: BlockType): boolean =>
+    can.setBlockType(type.node, type.attrs) &&
+    (!type.isAllowed || type.isAllowed(state))
 
   const options = blockTypes
     .filter(type => state.schema.nodes[type.node])
     .map(type => ({
       value: type.value,
       label: type.label,
-      disabled: !type.isActive(state) && !type.isEnabled(state),
+      disabled: !isNodeActive(type.node) && !isEnabled(type),
     }))
 
   const current = blockTypes.find(
-    type => state.schema.nodes[type.node] && type.isActive(state),
+    type => state.schema.nodes[type.node] && isNodeActive(type.node),
   )?.value
 
   const handleChange = (value: unknown): void => {
     const type = blockTypes.find(t => t.value === value)
-    if (!view || !type) return
-    type.command(view.state, view.dispatch, view)
-    view.focus()
+    if (type) commands.setBlockType(type.node, type.attrs)
   }
 
   return (

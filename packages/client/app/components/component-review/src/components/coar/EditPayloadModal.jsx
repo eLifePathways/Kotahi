@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useState } from 'react'
 import { Formik } from 'formik'
+import { useTheme } from 'styled-components'
 import { useTranslation } from 'react-i18next'
 import Modal from '../../../../component-modal/src/Modal'
 import {
@@ -14,6 +15,7 @@ const EditPayloadModal = ({ isOpen, onClose, onSubmit, originalMessage }) => {
   const { t } = useTranslation()
   const [errorMessage, setErrorMessage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const theme = useTheme()
 
   if (!isOpen) return null
 
@@ -103,7 +105,7 @@ const EditPayloadModal = ({ isOpen, onClose, onSubmit, originalMessage }) => {
                     )
                   }
                   style={{
-                    fontFamily: 'monospace',
+                    fontFamily: theme.fontMonospace,
                     height: 'auto',
                     minHeight: '400px',
                     padding: '8px',

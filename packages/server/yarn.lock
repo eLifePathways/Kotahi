@@ -7555,8 +7555,8 @@ __metadata:
     ws: "npm:^8.18.0"
     xml-js: "npm:^1.6.11"
     xml2js: "npm:^0.4.23"
-    y-protocols: "npm:^1.0.5"
-    yjs: "npm:^13.5.42"
+    y-protocols: "npm:^1.0.7"
+    yjs: "npm:^13.6.33"
   dependenciesMeta:
     "@apollo/protobufjs":
       built: false
@@ -7595,7 +7595,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lib0@npm:^0.2.54, lib0@npm:^0.2.85, lib0@npm:^0.2.86":
+"lib0@npm:^0.2.54, lib0@npm:^0.2.85":
   version: 0.2.96
   resolution: "lib0@npm:0.2.96"
   dependencies:
@@ -7605,6 +7605,19 @@ __metadata:
     0gentesthtml: bin/gentesthtml.js
     0serve: bin/0serve.js
   checksum: 10c0/fd8edb3cf5e88c404a888a0eab33dc2c0ba74dbadae921a7c0b48b9c2575f2000ca9fdcba502c19a3b851d57b6dacd72f60c149ebbd1ff1fe0ff523e6d114b8a
+  languageName: node
+  linkType: hard
+
+"lib0@npm:^0.2.99":
+  version: 0.2.121
+  resolution: "lib0@npm:0.2.121"
+  dependencies:
+    isomorphic.js: "npm:^0.2.4"
+  bin:
+    0ecdsa-generate-keypair: bin/0ecdsa-generate-keypair.js
+    0gentesthtml: bin/gentesthtml.js
+    0serve: bin/0serve.js
+  checksum: 10c0/18038e9413a6d5b88a3348a9e37c5ea2ec9c42a6a0dfae39550f21c639bba48403f9ac7e488a9fd25018b546b719d9f0877591c52625eae2df34c3db3c33e0ed
   languageName: node
   linkType: hard
 
@@ -11482,14 +11495,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"y-protocols@npm:^1.0.5":
-  version: 1.0.6
-  resolution: "y-protocols@npm:1.0.6"
+"y-protocols@npm:^1.0.7":
+  version: 1.0.7
+  resolution: "y-protocols@npm:1.0.7"
   dependencies:
     lib0: "npm:^0.2.85"
   peerDependencies:
     yjs: ^13.0.0
-  checksum: 10c0/fae7d63d4609e75eac8114320aa3581311993cd0c1b7ac03d13dc30c9a95d7b1680e4500786bb417c1fb3d11a69e1bed3e50d08e15febde9b8abf70f133eb917
+  checksum: 10c0/70e14ab50b9200e97602c5effc3e14ae4ea0f51479a1628569af7cc12a6739fbc02484335828f5c508a4bf6fa0c3ef5ae1c17e13346b7a6093abeb9627f59021
   languageName: node
   linkType: hard
 
@@ -11536,12 +11549,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yjs@npm:^13.5.42":
-  version: 13.6.18
-  resolution: "yjs@npm:13.6.18"
+"yjs@npm:^13.6.33":
+  version: 13.6.33
+  resolution: "yjs@npm:13.6.33"
   dependencies:
-    lib0: "npm:^0.2.86"
-  checksum: 10c0/ef886370f5d4ff98491c3612cbd5b4ae3a75d1756aeae98f0a0855f29acf80008f019fe22067fddc447bceacfea00c20f9c3efc0bb7b5cbec62aacb435cb8072
+    lib0: "npm:^0.2.99"
+  checksum: 10c0/85dd66a715b04fe4eda0a7676d363b2e0573830113c941568112ffe83857e9b9092b4912de135896fb56e6a7242eaca0abc5804fda7d2847dcf719fc77ba4940
   languageName: node
   linkType: hard
 

@@ -7,7 +7,6 @@ import { unescape } from 'lodash'
 import { grid, th } from '@coko/client'
 import { useTranslation } from 'react-i18next'
 import { PlainButton } from '../../../pubsweet'
-import { Heading1 } from '../style'
 import { ActionButton } from '../../../shared'
 
 const Wrapper = styled.div`
@@ -41,16 +40,14 @@ const Confirm = ({ toggleConfirming, form, isSubmitting, submit, errors }) => {
       <article>
         {Object.keys(errors).length > 0 ? (
           <>
-            <Heading1>
-              {t('manuscriptSubmit.Errors in your submission')}
-            </Heading1>
+            <h3>{t('manuscriptSubmit.Errors in your submission')}</h3>
             <Paragraph>
               {t('manuscriptSubmit.errorsList')} {JSON.stringify(errors)}
             </Paragraph>
           </>
         ) : (
           <>
-            <Heading1 dangerouslySetInnerHTML={createMarkup(form.popuptitle)} />
+            <h3 dangerouslySetInnerHTML={createMarkup(form.popuptitle)} />
             <Paragraph
               dangerouslySetInnerHTML={createMarkup(form.popupdescription)}
             />

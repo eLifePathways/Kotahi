@@ -5,7 +5,6 @@ import { th } from '@coko/client'
 const Link = styled(ReactRouterLink)`
   && {
     color: ${th('colorPrimary')};
-    text-decoration: underline;
     border-bottom: 2px solid transparent;
     transition: border 0.2s ease-in-out;
 

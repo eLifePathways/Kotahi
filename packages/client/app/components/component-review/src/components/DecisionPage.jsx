@@ -1,8 +1,6 @@
 /* eslint-disable react-hooks/immutability */
 
-/* eslint-disable promise/catch-or-return, promise/always-return */
-
-import { useEffect, useState, useContext } from 'react'
+import { useEffect, useMemo, useState, useContext } from 'react'
 import { useParams } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { CombinedGraphQLErrors } from '@apollo/client'
@@ -19,9 +17,8 @@ import { AccessErrorPage, CommsErrorBanner } from '../../../shared'
 import Spinner from '../../../../ui/shared/Spinner'
 import DecisionVersions from './DecisionVersions'
 import { roles } from '../../../../globals'
-import { waxAiToolSystem } from '../../../component-production/helpers'
+import { waxAiQuery } from '../../../component-production/helpers'
 import { useCurrentUser } from '../../../../pages/hooks/useCurrentUser'
-import useUploadManuscriptImage from '../../../../hooks/useUploadManuscriptImage'
 
 import {
   ADD_REVIEWER,
@@ -79,7 +76,6 @@ const DecisionPage = () => {
   const { t } = useTranslation()
   // start of code from submit page to handle possible form changes
   const client = useApolloClient()
-  const uploadManuscriptImage = useUploadManuscriptImage()
   const [suggesting, setSuggesting] = useState(false)
   const config = useContext(ConfigContext)
   const { urlFrag } = config
@@ -402,27 +398,10 @@ const DecisionPage = () => {
     },
   })
 
-  const queryAI = input => {
-    const [userInput, highlightedText] = input.text
-
-    const formattedInput = {
-      text: [`${userInput}.\nHighlighted text: ${highlightedText}`],
-    }
-
-    return new Promise(resolve => {
-      refetch({
-        system: waxAiToolSystem,
-        input: formattedInput,
-        groupId: config.groupId,
-      }).then(({ data: { openAi } }) => {
-        const {
-          message: { content },
-        } = JSON.parse(openAi)
-
-        resolve(content)
-      })
-    })
-  }
+  const queryAI = useMemo(
+    () => waxAiQuery(refetch, config.groupId),
+    [refetch, config.groupId],
+  )
 
   if ((loading && !data) || !currentUser) return <Spinner fullpage />
 
@@ -686,7 +665,6 @@ const DecisionPage = () => {
       updateTasks={updateTasks}
       updateTeam={updateTeam}
       updateTeamMember={updateTeamMember}
-      uploadImage={uploadManuscriptImage}
       urlFrag={urlFrag}
       validateDoi={validateDoi(client)}
       validateSuffix={validateSuffix(client, config.groupId)}

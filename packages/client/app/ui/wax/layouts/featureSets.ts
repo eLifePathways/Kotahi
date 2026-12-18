@@ -1,23 +1,19 @@
-import type { AutocompleteAction, Options } from 'prosemirror-autocomplete'
-
-import askAi from '../features/askAi'
+import askAi, { type AskAiConfig } from '../features/askAi'
 import blockQuote from '../features/blockQuote'
-import callout from '../features/callout'
-import citation from '../features/citation'
+import citation, { type CitationConfig } from '../features/citation'
 import code from '../features/code'
 import comments, { type Comment } from '../features/comments'
 import emphasis from '../features/emphasis'
-import enter from '../features/enter'
+import submitOnEnter from '../features/submitOnEnter'
 import findAndReplace from '../features/findAndReplace'
-import handlebars from '../features/handlebars'
+import handlebars, { type HandlebarsVariable } from '../features/handlebars'
 import headings from '../features/headings'
 import images from '../features/images'
 import jatsTags from '../features/jatsTags'
-import trackedParagraph from '../features/trackedParagraph'
 import link from '../features/link'
 import lists from '../features/lists'
 import math from '../features/math'
-import mention from '../features/mention'
+import mention, { type MentionUser } from '../features/mention'
 import notes from '../features/notes'
 import smallCaps from '../features/smallCaps'
 import strikethrough from '../features/strikethrough'
@@ -27,7 +23,6 @@ import superscript from '../features/superscript'
 import tables from '../features/tables'
 import title from '../features/title'
 import trackChanges, { type TrackChangesConfig } from '../features/trackChanges'
-import typography from '../features/typography'
 import underline from '../features/underline'
 import type { FeatureSet, WaxFeature } from '../editor'
 import {
@@ -38,7 +33,24 @@ import {
   simpleOrder,
 } from './schemaOrders'
 
-export type HandlebarsActions = (action: AutocompleteAction) => void
+export type AiConfig = {
+  AskAiContentTransformation?: AskAiConfig['transform']
+  AiOn?: boolean
+  FreeTextPromptsOn?: boolean
+  CustomPromptsOn?: boolean
+  CustomPrompts?: string[]
+}
+
+type AiOptions = { ai?: AiConfig }
+
+const askAiConfig = (ai?: AiConfig): AskAiConfig =>
+  ai?.AiOn && ai.AskAiContentTransformation
+    ? {
+        transform: ai.AskAiContentTransformation,
+        freeTextPrompts: !!ai.FreeTextPromptsOn,
+        customPrompts: ai.CustomPromptsOn ? ai.CustomPrompts : [],
+      }
+    : {}
 
 export const addFeatures = (
   featureSet: FeatureSet,
@@ -61,31 +73,28 @@ const marks = (): WaxFeature[] => [
 
 const listFeatures = (): WaxFeature[] => [blockQuote, lists]
 
-const blocks = ({ tracked = false } = {}): WaxFeature[] => [
-  headings({ tracked }),
-  title({ tracked }),
-]
+const blocks = (): WaxFeature[] => [headings, title]
 
 type CommentOptions = {
   initialComments?: Comment[]
   onCommentsChange?: (comments: Comment[]) => void
 }
 
-type ImageOptions = { imageConfig?: unknown }
-
 type TrackChangesOptions = { trackChanges?: TrackChangesConfig }
 
 export const simpleFeatureSet = ({
-  handlebarsActions,
-}: { handlebarsActions?: HandlebarsActions } = {}): FeatureSet => ({
+  handlebarsVariables,
+}: {
+  handlebarsVariables?: () => HandlebarsVariable[]
+} = {}): FeatureSet => ({
   features: [
-    typography,
     ...marks(),
     link,
     ...listFeatures(),
-    math,
     notes,
-    ...(handlebarsActions ? [handlebars(handlebarsActions)] : []),
+    ...(handlebarsVariables
+      ? [handlebars({ variables: handlebarsVariables })]
+      : []),
     ...blocks(),
   ],
   schemaOrder: simpleOrder,
@@ -93,49 +102,51 @@ export const simpleFeatureSet = ({
 
 export const chatFeatureSet = ({
   onEnterPress,
-  autoCompleteReducer,
+  mentionUsers,
 }: {
   onEnterPress: (html: string) => void
-  autoCompleteReducer: Options['reducer']
+  mentionUsers: () => MentionUser[]
 }): FeatureSet => ({
   features: [
-    typography,
-    mention({ reducer: autoCompleteReducer }),
-    enter({ getContentOnEnter: onEnterPress }),
+    mention({ users: mentionUsers }),
+    submitOnEnter({ onSubmit: onEnterPress }),
     ...marks(),
     link,
     ...listFeatures(),
-    math,
     notes,
     ...blocks(),
   ],
   schemaOrder: chatOrder,
 })
 
+type MathOptions = { math?: boolean }
+
 export const fullFeatureSet = ({
   initialComments,
   onCommentsChange,
-  imageConfig,
   trackChanges: trackChangesConfig,
-}: CommentOptions & ImageOptions & TrackChangesOptions = {}): FeatureSet => ({
+  math: withMath = true,
+  ai,
+  citationStyleName,
+}: CommentOptions &
+  TrackChangesOptions &
+  MathOptions &
+  AiOptions & { citationStyleName?: string } = {}): FeatureSet => ({
   features: [
-    trackedParagraph,
-    typography,
-    askAi,
+    askAi(askAiConfig(ai)),
     findAndReplace,
-    images(imageConfig),
+    images,
     ...marks(),
     link,
     ...listFeatures(),
-    math,
+    ...(withMath ? [math] : []),
     notes,
     tables,
-    ...blocks({ tracked: true }),
+    ...blocks(),
     trackChanges(trackChangesConfig),
     comments({ showTitle: true, initialComments, onChange: onCommentsChange }),
     jatsTags,
-    citation(),
-    callout(),
+    citation({ readOnly: true, styleName: citationStyleName }),
   ],
   schemaOrder: fullOrder,
 })
@@ -143,17 +154,19 @@ export const fullFeatureSet = ({
 export const productionFeatureSet = ({
   initialComments,
   onCommentsChange,
-  imageConfig,
   trackChanges: trackChangesConfig,
-}: CommentOptions & ImageOptions & TrackChangesOptions = {}): FeatureSet => ({
+  ai,
+  ...citationConfig
+}: CommentOptions &
+  TrackChangesOptions &
+  AiOptions &
+  CitationConfig = {}): FeatureSet => ({
   features: [
-    trackedParagraph,
-    typography,
-    askAi,
-    images(imageConfig),
+    askAi(askAiConfig(ai)),
+    images,
     ...marks(),
     ...listFeatures(),
-    ...blocks({ tracked: true }),
+    ...blocks(),
     notes,
     comments({ showTitle: true, initialComments, onChange: onCommentsChange }),
     link,
@@ -162,24 +175,18 @@ export const productionFeatureSet = ({
     findAndReplace,
     tables,
     jatsTags,
-    citation(),
-    callout(),
+    citation(citationConfig),
   ],
   schemaOrder: productionOrder,
 })
 
-export const contentFeatureSet = ({
-  imageConfig,
-}: ImageOptions = {}): FeatureSet => ({
+export const contentFeatureSet = (): FeatureSet => ({
   features: [
-    trackedParagraph,
-    typography,
     findAndReplace,
-    images(imageConfig),
+    images,
     ...marks(),
     link,
     ...listFeatures(),
-    math,
     tables,
     ...blocks(),
   ],

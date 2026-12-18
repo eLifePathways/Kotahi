@@ -147,7 +147,6 @@ export const GET_CITE_PROC = gql`
 export const GET_CALLOUT_TEXT = gql`
   query FormatMultipleCitations($input: CitationData) {
     formatMultipleCitations(input: $input) {
-      orderedCitations
       calloutTexts {
         id
         text

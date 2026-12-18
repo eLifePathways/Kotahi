@@ -59,7 +59,7 @@ const CollectionsHeading = styled.div`
 
 const NoCollectionSpan = styled.span`
   display: block;
-  font-size: ${th('fontSizeHeading4')};
+  font-size: 1.4rem;
   padding: 20px;
   text-align: center;
   width: 100%;

@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { WaxSurface } from '../../editor'
-import type { HandlebarsVariable } from '../../features/handlebars'
-import { HandlebarsAutocomplete, WordCount } from '../../ui'
-import type { HandlebarsListener } from '../../ui/HandlebarsAutocomplete'
+import { WordCount } from '../../ui'
 import {
   ReadOnlySimpleEditorDiv,
   SimpleEditorDiv,
@@ -17,14 +15,12 @@ type SimpleLayoutProps = {
   readonly: boolean
   spellCheck: boolean
   testId?: string
-  handlebars?: { listener: HandlebarsListener; variables: HandlebarsVariable[] }
 }
 
 const SimpleLayout = ({
   readonly,
   spellCheck,
   testId,
-  handlebars,
 }: SimpleLayoutProps): ReactNode => (
   <>
     <SimpleGrid $readonly={readonly}>
@@ -46,12 +42,6 @@ const SimpleLayout = ({
         </>
       )}
     </SimpleGrid>
-    {handlebars ? (
-      <HandlebarsAutocomplete
-        listener={handlebars.listener}
-        variables={handlebars.variables}
-      />
-    ) : null}
     {!readonly ? (
       <SimpleInfoContainer>
         <WordCount />

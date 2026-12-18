@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react'
-import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
+import { Check, Close } from '../../base/Icons'
 
 import CommandButton from './CommandButton'
 import {
   acceptTrackChanges,
   rejectTrackChanges,
+  type TrackingUser,
   type TrackPermissions,
 } from '../features/trackChanges'
 
 type TrackChangesButtonsProps = {
-  user: { username: string }
+  user: TrackingUser
   permissions: TrackPermissions
 }
 
@@ -22,7 +23,7 @@ export const AcceptChangesButton = ({
 }: TrackChangesButtonsProps): ReactNode => (
   <CommandButton
     command={acceptTrackChanges(user, permissions)}
-    icon={<CheckOutlined />}
+    icon={<Check />}
     isEnabled={hasSelection}
     title="Accept changes in selection"
   />
@@ -34,7 +35,7 @@ export const RejectChangesButton = ({
 }: TrackChangesButtonsProps): ReactNode => (
   <CommandButton
     command={rejectTrackChanges(user, permissions)}
-    icon={<CloseOutlined />}
+    icon={<Close />}
     isEnabled={hasSelection}
     title="Reject changes in selection"
   />

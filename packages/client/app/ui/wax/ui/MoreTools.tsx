@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { Popover } from 'antd'
-import { EllipsisOutlined } from '@ant-design/icons'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
+import { More } from '../../base/Icons'
 
 import Button from '../../shared/Button'
 
@@ -23,7 +23,7 @@ const MoreTools = ({
   <Popover content={<Tools>{children}</Tools>} trigger="click">
     <Button
       aria-label={title}
-      icon={<EllipsisOutlined />}
+      icon={<More />}
       onMouseDown={(event): void => event.preventDefault()}
       size="small"
       title={title}

@@ -74,7 +74,6 @@ export const EditorDiv = styled.div<{ $hideComments?: boolean }>`
 
   ${EditorElements}
 
-  /* stylelint-disable-next-line selector-class-pattern */
   & .ProseMirror {
     height: inherit;
   }

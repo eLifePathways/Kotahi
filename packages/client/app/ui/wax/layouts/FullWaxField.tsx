@@ -25,6 +25,7 @@ const FullWaxField = ({
     commentsToolPosition="static"
     hideImages
     hideNotes
+    math={false}
     saveSource={saveSource || onChange}
     setComments={noComments}
     useComments
