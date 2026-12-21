@@ -60,11 +60,7 @@ import handlebars, {
 import headings from '../../app/ui/wax/features/headings'
 import images, { insertAssetImages } from '../../app/ui/wax/features/images'
 import jatsTags, { jatsCommands } from '../../app/ui/wax/features/jatsTags'
-import link, {
-  getActiveLink,
-  removeLink,
-  setLink,
-} from '../../app/ui/wax/features/link'
+import link, { openLinkEditor } from '../../app/ui/wax/features/link'
 import lists, {
   indentListItem,
   outdentListItem,
@@ -867,25 +863,6 @@ const HeadingButtons = (): ReactNode => (
   </>
 )
 
-const LinkControls = (): ReactNode => {
-  const { state } = useWax()
-  const [href, setHref] = useState('https://example.org')
-  const active = getActiveLink(state)
-
-  return (
-    <>
-      <PlainInput
-        aria-label="Link address"
-        onChange={(e): void => setHref(e.target.value)}
-        value={href}
-      />
-      <Action command={setLink(href)}>Link the selection</Action>
-      <Action command={removeLink}>Remove link</Action>
-      <span>{active ? `Current link: ${active.href}` : 'No link here'}</span>
-    </>
-  )
-}
-
 const ImageControls = (): ReactNode => (
   <Action
     command={insertAssetImages([
@@ -1463,13 +1440,19 @@ export const SmallCaps = meta.story({
 
 /**
  * `link`: `<a href>`. Typing a URL followed by a space also turns it into a
- * link.
+ * link. The feature brings its own overlay: it shows the address while the
+ * cursor is in a link, and opens a form with `openLinkEditor` (Mod-k) on
+ * selected text or an existing link.
  */
 export const Link = meta.story({
   render: () => (
     <Demo
       featureSet={linkSet}
-      toolbar={<LinkControls />}
+      toolbar={
+        <Action command={openLinkEditor} mark="link">
+          Add or edit link
+        </Action>
+      }
       value='<p>A <a href="https://example.com">link</a>. Select text to add one, or type https://example.org and a space.</p>'
     />
   ),

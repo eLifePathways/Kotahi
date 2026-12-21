@@ -83,6 +83,7 @@ type OverlayProps = {
   open?: boolean
   placement?: Placement | Placement[]
   to?: number
+  view?: EditorView
 }
 
 const Overlay = ({
@@ -95,8 +96,11 @@ const Overlay = ({
   open = true,
   placement = 'bottomLeft',
   to: toProp,
+  view: viewProp,
 }: OverlayProps): ReactNode => {
-  const { view, state } = useWax()
+  const main = useWax()
+  const view = viewProp ?? main.view
+  const state = viewProp?.state ?? main.state
   const onDismissRef = useRef(onDismiss)
 
   useLayoutEffect(() => {
