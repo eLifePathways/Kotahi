@@ -2,6 +2,11 @@
 
 import { definePreview, type Decorator } from '@storybook/react-vite'
 import addonDocs from '@storybook/addon-docs'
+import {
+  DocsContainer,
+  type DocsContainerProps,
+} from '@storybook/addon-docs/blocks'
+import type { PropsWithChildren, ReactNode } from 'react'
 
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ThemeProvider } from 'styled-components'
@@ -27,7 +32,7 @@ const withProviders: Decorator = (Story, context) => {
       <I18nextProvider i18n={i18next}>
         <AntConfigProvider theme={theme}>
           <LazyMotion features={loadDomAnimationFeatures} strict>
-            <GlobalStyle />
+            {context.viewMode !== 'docs' && <GlobalStyle />}
             <div
               onClick={e => {
                 const anchor = (e.target as HTMLElement).closest('a')
@@ -68,8 +73,21 @@ const withProviders: Decorator = (Story, context) => {
   )
 }
 
+const DocsWithGlobalStyle = ({
+  children,
+  ...props
+}: PropsWithChildren<DocsContainerProps>): ReactNode => (
+  <DocsContainer {...props}>
+    <ThemeProvider theme={theme}>
+      <GlobalStyle />
+    </ThemeProvider>
+    {children}
+  </DocsContainer>
+)
+
 export default definePreview({
   addons: [addonDocs()],
   tags: ['autodocs'],
   decorators: [withProviders],
+  parameters: { docs: { container: DocsWithGlobalStyle } },
 })
