@@ -383,8 +383,9 @@ const mathPlugin = new Plugin<MathPluginState>({
       prevCursorPos: 0,
     }),
     apply: (tr, value, oldState): MathPluginState => ({
-      // update with the second-most recent cursor pos
-      prevCursorPos: oldState.selection.from,
+      prevCursorPos: tr.selectionSet
+        ? oldState.selection.from
+        : tr.mapping.map(value.prevCursorPos),
     }),
   },
   props: {
