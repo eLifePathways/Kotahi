@@ -15,7 +15,7 @@ import { ActiveViewDom } from './shared/EditorEffects'
 import { FullLayout, ProductionLayout } from './shared/ManuscriptLayout'
 import { FullToolbar } from './shared/toolbars'
 import useLatest from './shared/useLatest'
-import { allowAll, toWaxUser, type KotahiUser } from './shared/user'
+import { toWaxUser, type KotahiUser } from './shared/user'
 import useYjsFeatures, { yjsKey, type YjsProps } from './shared/yjs'
 
 export type FullWaxEditorProps = YjsProps & {
@@ -71,7 +71,6 @@ const FullWaxEditor = ({
   name,
 }: FullWaxEditorProps): ReactNode => {
   const latest = useLatest({ saveSource, getComments, ydoc })
-  const [fullScreen, setFullScreen] = useState(false)
   const [initialComments] = useState(() => setComments?.() ?? [])
 
   const yjsFeatures = useYjsFeatures({ wsProvider, ydoc, name })
@@ -126,11 +125,8 @@ const FullWaxEditor = ({
     }
   }, [save])
 
-  const permissions = allowAll(!readonly)
-
   const toolbar = (
     <FullToolbar
-      fullScreen={{ value: fullScreen, onChange: setFullScreen }}
       images={
         hideImages || !onAssetManager
           ? undefined
@@ -166,20 +162,14 @@ const FullWaxEditor = ({
                 displayName: waxUser.username,
                 username: waxUser.username,
               },
-              permissions,
               hideTools: authorComments,
               toolsPosition: commentsToolPosition,
             }}
-            fullScreen={fullScreen}
             readonly={readonly}
             toolbar={toolbar}
           />
         ) : (
-          <FullLayout
-            fullScreen={fullScreen}
-            readonly={readonly}
-            toolbar={toolbar}
-          />
+          <FullLayout readonly={readonly} toolbar={toolbar} />
         )}
       </WaxProvider>
     </div>

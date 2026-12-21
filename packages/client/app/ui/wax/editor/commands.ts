@@ -52,11 +52,11 @@ const setBlockTypeKeepingAttrs =
 export const setBlockType = (name: string, attrs: Attrs = {}): Command =>
   withNode(name, type => setBlockTypeKeepingAttrs(type, attrs))
 
+export const toggleMark = (name: string): Command =>
+  withMark(name, type => pmToggleMark(type, null, { removeWhenPresent: false }))
+
 const commandBuilders = {
-  toggleMark: (name: string): Command =>
-    withMark(name, type =>
-      pmToggleMark(type, null, { removeWhenPresent: false }),
-    ),
+  toggleMark,
   setBlockType,
   wrapIn: (name: string): Command => withNode(name, type => pmWrapIn(type)),
   lift: (): Command => pmLift,

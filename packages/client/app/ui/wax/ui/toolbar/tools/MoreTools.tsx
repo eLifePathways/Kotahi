@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { Popover } from 'antd'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
-import { More } from '../../base/Icons'
+import { More } from '../../../../base/Icons'
 
-import Button from '../../shared/Button'
+import Button from '../../../../shared/Button'
 
 const Tools = styled.div`
   display: flex;

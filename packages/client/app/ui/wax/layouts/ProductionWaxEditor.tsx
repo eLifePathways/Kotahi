@@ -14,7 +14,7 @@ import { addFeatures, productionFeatureSet, type AiConfig } from './featureSets'
 import { ProductionLayout } from './shared/ManuscriptLayout'
 import { FullToolbar } from './shared/toolbars'
 import useLatest from './shared/useLatest'
-import { allowAll, toWaxUser, type KotahiUser } from './shared/user'
+import { toWaxUser, type KotahiUser } from './shared/user'
 import useYjsFeatures, { yjsKey, type YjsProps } from './shared/yjs'
 
 export type ProductionWaxEditorProps = YjsProps & {
@@ -70,7 +70,6 @@ const ProductionWaxEditor = ({
   name,
 }: ProductionWaxEditorProps): ReactNode => {
   const latest = useLatest({ getComments })
-  const [fullScreen, setFullScreen] = useState(false)
   const [initialComments] = useState(() => setComments?.() ?? [])
   const yjsFeatures = useYjsFeatures({ wsProvider, ydoc, name })
   const waxUser = toWaxUser(user)
@@ -115,7 +114,6 @@ const ProductionWaxEditor = ({
 
   const toolbar = (
     <FullToolbar
-      fullScreen={{ value: fullScreen, onChange: setFullScreen }}
       images={
         onAssetManager
           ? {
@@ -154,11 +152,9 @@ const ProductionWaxEditor = ({
                     displayName: waxUser.username,
                     username: waxUser.username,
                   },
-                  permissions: allowAll(!readonly),
                 }
               : undefined
           }
-          fullScreen={fullScreen}
           readonly={readonly}
           sideMenu={<JatsSideMenu />}
           toolbar={toolbar}

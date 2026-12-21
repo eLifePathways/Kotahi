@@ -1351,7 +1351,9 @@ const lookupView =
       const stillNeeded = !!current?.node.attrs.needsValidation
       if (stillNeeded && current.node.textContent !== text) return
 
-      const tr = view.state.tr.setMeta(lookupKey, { done: refId })
+      const tr = view.state.tr
+        .setMeta(lookupKey, { done: refId })
+        .setMeta('addToHistory', false)
 
       if (result && current && stillNeeded) {
         const { node, pos } = current
@@ -1363,8 +1365,6 @@ const lookupView =
             pos + 1 + node.content.size,
             referenceContentFrom(view.state, result.content),
           )
-      } else {
-        tr.setMeta('addToHistory', false)
       }
 
       view.dispatch(tr)

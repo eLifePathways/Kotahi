@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Chat, File, Reference } from '../../base/Icons'
+import styled from 'styled-components'
+import { th } from '@coko/client'
+import { File } from '../../../../base/Icons'
 
-import CommandButton from './CommandButton'
-import { useWax } from '../editor'
-import {
-  canSetReference,
-  insertCallout,
-  setReference,
-} from '../features/citation'
-import { insertNote } from '../features/notes'
+import CommandButton from '../CommandButton'
+import { useWax } from '../../../editor'
+import { insertCallout } from '../../../features/citation'
+import { insertNote } from '../../../features/notes'
+
+const CitationIcon = styled.span`
+  font-size: ${th('fontSizeBaseSmall')};
+  line-height: 1;
+`
 
 export const NoteButton = (): ReactNode => (
   <CommandButton
@@ -29,30 +32,15 @@ export const CalloutButton = (): ReactNode => {
   return (
     <CommandButton
       command={insertCallout}
-      icon={<Chat />}
+      icon={<CitationIcon aria-hidden>[1]</CitationIcon>}
       isEnabled={(current): boolean =>
         !!current.schema.nodes.callout && insertCallout(current)
       }
       title={t(
         state.selection.empty
-          ? 'waxEditor.citation.citation'
+          ? 'waxEditor.citation.insertCitationCallout'
           : 'waxEditor.citation.insertCitationAfterSelection',
       )}
-    />
-  )
-}
-
-export const ReferenceButton = (): ReactNode => {
-  const { isNodeActive } = useWax()
-  const { t } = useTranslation()
-
-  return (
-    <CommandButton
-      active={isNodeActive('reference')}
-      command={setReference}
-      icon={<Reference />}
-      isEnabled={canSetReference}
-      title={t('waxEditor.citation.reference')}
     />
   )
 }

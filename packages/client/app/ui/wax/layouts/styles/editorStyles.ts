@@ -106,6 +106,10 @@ export const EditorContainer = styled.div`
   height: 100%;
   width: 65%;
 
+  & > .wax-surface-wrapper {
+    height: 100%;
+  }
+
   .ProseMirror {
     border-right: 1px solid #ecedf1;
     min-height: 100%;

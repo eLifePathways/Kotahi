@@ -1,24 +1,21 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Attrs } from 'prosemirror-model'
 import type { Command, EditorState } from 'prosemirror-state'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
 
-import { useWax } from '../editor'
+import { setBlockType, useWax } from '../editor'
 import { insertCallout, setReference } from '../features/citation'
 import { jatsCommands } from '../features/jatsTags'
 import { canSetTitle } from '../features/title'
-import CommandButton from './CommandButton'
-import ToolbarButton from './ToolbarButton'
+import CommandButton from './toolbar/CommandButton'
 
 type Tool = {
   key: string
   label: string
-  command?: Command
+  command: Command
   node?: string
   mark?: string
-  attrs?: Attrs
   isAllowed?: (state: EditorState) => boolean
 }
 
@@ -41,6 +38,7 @@ const frontMatter: Group[] = [
       {
         key: 'title',
         label: 'Title',
+        command: setBlockType('title'),
         node: 'title',
         isAllowed: canSetTitle,
       },
@@ -150,7 +148,7 @@ type JatsSideMenuProps = {
 
 const JatsSideMenu = ({ className }: JatsSideMenuProps): ReactNode => {
   const { t } = useTranslation()
-  const { state, commands, can, isMarkActive, isNodeActive } = useWax()
+  const { isMarkActive, isNodeActive } = useWax()
   const [active, setActive] = useState(tabs[0].key)
   const tab = tabs.find(each => each.key === active) ?? tabs[0]
 
@@ -180,27 +178,20 @@ const JatsSideMenu = ({ className }: JatsSideMenuProps): ReactNode => {
                 (tool.mark && isMarkActive(tool.mark)) ||
                 false
 
-              return tool.command ? (
+              const { command, isAllowed } = tool
+
+              return (
                 <CommandButton
                   active={pressed}
-                  command={tool.command}
-                  key={tool.key}
-                  label={t(tool.label)}
-                  title={t(tool.label)}
-                />
-              ) : (
-                <ToolbarButton
-                  active={pressed}
-                  disabled={
-                    !tool.node ||
-                    !can.setBlockType(tool.node, tool.attrs) ||
-                    (tool.isAllowed && !tool.isAllowed(state))
+                  command={command}
+                  isEnabled={
+                    isAllowed
+                      ? (current): boolean =>
+                          command(current) && isAllowed(current)
+                      : undefined
                   }
                   key={tool.key}
                   label={t(tool.label)}
-                  onClick={(): void => {
-                    if (tool.node) commands.setBlockType(tool.node, tool.attrs)
-                  }}
                   title={t(tool.label)}
                 />
               )

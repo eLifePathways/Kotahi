@@ -1276,6 +1276,7 @@ const esLa = {
       },
       citation: {
         citation: 'Cita',
+        insertCitationCallout: 'Insertar llamada de cita',
         insertCitationAfterSelection: 'Insertar cita después de la selección',
         emptyCitation: '[cita vacía]',
         missingReference: '[referencia faltante]',

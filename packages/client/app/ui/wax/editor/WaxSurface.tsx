@@ -77,7 +77,11 @@ const WaxSurface = ({
     if (view && focusOnMountAtStart) view.focus()
   }, [view, focusOnMountAtStart])
 
-  return <Mount $styles={styles} ref={setMount} />
+  return (
+    <div className="wax-surface-wrapper">
+      <Mount $styles={styles} ref={setMount} />
+    </div>
+  )
 }
 
 export default WaxSurface

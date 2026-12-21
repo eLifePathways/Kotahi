@@ -1250,6 +1250,7 @@ const en = {
       },
       citation: {
         citation: 'Citation',
+        insertCitationCallout: 'Insert citation callout',
         insertCitationAfterSelection: 'Insert citation after selection',
         emptyCitation: '[empty citation]',
         missingReference: '[missing reference]',

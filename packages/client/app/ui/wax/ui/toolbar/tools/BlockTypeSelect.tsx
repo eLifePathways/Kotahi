@@ -4,9 +4,9 @@ import type { EditorState } from 'prosemirror-state'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
 
-import Select from '../../shared/Select'
-import { useWax } from '../editor'
-import { canSetTitle } from '../features/title'
+import Select from '../../../../shared/Select'
+import { useWax } from '../../../editor'
+import { canSetTitle } from '../../../features/title'
 
 type BlockType = {
   value: string
@@ -43,8 +43,8 @@ const blockTypes: BlockType[] = [
 ]
 
 const StyledSelect = styled(Select)`
-  min-width: ${grid(20)};
-  width: auto;
+  display: inline-block;
+  width: ${grid(30)};
 `
 
 type BlockTypeSelectProps = {

@@ -68,8 +68,9 @@ export const EditorDiv = styled.div<{ $hideComments?: boolean }>`
     border: 1px solid ${th('colorError')};
   }
 
-  & > div {
+  & > .wax-surface-wrapper {
     ${(props): string | false => !props.$hideComments && 'max-width: 800px'};
+    height: inherit;
   }
 
   ${EditorElements}

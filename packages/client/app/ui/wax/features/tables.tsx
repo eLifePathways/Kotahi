@@ -811,6 +811,7 @@ const styles = css`
   }
 
   :where(&) .table-wrapper {
+    counter-increment: table;
     outline: 2px solid transparent;
     padding: ${grid(4)};
     position: relative;
@@ -864,14 +865,13 @@ const styles = css`
 
   :where(&) table {
     border-collapse: collapse;
-    counter-increment: table;
     table-layout: fixed;
     width: 100%;
   }
 
-  :where(&) table::before {
+  :where(&) .table-wrapper::before {
     content: 'Table ' counter(table);
-    display: table-caption;
+    display: block;
     font-size: ${th('fontSizeBaseSmall')};
     font-weight: bold;
     text-align: start;

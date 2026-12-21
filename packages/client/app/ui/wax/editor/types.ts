@@ -24,6 +24,7 @@ export type SelectionAction = {
   label: string
   icon: ReactNode
   title?: string
+  color?: 'primary' | 'danger'
   run: Command
   focusEditor?: boolean
 }

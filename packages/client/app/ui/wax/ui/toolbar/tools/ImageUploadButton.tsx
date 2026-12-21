@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react'
-import { Image } from '../../base/Icons'
+import { Image } from '../../../../base/Icons'
 
-import Button from '../../shared/Button'
-import { useWax } from '../editor'
+import { useWax } from '../../../editor'
 import {
   canInsertImage,
   insertAssetImages,
   type AssetFile,
-} from '../features/images'
+} from '../../../features/images'
+import ToolbarButton from '../ToolbarButton'
 
 type ImageUploadButtonProps = {
   pickFromAssets: () => Promise<AssetFile | AssetFile[] | null | undefined>
@@ -22,8 +22,7 @@ const ImageUploadButton = ({
   const enabled = canInsertImage(state)
 
   return (
-    <Button
-      aria-label="Insert image"
+    <ToolbarButton
       disabled={!enabled}
       icon={<Image />}
       onClick={async (): Promise<void> => {
@@ -34,10 +33,7 @@ const ImageUploadButton = ({
           view.dispatch,
         )
       }}
-      onMouseDown={(event): void => event.preventDefault()}
-      size="small"
       title="Insert image"
-      type="text"
     />
   )
 }

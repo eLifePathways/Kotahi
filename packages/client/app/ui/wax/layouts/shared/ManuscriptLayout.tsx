@@ -7,8 +7,13 @@ import { useWax, WaxSurface } from '../../editor'
 import { getComments } from '../../features/comments'
 import { jatsLabelStyle } from '../../features/jatsTags'
 import { findNotes } from '../../features/notes'
-import type { TrackPermissions } from '../../features/trackChanges'
-import { ChangeNavigator, CommentsPanel, NotesPanel, WordCount } from '../../ui'
+import {
+  ChangeNavigator,
+  CommentsPanel,
+  NotesPanel,
+  ShowChangesSwitch,
+  WordCount,
+} from '../../ui'
 import {
   EditorArea,
   EditorContainer,
@@ -23,7 +28,6 @@ import {
   WaxSurfaceScroll,
 } from '../styles/editorStyles'
 import EditorElements from '../styles/editorElements'
-import { fullScreenStyle, TrackCommentOptions } from './toolbars'
 
 const CommentsContainer = styled.div`
   display: flex;
@@ -141,14 +145,12 @@ const Notes = ({ readonly }: { readonly: boolean }): ReactNode => {
 
 export type CommentsArea = {
   user: { userId: string; displayName: string; username: string }
-  permissions: TrackPermissions
   hideTools?: boolean
   toolsPosition?: CSSProperties['position']
 }
 
 const Comments = ({
   user,
-  permissions,
   hideTools,
   toolsPosition,
 }: CommentsArea): ReactNode => {
@@ -165,7 +167,7 @@ const Comments = ({
           {count} COMMENTS
           <CommentTrackOptions>
             <ChangeNavigator />
-            <TrackCommentOptions permissions={permissions} user={user} />
+            <ShowChangesSwitch />
           </CommentTrackOptions>
         </CommentTrackTools>
       </CommentTrackToolsContainer>
@@ -176,30 +178,22 @@ const Comments = ({
 
 type ManuscriptLayoutProps = {
   readonly: boolean
-  fullScreen: boolean
   toolbar: ReactNode
   sideMenu?: ReactNode
   comments?: CommentsArea
 }
 
-const useLayoutStyle = (fullScreen: boolean): CSSProperties => {
+const useLayoutStyle = (): CSSProperties => {
   const { t } = useTranslation()
 
-  return useMemo(
-    () => ({
-      ...fullScreenStyle(fullScreen),
-      ...jatsLabelStyle(label => t(`waxEditor.${label}`)),
-    }),
-    [fullScreen, t],
-  )
+  return useMemo(() => jatsLabelStyle(label => t(`waxEditor.${label}`)), [t])
 }
 
 export const FullLayout = ({
   readonly,
-  fullScreen,
   toolbar,
 }: Omit<ManuscriptLayoutProps, 'sideMenu' | 'comments'>): ReactNode => (
-  <div id="wax-container" style={useLayoutStyle(fullScreen)}>
+  <div id="wax-container" style={useLayoutStyle()}>
     <Grid $readonly={readonly}>
       {readonly ? null : <Menu className="waxmenu">{toolbar}</Menu>}
       <FullWaxEditorGrid $useComments={false}>
@@ -223,12 +217,11 @@ export const FullLayout = ({
 
 export const ProductionLayout = ({
   readonly,
-  fullScreen,
   toolbar,
   sideMenu,
   comments,
 }: ManuscriptLayoutProps): ReactNode => (
-  <div id="main-wax-editor" style={useLayoutStyle(fullScreen)}>
+  <div id="main-wax-editor" style={useLayoutStyle()}>
     <Grid $production $readonly={readonly}>
       <Menu className="waxmenu">{toolbar}</Menu>
       <ProductionEditorDiv>

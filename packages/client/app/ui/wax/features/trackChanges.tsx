@@ -34,11 +34,18 @@ import { Decoration, DecorationSet } from 'prosemirror-view'
 import { grid, th, uuid } from '@coko/client'
 import styled, { css, keyframes } from 'styled-components'
 
+import { Check, Close } from '../../base/Icons'
 import Button from '../../shared/Button'
 import ButtonGroup from '../../shared/ButtonGroup'
 
 import { parseFormatList, parseTracks } from './helpers'
-import { Overlay, overlayFocus, useWax, type WaxFeature } from '../editor'
+import {
+  Overlay,
+  overlayFocus,
+  useWax,
+  type SelectionAction,
+  type WaxFeature,
+} from '../editor'
 
 export type TrackingUser = {
   userId: string
@@ -420,26 +427,6 @@ const rejectRange =
     return tr.steps.length > 0
   }
 
-export const acceptTrackChanges =
-  (user: TrackingUser, permissions: TrackPermissions): Command =>
-  (state, dispatch, view) =>
-    acceptRange(
-      state.selection.from,
-      state.selection.to,
-      user,
-      permissions,
-    )(state, dispatch, view)
-
-export const rejectTrackChanges =
-  (user: TrackingUser, permissions: TrackPermissions): Command =>
-  (state, dispatch, view) =>
-    rejectRange(
-      state.selection.from,
-      state.selection.to,
-      user,
-      permissions,
-    )(state, dispatch, view)
-
 const blockName = (type: string): string =>
   ({
     bulletlist: 'bullet list',
@@ -640,6 +627,39 @@ export const changeAt = (
     .filter(c => c.block && c.from < pos && pos < c.to)
     .sort((a, b) => lengthOf(a) - lengthOf(b))[0]
 }
+
+const sameChange = (a: TrackedChange, b: TrackedChange): boolean =>
+  a.from === b.from && a.to === b.to && a.type === b.type
+
+const goToChange =
+  (step: 1 | -1): Command =>
+  (state, dispatch) => {
+    const changes = findTrackedChanges(state.doc)
+    if (!changes.length) return false
+    if (!dispatch) return true
+
+    const pos = state.selection.from
+    const here = changeAt(state)
+    const index = here ? changes.findIndex(c => sameChange(c, here)) : -1
+    const nearest = (): TrackedChange =>
+      step === 1
+        ? (changes.find(c => c.from > pos) ?? changes[0])
+        : (changes.findLast(c => c.from < pos) ?? changes.at(-1))
+
+    const target =
+      index >= 0
+        ? changes[(index + step + changes.length) % changes.length]
+        : nearest()
+
+    const inside = target.block ? target.from + 1 : target.from
+    const selection = Selection.near(state.doc.resolve(inside))
+    dispatch(state.tr.setSelection(selection).scrollIntoView())
+    return true
+  }
+
+export const goToNextChange = goToChange(1)
+
+export const goToPreviousChange = goToChange(-1)
 
 const scopeOf = (change: TrackedChange): Scope =>
   change.block
@@ -1536,8 +1556,8 @@ const trackChangePlugin = (): Plugin<TrackPluginState> =>
       },
     },
     props: {
-      decorations(state): DecorationSet {
-        return trackKey.getState(state).decos
+      decorations(state): DecorationSet | null {
+        return changesHidden(state) ? null : trackKey.getState(state).decos
       },
       handleDOMEvents: {
         compositionstart: (view): boolean => {
@@ -1972,19 +1992,25 @@ const TrackChangeCard = (): ReactNode => {
         {view.editable ? (
           <CardActions justify="right">
             <Button
+              color="danger"
+              danger
+              icon={<Close />}
               onClick={(): void => run(rejectAtCursor)}
               onMouseDown={(event): void => event.preventDefault()}
               size="small"
               title={`Reject (${shortcutLabel('x')})`}
+              variant="text"
             >
               Reject
             </Button>
             <Button
+              color="primary"
+              icon={<Check />}
               onClick={(): void => run(acceptAtCursor)}
               onMouseDown={(event): void => event.preventDefault()}
               size="small"
               title={`Accept (${shortcutLabel('a')})`}
-              type="primary"
+              variant="text"
             >
               Accept
             </Button>
@@ -1994,6 +2020,22 @@ const TrackChangeCard = (): ReactNode => {
     </Overlay>
   )
 }
+
+const selectionActions: SelectionAction[] = [
+  {
+    label: 'Reject all changes',
+    icon: <Close />,
+    title: `Reject all changes in selection (${shortcutLabel('x')})`,
+    color: 'danger',
+    run: rejectAtCursor,
+  },
+  {
+    label: 'Accept all changes',
+    icon: <Check />,
+    title: `Accept all changes in selection (${shortcutLabel('a')})`,
+    run: acceptAtCursor,
+  },
+]
 
 const trackChanges = (
   config: TrackChangesConfig = { enabled: false },
@@ -2010,6 +2052,7 @@ const trackChanges = (
       deletion: deletionSpec,
     },
     overlay: TrackChangeCard,
+    selectionActions,
     shortcuts: {
       'Mod-Alt-a': acceptAtCursor,
       'Mod-Alt-x': rejectAtCursor,

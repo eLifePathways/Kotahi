@@ -2,11 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Checkbox, Input, Popover } from 'antd'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
-import { Search } from '../../base/Icons'
+import { Search } from '../../../../base/Icons'
 
-import Button from '../../shared/Button'
-import ButtonGroup from '../../shared/ButtonGroup'
-import { useWax } from '../editor'
+import Button from '../../../../shared/Button'
+import ButtonGroup from '../../../../shared/ButtonGroup'
+import { useWax } from '../../../editor'
 import {
   getMatches,
   isCurrentMatch,
@@ -14,13 +14,13 @@ import {
   replaceMatch,
   selectMatch,
   setSearch,
-} from '../features/findAndReplace'
+} from '../../../features/findAndReplace'
 
 const Panel = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${grid(1)};
-  width: ${grid(60)};
+  min-width: ${grid(60)};
 `
 
 const Count = styled.span`

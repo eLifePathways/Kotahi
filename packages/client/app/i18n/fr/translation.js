@@ -1296,6 +1296,7 @@ const fr = {
       },
       citation: {
         citation: 'Citation',
+        insertCitationCallout: 'Insérer un appel de citation',
         insertCitationAfterSelection: 'Insérer une citation après la sélection',
         emptyCitation: '[citation vide]',
         missingReference: '[référence manquante]',

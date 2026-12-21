@@ -27,8 +27,6 @@ export {
   FileTextOutlined as File,
   FilterFilled as Filter,
   FormOutlined as Form,
-  FullscreenExitOutlined as ExitFullScreen,
-  FullscreenOutlined as FullScreen,
   HomeOutlined as Home,
   InfoCircleOutlined as Info,
   InsertRowAboveOutlined as AddRowAbove,

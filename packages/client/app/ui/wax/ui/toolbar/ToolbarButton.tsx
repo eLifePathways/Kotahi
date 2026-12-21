@@ -2,28 +2,33 @@ import type { MouseEvent, ReactNode } from 'react'
 import styled, { css, type RuleSet } from 'styled-components'
 import { th } from '@coko/client'
 
-import Button from '../../shared/Button'
+import Button, { type ButtonProps } from '../../../shared/Button'
 
-type ToolbarButtonProps = {
-  onClick: () => void
+type ToolbarButtonProps = Omit<
+  ButtonProps,
+  'aria-label' | 'aria-pressed' | 'size' | 'title' | 'type'
+> & {
   active?: boolean
-  disabled?: boolean
-  icon?: ReactNode
   label?: ReactNode
   title: string
-  className?: string
 }
 
 const StyledButton = styled(Button)<{ $active: boolean }>`
   font-size: ${th('fontSizeBaseSmall')};
 
+  .ant-btn-icon {
+    display: flex;
+    line-height: 0;
+  }
+
   ${(props): RuleSet | false =>
     props.$active &&
     css`
+      /* stylelint-disable declaration-no-important */
       &&&,
       &&&:hover {
-        background: ${th('colorBackgroundHue')};
-        color: ${th('colorPrimary')};
+        background: ${th('colorPrimary')};
+        color: ${th('colorTextReverse')} !important;
       }
     `}
 `
@@ -31,23 +36,19 @@ const StyledButton = styled(Button)<{ $active: boolean }>`
 const preventFocusLoss = (event: MouseEvent): void => event.preventDefault()
 
 const ToolbarButton = ({
-  onClick,
   active,
   disabled = false,
-  icon,
   label,
   title,
-  className,
+  ...props
 }: ToolbarButtonProps): ReactNode => (
   <StyledButton
+    onMouseDown={preventFocusLoss}
+    {...props}
     $active={!!active}
     aria-label={title}
     aria-pressed={active}
-    className={className}
     disabled={disabled}
-    icon={icon}
-    onClick={onClick}
-    onMouseDown={preventFocusLoss}
     size="small"
     title={title}
     type="text"

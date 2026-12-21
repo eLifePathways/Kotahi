@@ -22,7 +22,7 @@ const SelectionActions = (): ReactNode => {
 
   const actions = context.features
     .flatMap(feature => feature.selectionActions ?? [])
-    .filter(action => action.run(state))
+    .filter(action => action.run(state, undefined, view))
 
   if (!actions.length) return null
 
@@ -33,22 +33,33 @@ const SelectionActions = (): ReactNode => {
       label="Selection actions"
       placement={['bottomLeft', 'topLeft']}
     >
-      {actions.map(({ label, icon, title, run, focusEditor = true }) => (
-        <Button
-          icon={icon}
-          key={label}
-          onClick={(): void => {
-            run(view.state, view.dispatch, view)
-            if (focusEditor) view.focus()
-          }}
-          onMouseDown={(event): void => event.preventDefault()}
-          size="medium"
-          title={title}
-          type="text"
-        >
-          {label}
-        </Button>
-      ))}
+      {actions.map(
+        ({
+          label,
+          icon,
+          title,
+          color = 'primary',
+          run,
+          focusEditor = true,
+        }) => (
+          <Button
+            color={color}
+            danger={color === 'danger'}
+            icon={icon}
+            key={label}
+            onClick={(): void => {
+              run(view.state, view.dispatch, view)
+              if (focusEditor) view.focus()
+            }}
+            onMouseDown={(event): void => event.preventDefault()}
+            size="small"
+            title={title}
+            variant="text"
+          >
+            {label}
+          </Button>
+        ),
+      )}
     </Overlay>
   )
 }

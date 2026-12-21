@@ -1,4 +1,7 @@
 import type { NodeSpec } from 'prosemirror-model'
+import type { Command } from 'prosemirror-state'
+import { wrapIn } from 'prosemirror-commands'
+import { liftTarget } from 'prosemirror-transform'
 import { css } from 'styled-components'
 import { th, grid } from '@coko/client'
 
@@ -12,6 +15,21 @@ const blockQuoteNode: NodeSpec = {
   toDOM() {
     return ['blockquote', 0]
   },
+}
+
+export const toggleBlockQuote: Command = (state, dispatch) => {
+  const type = state.schema.nodes.blockquote
+  if (!type) return false
+
+  const { $from, $to } = state.selection
+  const range = $from.blockRange($to, node => node.type === type)
+  if (!range) return wrapIn(type)(state, dispatch)
+
+  const target = liftTarget(range)
+  if (target === null) return false
+
+  dispatch?.(state.tr.lift(range, target).scrollIntoView())
+  return true
 }
 
 const styles = css`

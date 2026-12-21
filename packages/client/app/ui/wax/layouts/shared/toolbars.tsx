@@ -1,15 +1,12 @@
 import type { ReactNode } from 'react'
 
-import characters from './characters'
 import {
-  AcceptChangesButton,
   BlockQuoteButton,
   BlockTypeSelect,
   BulletListButton,
   CodeButton,
   EmphasisButton,
   FindAndReplace,
-  FullScreenButton,
   ImageUploadButton,
   InsertTableButton,
   JoinUpButton,
@@ -19,8 +16,6 @@ import {
   NoteButton,
   OrderedListButton,
   RedoButton,
-  RejectChangesButton,
-  ShowChangesButton,
   SmallCapsButton,
   SpecialCharacters,
   StrikethroughButton,
@@ -33,10 +28,6 @@ import {
   UndoButton,
 } from '../../ui'
 import type { AssetFile } from '../../features/images'
-import type {
-  TrackingUser,
-  TrackPermissions,
-} from '../../features/trackChanges'
 
 const ListTools = (): ReactNode => (
   <>
@@ -58,7 +49,7 @@ export const SimpleToolbar = (): ReactNode => (
     <SuperscriptButton />
     <UnderlineButton />
     <SmallCapsButton />
-    <SpecialCharacters characters={characters} />
+    <SpecialCharacters />
     <ListTools />
   </Toolbar>
 )
@@ -74,7 +65,6 @@ type FullToolbarProps = {
     onChange: (suggesting: boolean) => void
     locked?: boolean
   }
-  fullScreen: { value: boolean; onChange: (fullScreen: boolean) => void }
 }
 
 export const FullToolbar = ({
@@ -82,7 +72,6 @@ export const FullToolbar = ({
   images,
   findAndReplace = true,
   tracking,
-  fullScreen,
 }: FullToolbarProps): ReactNode => (
   <Toolbar>
     <UndoButton />
@@ -99,7 +88,7 @@ export const FullToolbar = ({
       <StrikethroughButton />
       <CodeButton />
     </MoreTools>
-    <SpecialCharacters characters={characters} />
+    <SpecialCharacters />
     <ListTools />
     {notes ? <NoteButton /> : null}
     <InsertTableButton />
@@ -114,40 +103,5 @@ export const FullToolbar = ({
         suggesting={tracking.suggesting}
       />
     ) : null}
-    <FullScreenButton
-      fullScreen={fullScreen.value}
-      onChange={fullScreen.onChange}
-    />
   </Toolbar>
 )
-
-type TrackCommentOptionsProps = {
-  user: TrackingUser
-  permissions: TrackPermissions
-}
-
-export const TrackCommentOptions = ({
-  user,
-  permissions,
-}: TrackCommentOptionsProps): ReactNode => (
-  <>
-    <ShowChangesButton />
-    <AcceptChangesButton permissions={permissions} user={user} />
-    <RejectChangesButton permissions={permissions} user={user} />
-  </>
-)
-
-export const fullScreenStyle = (fullScreen: boolean): Record<string, string> =>
-  fullScreen
-    ? {
-        backgroundColor: '#fff',
-        height: '100%',
-        left: '0',
-        margin: '0',
-        padding: '0',
-        position: 'fixed',
-        top: '0',
-        width: '100%',
-        zIndex: '99999',
-      }
-    : {}

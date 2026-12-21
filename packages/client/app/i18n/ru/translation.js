@@ -1267,6 +1267,7 @@ const ru = {
       },
       citation: {
         citation: 'Ссылка в тексте',
+        insertCitationCallout: 'Вставить ссылку в тексте',
         insertCitationAfterSelection: 'Вставить ссылку после выделения',
         emptyCitation: '[пустая ссылка]',
         missingReference: '[источник отсутствует]',

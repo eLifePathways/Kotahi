@@ -2,8 +2,15 @@ import type { ReactNode } from 'react'
 import type { Command, EditorState } from 'prosemirror-state'
 
 import ToolbarButton from './ToolbarButton'
-import useCommand from './useCommand'
+import { useWax } from '../../editor'
 
+/**
+ * Used by other buttons to run a command.
+ *
+ * Commands run on the active editor (the main editor or a focused note) unless
+ * `target` is 'main', eg. for undo and redo, whose history lives in the main
+ * editor.
+ */
 type CommandButtonProps = {
   command: Command
   active?: boolean
@@ -19,13 +26,21 @@ const CommandButton = ({
   command,
   active,
   isEnabled,
-  target,
+  target = 'active',
   icon,
   label,
   title,
   className,
 }: CommandButtonProps): ReactNode => {
-  const { enabled, run } = useCommand(command, isEnabled, target)
+  const wax = useWax()
+  const { view, state } = target === 'main' ? wax : wax.active
+  const enabled = isEnabled ? isEnabled(state) : command(state)
+
+  const run = (): void => {
+    if (!view || !enabled) return
+    command(view.state, view.dispatch, view)
+    view.focus()
+  }
 
   return (
     <ToolbarButton

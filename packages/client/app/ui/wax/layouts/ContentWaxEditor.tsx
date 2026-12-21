@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import styled from 'styled-components'
 
 import { WaxProvider, WaxSurface } from '../editor'
@@ -7,7 +7,7 @@ import type { AssetFile } from '../features/images'
 import { contentFeatureSet, simpleFeatureSet } from './featureSets'
 import BlurArea from './shared/BlurArea'
 import useLatest from './shared/useLatest'
-import { FullToolbar, SimpleToolbar, fullScreenStyle } from './shared/toolbars'
+import { FullToolbar, SimpleToolbar } from './shared/toolbars'
 import {
   EditorDiv,
   FullWaxEditorGrid,
@@ -56,7 +56,6 @@ const ContentWaxEditor = ({
   handlebarsVariables,
   simple = false,
 }: ContentWaxEditorProps): ReactNode => {
-  const [fullScreen, setFullScreen] = useState(false)
   const latestVariables = useLatest(handlebarsVariables)
   const withHandlebars = !!handlebarsVariables
 
@@ -82,7 +81,7 @@ const ContentWaxEditor = ({
         value={value}
       >
         <BlurArea onBlur={onBlur}>
-          <WaxContainer id="wax-container" style={fullScreenStyle(fullScreen)}>
+          <WaxContainer id="wax-container">
             <Grid $readonly={readonly}>
               <Menu className="waxmenu">
                 {simple ? (
@@ -90,7 +89,6 @@ const ContentWaxEditor = ({
                 ) : (
                   <FullToolbar
                     findAndReplace={false}
-                    fullScreen={{ value: fullScreen, onChange: setFullScreen }}
                     images={
                       onAssetManager
                         ? { pickFromAssets: onAssetManager }

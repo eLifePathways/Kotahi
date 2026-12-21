@@ -1,8 +1,16 @@
 import type { ReactNode } from 'react'
-import { Bold, Code, Italic, Strikethrough, Underline } from '../../base/Icons'
+import {
+  Bold,
+  Code,
+  Italic,
+  Link,
+  Strikethrough,
+  Underline,
+} from '../../../../base/Icons'
 
-import ToolbarButton from './ToolbarButton'
-import { useWax } from '../editor'
+import CommandButton from '../CommandButton'
+import { toggleMark, useWax } from '../../../editor'
+import { getActiveLink, openLinkEditor } from '../../../features/link'
 
 type MarkButtonProps = {
   mark: string
@@ -11,16 +19,13 @@ type MarkButtonProps = {
   label?: ReactNode
 }
 
-export const MarkButton = ({ mark, ...props }: MarkButtonProps): ReactNode => {
-  const { commands, can, isMarkActive } = useWax()
+const MarkButton = ({ mark, ...props }: MarkButtonProps): ReactNode => {
+  const { isMarkActive } = useWax()
 
   return (
-    <ToolbarButton
+    <CommandButton
       active={isMarkActive(mark)}
-      disabled={!can.toggleMark(mark)}
-      onClick={(): void => {
-        commands.toggleMark(mark)
-      }}
+      command={toggleMark(mark)}
       {...props}
     />
   )
@@ -61,3 +66,18 @@ export const SuperscriptButton = (): ReactNode => (
 export const SmallCapsButton = (): ReactNode => (
   <MarkButton label="Aᴀ" mark="smallcaps" title="Small caps" />
 )
+
+export const LinkButton = (): ReactNode => {
+  const {
+    active: { state },
+  } = useWax()
+
+  return (
+    <CommandButton
+      active={Boolean(getActiveLink(state))}
+      command={openLinkEditor}
+      icon={<Link />}
+      title="Link"
+    />
+  )
+}

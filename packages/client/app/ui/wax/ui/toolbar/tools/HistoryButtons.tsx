@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { redo, undo } from 'prosemirror-history'
-import { Redo, Undo } from '../../base/Icons'
+import { Redo, Undo } from '../../../../base/Icons'
 
-import CommandButton from './CommandButton'
+import CommandButton from '../CommandButton'
 
 export const UndoButton = (): ReactNode => (
   <CommandButton command={undo} icon={<Undo />} target="main" title="Undo" />
