@@ -18,6 +18,7 @@ import {
   nodeViewsPlugin,
   type NodeViews,
 } from './nodeViews'
+import { blurredSelectionStyles } from './blurredSelection'
 import { emptySelectionStyles } from './emptySelection'
 import { TRANSFORMED } from './bareNestedView'
 import nestedView from './nestedView'
@@ -63,6 +64,7 @@ const WaxProvider = ({
   const [portalStore] = useState(createPortalStore)
   const [styles] = useState(() => [
     emptySelectionStyles,
+    blurredSelectionStyles,
     ...features.flatMap(feature => (feature.styles ? [feature.styles] : [])),
   ])
   const [schema] = useState(() => buildSchema(featureSet))

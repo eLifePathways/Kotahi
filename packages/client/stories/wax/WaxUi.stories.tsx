@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { debounce } from 'lodash'
 import { redo, undo } from 'prosemirror-history'
 import type { Command } from 'prosemirror-state'
 import styled from 'styled-components'
@@ -61,6 +62,7 @@ import {
   OrderedListButton,
   RedoButton,
   ReferenceButton,
+  SaveStatus,
   ShowChangesSwitch,
   SmallCapsButton,
   SpecialCharacters,
@@ -74,6 +76,7 @@ import {
   UnderlineButton,
   UndoButton,
   WordCount,
+  type SaveState,
 } from '../../app/ui/wax/ui'
 
 // #region styled
@@ -90,6 +93,10 @@ const Columns = styled.div`
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 `
 
+const StartColumns = styled(Columns)`
+  grid-template-columns: auto minmax(0, 1fr);
+`
+
 const Side = styled.aside`
   display: flex;
   flex-direction: column;
@@ -99,6 +106,16 @@ const Side = styled.aside`
 const Surface = styled(WaxSurface)`
   border: 1px solid ${th('colorBorder')};
   border-radius: ${th('borderRadius')};
+  min-height: ${grid(30)};
+  padding: ${grid(2)};
+`
+
+const Page = styled.div`
+  border: 1px solid ${th('colorBorder')};
+  border-radius: ${th('borderRadius')};
+`
+
+const PageSurface = styled(WaxSurface)`
   min-height: ${grid(30)};
   padding: ${grid(2)};
 `
@@ -128,7 +145,9 @@ type EditorProps = {
   value: string
   toolbar?: ReactNode
   side?: ReactNode
+  start?: ReactNode
   footer?: ReactNode
+  onChange?: (html: string) => void
 }
 
 const Editor = ({
@@ -136,9 +155,11 @@ const Editor = ({
   value,
   toolbar,
   side,
+  start,
   footer,
+  onChange,
 }: EditorProps): ReactNode => (
-  <WaxProvider featureSet={featureSet} value={value}>
+  <WaxProvider featureSet={featureSet} onChange={onChange} value={value}>
     <Wrapper>
       {toolbar ? <Toolbar>{toolbar}</Toolbar> : null}
       {side ? (
@@ -146,9 +167,14 @@ const Editor = ({
           <Surface />
           <Side>{side}</Side>
         </Columns>
-      ) : (
-        <Surface />
-      )}
+      ) : null}
+      {start ? (
+        <StartColumns>
+          <Side>{start}</Side>
+          <Surface />
+        </StartColumns>
+      ) : null}
+      {side || start ? null : <Surface />}
       {footer}
     </Wrapper>
   </WaxProvider>
@@ -263,30 +289,121 @@ const findAndReplaceSet = only(strong, findAndReplace)
 const citationSet = only(citationFeature)
 const jatsSet = only(title, headings, jatsTags, citationFeature)
 
-const sampleComment: Comment = {
-  id: 'comment-1',
-  from: 1,
-  to: 15,
-  data: {
-    type: 'comment',
-    pmFrom: 1,
-    pmTo: 15,
-    conversation: [
+const reviewer = { userId: 'reviewer', displayName: 'Grace Reviewer' }
+
+const commentParagraphs = [
+  'Open peer review makes the reviewers and their reports public alongside the article. Supporters argue that it improves the quality of reviews and gives reviewers credit for their work.',
+  'Critics worry that junior researchers may hold back when reviewing the work of senior colleagues. They also point out that signed reviews can be less candid than anonymous ones.',
+  'This study compares 400 manuscripts reviewed under both models at a single journal over five years. We measured review length, tone and the number of substantive suggestions in each report.',
+  'Reports written under open review were longer on average and contained more specific suggestions. The share of reviewers who declined to review rose slightly after the switch to open review.',
+  'Tone did not differ noticeably between the two models once we controlled for the field and the seniority of the reviewer. Authors rated open reports as more useful in a follow-up survey.',
+  'These results suggest that open review need not cost candour. Journals considering the change should monitor invitation acceptance rates during the transition.',
+]
+
+const commentsValue = commentParagraphs.map(p => `<p>${p}</p>`).join('')
+
+const rangeOf = (
+  paragraph: number,
+  phrase: string,
+): { from: number; to: number } => {
+  const before = commentParagraphs
+    .slice(0, paragraph)
+    .reduce((size, p) => size + p.length + 2, 0)
+
+  const from = before + 1 + commentParagraphs[paragraph].indexOf(phrase)
+  return { from, to: from + phrase.length }
+}
+
+const sampleComment = (
+  id: string,
+  [paragraph, phrase]: [number, string],
+  commentTitle: string,
+  conversation: Comment['data']['conversation'],
+): Comment => {
+  const { from, to } = rangeOf(paragraph, phrase)
+
+  return {
+    id,
+    from,
+    to,
+    data: {
+      type: 'comment',
+      pmFrom: from,
+      pmTo: to,
+      conversation,
+      title: commentTitle,
+      group: 'main',
+      viewId: 'main',
+    },
+  }
+}
+
+const sampleComments: Comment[] = [
+  sampleComment(
+    'comment-1',
+    [0, 'improves the quality of reviews'],
+    'Evidence',
+    [
       {
-        ...user,
-        content: 'Could this be clearer?',
+        ...reviewer,
+        content: 'Can you cite the studies behind this claim?',
         timestamp: 1700000000000,
       },
     ],
-    title: 'Wording',
-    group: 'main',
-    viewId: 'main',
-  },
-}
+  ),
+  sampleComment(
+    'comment-2',
+    [2, '400 manuscripts reviewed under both models'],
+    'Sample',
+    [
+      {
+        ...reviewer,
+        content: 'How were the 400 manuscripts chosen?',
+        timestamp: 1700000600000,
+      },
+      {
+        ...user,
+        content: 'All submissions in the period; I will add that.',
+        timestamp: 1700001200000,
+      },
+    ],
+  ),
+  sampleComment(
+    'comment-3',
+    [2, 'under both models at a single journal over five years'],
+    'Scope',
+    [
+      {
+        ...user,
+        content: 'A single journal may limit how far this generalises.',
+        timestamp: 1700001800000,
+      },
+    ],
+  ),
+  sampleComment(
+    'comment-4',
+    [3, 'declined to review rose slightly'],
+    'Numbers',
+    [
+      {
+        ...reviewer,
+        content: 'Please give the actual rates before and after.',
+        timestamp: 1700002400000,
+      },
+    ],
+  ),
+  sampleComment('comment-5', [5, 'need not cost candour'], 'Wording', [
+    {
+      ...user,
+      content: 'Too strong for a single-journal study?',
+      timestamp: 1700003000000,
+    },
+  ]),
+]
 
 const commentsSet = only(
   strong,
-  comments({ showTitle: true, initialComments: [sampleComment] }),
+  comments({ showTitle: true, initialComments: sampleComments }),
 )
 // #endregion feature sets
 
@@ -425,11 +542,9 @@ const NotesEditor = ({ value }: { value: string }): ReactNode => {
   )
 
   return (
-    <Editor
-      featureSet={featureSet}
-      side={<NotesPanel />}
-      toolbar={
-        <>
+    <WaxProvider featureSet={featureSet} value={value}>
+      <Wrapper>
+        <Toolbar>
           <UndoButton />
           <RedoButton />
           <ToolbarDivider />
@@ -439,8 +554,112 @@ const NotesEditor = ({ value }: { value: string }): ReactNode => {
           <NoteButton />
           <FindAndReplace />
           <TrackingMode onChange={setSuggesting} suggesting={suggesting} />
-        </>
+        </Toolbar>
+        <Page>
+          <PageSurface />
+          <NotesPanel />
+        </Page>
+      </Wrapper>
+    </WaxProvider>
+  )
+}
+const SaveFooter = styled.div`
+  align-items: center;
+  display: flex;
+  font-size: ${th('fontSizeBaseSmall')};
+  gap: ${grid(3)};
+`
+
+type MockSaverCallbacks = {
+  onStatus: (status: SaveState) => void
+  onSaved: (date: Date) => void
+  onFailNextChange: (failNext: boolean) => void
+}
+
+type MockSaver = {
+  change: () => void
+  retry: () => void
+  setFailNext: (failNext: boolean) => void
+}
+
+const createMockSaver = ({
+  onStatus,
+  onSaved,
+  onFailNextChange,
+}: MockSaverCallbacks): MockSaver => {
+  let version = 0
+  let failNext = false
+
+  const run = async (): Promise<void> => {
+    const saving = version
+    onStatus('saving')
+    await wait(700)
+
+    if (failNext) {
+      failNext = false
+      onFailNextChange(false)
+      onStatus('error')
+      return
+    }
+
+    if (saving !== version) return
+    onStatus('saved')
+    onSaved(new Date())
+  }
+
+  const save = debounce((): void => {
+    run().catch(() => onStatus('error'))
+  }, 800)
+
+  return {
+    change: (): void => {
+      version += 1
+      onStatus('unsaved')
+      save()
+    },
+    retry: (): void => {
+      save()
+      save.flush()
+    },
+    setFailNext: (next: boolean): void => {
+      failNext = next
+      onFailNextChange(next)
+    },
+  }
+}
+
+const SaveStatusEditor = ({ value }: { value: string }): ReactNode => {
+  const [status, setStatus] = useState<SaveState>('saved')
+  const [savedAt, setSavedAt] = useState<Date>()
+  const [failNext, setFailNext] = useState(false)
+
+  const [saver] = useState(() =>
+    createMockSaver({
+      onStatus: setStatus,
+      onSaved: setSavedAt,
+      onFailNextChange: setFailNext,
+    }),
+  )
+
+  return (
+    <Editor
+      featureSet={plainSet}
+      footer={
+        <SaveFooter>
+          <SaveStatus onRetry={saver.retry} savedAt={savedAt} status={status} />
+          <label>
+            <input
+              checked={failNext}
+              onChange={(event): void =>
+                saver.setFailNext(event.target.checked)
+              }
+              type="checkbox"
+            />{' '}
+            Fail the next save
+          </label>
+        </SaveFooter>
       }
+      onChange={saver.change}
       value={value}
     />
   )
@@ -726,8 +945,7 @@ export const TrackChanges = meta.story({
 export const Comments = meta.story({
   args: {
     featureSet: commentsSet,
-    value:
-      '<p>Some text with a comment on it. Select other text to add another.</p>',
+    value: commentsValue,
     side: <CommentsPanel showTitle user={user} />,
   },
 })
@@ -736,11 +954,21 @@ export const Comments = meta.story({
  * `NoteButton` inserts a note at the cursor and `NotesPanel` lists the notes,
  * each with its own editor. While a note has focus, the toolbar acts on it:
  * marks, suggesting mode and find and replace all work inside notes. Undo
- * and redo share the main editor's history.
+ * and redo share the main editor's history. Styled in the story to make it look
+ * like the panel is part of the surface.
  */
 export const Notes = meta.story({
   render: () => (
-    <NotesEditor value='<p>This sentence has a note<footnote id="note-1">Edit this note: formatting, suggesting mode and find and replace all work here.</footnote>. Place the cursor and insert another.</p>' />
+    <NotesEditor
+      value={[
+        '<p>Open peer review publishes the reports alongside the article',
+        '<footnote id="note-1">Edit this note: formatting, suggesting mode and find and replace all work here, just as in the main text. Notes are numbered in the order they appear in the document, and the numbers update as notes are added, moved or deleted, so there is no need to renumber them by hand.</footnote>',
+        '. Supporters say it improves the quality of reviews.</p>',
+        '<p>Critics worry that junior researchers may hold back when reviewing senior colleagues',
+        '<footnote id="note-2">See the survey of early-career researchers in the appendix, where most respondents said they would sign a report only if the journal also let them review anonymously. The authors of that survey caution that it covers a single discipline and that the response rate was low.</footnote>',
+        '. Place the cursor and insert another note.</p>',
+      ].join('')}
+    />
   ),
 })
 
@@ -765,10 +993,10 @@ export const Citations = meta.story({
 })
 
 /**
- * `JatsSideMenu` holds the JATS tools in two tabs: front matter (title,
+ * `JatsSideMenu` holds the JATS tools in two icon tabs: front matter (title,
  * abstract, funding, keywords) and back matter (appendices,
- * acknowledgements, glossary, references and callouts). Each tool is
- * pressed while it applies at the cursor.
+ * acknowledgements, glossary, references and callouts). Hover a tab for its
+ * name. Each tool is pressed while it applies at the cursor.
  */
 export const JatsTools = meta.story({
   name: 'JATS Side Menu',
@@ -776,7 +1004,7 @@ export const JatsTools = meta.story({
     featureSet: jatsSet,
     value:
       '<p class="paragraph">Place the cursor in a paragraph and apply a tool from the menu.</p><p class="paragraph">Another paragraph.</p>',
-    side: <JatsSideMenu />,
+    start: <JatsSideMenu />,
   },
 })
 
@@ -818,4 +1046,21 @@ export const Words = meta.story({
     value: '<p>Type here and watch the count below.</p>',
     footer: <WordCount />,
   },
+})
+
+/**
+ * `SaveStatus` shows whether the latest changes are saved. It only displays
+ * the `status` it is given (`unsaved`, `saving`, `saved` or `error`); the
+ * caller tracks its own saves. `savedAt` adds the time of the last save to
+ * the tooltip, and `onRetry` adds a retry button to the error state. Screen
+ * readers hear when changes are saved or a save fails, not every keystroke.
+ *
+ * Here a mock save runs shortly after you stop typing. Tick the box to make
+ * the next save fail.
+ */
+export const SaveStatusStory = meta.story({
+  name: 'Save Status',
+  render: () => (
+    <SaveStatusEditor value="<p>Type here and watch the save status below.</p>" />
+  ),
 })

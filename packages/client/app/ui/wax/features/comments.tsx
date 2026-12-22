@@ -96,14 +96,20 @@ export type Comment = {
   data: CommentData
 }
 
-type CommentsState = { comments: Comment[] }
+type CommentsState = { comments: Comment[]; focused: boolean }
 
 type CommentAction =
   | { type: 'add'; comment: Comment }
   | { type: 'update'; id: string; data: Partial<CommentData> }
   | { type: 'delete'; id: string }
+  | { type: 'focus'; focused: boolean }
 
 export const commentsKey = new PluginKey<CommentsState>('comments')
+
+export const commentsPanelClass = 'wax-comments-panel'
+
+const isInCommentsPanel = (target: EventTarget | null): boolean =>
+  target instanceof Element && !!target.closest(`.${commentsPanelClass}`)
 
 const withRange = (comment: Comment, from: number, to: number): Comment => ({
   ...comment,
@@ -113,6 +119,7 @@ const withRange = (comment: Comment, from: number, to: number): Comment => ({
 })
 
 const applyAction = (comments: Comment[], action: CommentAction): Comment[] => {
+  if (action.type === 'focus') return comments
   if (action.type === 'add') return [...comments, action.comment]
   if (action.type === 'delete') return comments.filter(c => c.id !== action.id)
 
@@ -133,6 +140,7 @@ export const getComments = (state: EditorState): Comment[] =>
   commentsKey.getState(state)?.comments ?? []
 
 export const getActiveComment = (state: EditorState): Comment | undefined => {
+  if (!commentsKey.getState(state)?.focused) return undefined
   const { from } = state.selection
 
   return sortBy(
@@ -188,6 +196,15 @@ export const addComment =
     return true
   }
 
+export const setCommentsFocused =
+  (focused: boolean): Command =>
+  (state, dispatch) => {
+    const current = commentsKey.getState(state)
+    if (!current || current.focused === focused) return false
+    dispatch?.(state.tr.setMeta(commentsKey, { type: 'focus', focused }))
+    return true
+  }
+
 export const replyToComment =
   (id: string, entry: CommentEntry, title?: string): Command =>
   (state, dispatch) => {
@@ -231,16 +248,33 @@ const commentsPlugin = ({
         comments: initialComments.map(c =>
           withRange(c, c.data.pmFrom ?? c.from, c.data.pmTo ?? c.to),
         ),
+        focused: false,
       }),
       apply(tr, value): CommentsState {
         const action = tr.getMeta(commentsKey) as CommentAction | undefined
-        let { comments } = value
+        let { comments, focused } = value
         if (tr.docChanged) comments = mapComments(comments, tr)
         if (action) comments = applyAction(comments, action)
-        return comments === value.comments ? value : { comments }
+        if (action?.type === 'focus') ({ focused } = action)
+        if (action?.type === 'add') focused = true
+
+        return comments === value.comments && focused === value.focused
+          ? value
+          : { comments, focused }
       },
     },
     props: {
+      handleDOMEvents: {
+        focus: (view): boolean => {
+          setCommentsFocused(true)(view.state, view.dispatch)
+          return false
+        },
+        blur: (view, event): boolean => {
+          if (!isInCommentsPanel(event.relatedTarget))
+            setCommentsFocused(false)(view.state, view.dispatch)
+          return false
+        },
+      },
       decorations(state): DecorationSet {
         const active = getActiveComment(state)
 

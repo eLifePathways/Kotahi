@@ -12,15 +12,48 @@ import {
   type Match,
 } from '../features/findAndReplace'
 import { findNotes, type Note } from '../features/notes'
-import { PanelEmpty, PanelHeading, PanelList, PanelMeta } from './Panel'
+
+const List = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${grid(1)};
+`
+
+const Empty = styled.p`
+  color: ${th('colorTextMuted')};
+  font-size: ${th('fontSizeBaseSmall')};
+  margin: 0;
+`
 
 const Mount = styled.div<{ $styles: RuleSet[] }>`
-  border: 1px solid ${th('colorBorder')};
   border-radius: ${th('borderRadius')};
-  outline: none;
-  padding: ${grid(1)};
+  outline: 2px solid transparent;
+  transition: outline-color 0.2s ease;
+
+  &:focus-visible {
+    outline-color: ${th('colorPrimary')};
+    outline-offset: 0;
+  }
 
   ${({ $styles }): RuleSet[] => $styles}
+`
+
+const NoteRow = styled.div`
+  align-items: baseline;
+  display: flex;
+  gap: ${grid(2)};
+`
+
+const NoteBody = styled.div`
+  flex: 1;
+  min-width: 0;
+`
+
+const NoteNumber = styled.div`
+  color: ${th('colorTextMuted')};
+  font-size: ${th('fontSizeBaseSmall')};
+  min-width: ${grid(4)};
+  text-align: right;
 `
 
 type Range = { from: number; to: number }
@@ -147,18 +180,19 @@ const NotesPanel = ({ className }: NotesPanelProps): ReactNode => {
   const notes = useMemo(() => findNotes(doc), [doc])
 
   return (
-    <PanelList aria-label="Notes" className={className} role="region">
-      <PanelHeading>Notes</PanelHeading>
-      {notes.length === 0 ? <PanelEmpty>No notes</PanelEmpty> : null}
+    <List aria-label="Notes" className={className} role="region">
+      {notes.length === 0 ? <Empty>No notes</Empty> : null}
       {view
         ? notes.map(note => (
-            <div key={note.id}>
-              <PanelMeta>{note.number}</PanelMeta>
-              <NoteEditor main={state} note={note} view={view} />
-            </div>
+            <NoteRow key={note.id}>
+              <NoteNumber>{note.number}</NoteNumber>
+              <NoteBody>
+                <NoteEditor main={state} note={note} view={view} />
+              </NoteBody>
+            </NoteRow>
           ))
         : null}
-    </PanelList>
+    </List>
   )
 }
 

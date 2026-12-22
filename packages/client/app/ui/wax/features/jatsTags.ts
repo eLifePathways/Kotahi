@@ -177,6 +177,7 @@ const block = (name: string): JatsCommand => ({
 
 const mark = (name: string): JatsCommand => ({
   run: (state, dispatch) =>
+    !state.selection.empty &&
     toggleMark(state.schema.marks[name])(state, dispatch),
   mark: name,
 })

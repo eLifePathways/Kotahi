@@ -1,8 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Tabs, Tooltip } from 'antd'
 import type { Command, EditorState } from 'prosemirror-state'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
+
+import {
+  BackMatter,
+  BackMatterFilled,
+  FrontMatter,
+  FrontMatterFilled,
+} from '../../base/Icons'
 
 import { setBlockType, useWax } from '../editor'
 import { insertCallout, setReference } from '../features/citation'
@@ -103,32 +111,49 @@ const backMatter: Group[] = [
   },
 ]
 
-const tabs = [
-  { key: 'front', title: 'waxEditor.Front matter tools', groups: frontMatter },
-  { key: 'back', title: 'waxEditor.Back matter tools', groups: backMatter },
+const sections = [
+  {
+    key: 'front',
+    title: 'waxEditor.Front matter tools',
+    groups: frontMatter,
+    Icon: FrontMatter,
+    ActiveIcon: FrontMatterFilled,
+  },
+  {
+    key: 'back',
+    title: 'waxEditor.Back matter tools',
+    groups: backMatter,
+    Icon: BackMatter,
+    ActiveIcon: BackMatterFilled,
+  },
 ]
 
-const Wrapper = styled.nav`
+const TabIcon = styled.span`
+  display: inline-flex;
+  font-size: ${th('fontSizeHeading5')};
+`
+
+const Hidden = styled.span`
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+`
+
+const Menu = styled.nav`
+  min-width: ${grid(40)};
+`
+
+const Groups = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${grid(2)};
-  padding: ${grid(1)};
 `
 
-const Tabs = styled.div`
-  display: flex;
-  gap: ${grid(0.5)};
-`
-
-const Tab = styled.button<{ $active: boolean }>`
-  background: ${(props): string =>
-    props.$active ? props.theme.colorBackgroundHue : 'transparent'};
-  border: 1px solid ${th('colorBorder')};
-  border-radius: ${th('borderRadius')};
-  cursor: pointer;
-  flex: 1;
-  font-size: ${th('fontSizeBaseSmall')};
-  padding: ${grid(1)};
+const Section = styled.section`
+  padding: ${grid(1)} 0;
 `
 
 const GroupTitle = styled.h4`
@@ -142,6 +167,10 @@ const Tools = styled.div`
   align-items: stretch;
 `
 
+const ToolButton = styled(CommandButton)`
+  justify-content: flex-start;
+`
+
 type JatsSideMenuProps = {
   className?: string
 }
@@ -149,27 +178,12 @@ type JatsSideMenuProps = {
 const JatsSideMenu = ({ className }: JatsSideMenuProps): ReactNode => {
   const { t } = useTranslation()
   const { isMarkActive, isNodeActive } = useWax()
-  const [active, setActive] = useState(tabs[0].key)
-  const tab = tabs.find(each => each.key === active) ?? tabs[0]
+  const [activeKey, setActiveKey] = useState(sections[0].key)
 
-  return (
-    <Wrapper aria-label="JATS tools" className={className}>
-      <Tabs role="tablist">
-        {tabs.map(each => (
-          <Tab
-            $active={each.key === active}
-            aria-selected={each.key === active}
-            key={each.key}
-            onClick={(): void => setActive(each.key)}
-            role="tab"
-            type="button"
-          >
-            {t(each.title)}
-          </Tab>
-        ))}
-      </Tabs>
-      {tab.groups.map(group => (
-        <section key={group.key}>
+  const renderGroups = (groups: Group[]): ReactNode => (
+    <Groups>
+      {groups.map(group => (
+        <Section key={group.key}>
           <GroupTitle>{t(group.title)}</GroupTitle>
           <Tools>
             {group.tools.map(tool => {
@@ -181,7 +195,7 @@ const JatsSideMenu = ({ className }: JatsSideMenuProps): ReactNode => {
               const { command, isAllowed } = tool
 
               return (
-                <CommandButton
+                <ToolButton
                   active={pressed}
                   command={command}
                   isEnabled={
@@ -197,9 +211,36 @@ const JatsSideMenu = ({ className }: JatsSideMenuProps): ReactNode => {
               )
             })}
           </Tools>
-        </section>
+        </Section>
       ))}
-    </Wrapper>
+    </Groups>
+  )
+
+  return (
+    <Menu aria-label="JATS tools" className={className}>
+      <Tabs
+        activeKey={activeKey}
+        // centered
+        items={sections.map(({ key, title, groups, Icon, ActiveIcon }) => ({
+          key,
+          label: (
+            <Tooltip mouseEnterDelay={1} placement="right" title={t(title)}>
+              <TabIcon>
+                {key === activeKey ? (
+                  <ActiveIcon aria-hidden />
+                ) : (
+                  <Icon aria-hidden />
+                )}
+                <Hidden>{t(title)}</Hidden>
+              </TabIcon>
+            </Tooltip>
+          ),
+          children: renderGroups(groups),
+        }))}
+        onChange={setActiveKey}
+        size="small"
+      />
+    </Menu>
   )
 }
 

@@ -11,6 +11,7 @@ import type { Schema } from 'prosemirror-model'
 import { Plugin, PluginKey } from 'prosemirror-state'
 import { Decoration, DecorationSet } from 'prosemirror-view'
 
+import { blurredSelection } from './blurredSelection'
 import { emptySelection } from './emptySelection'
 import { selectionActionsFocus } from './SelectionActions'
 import type { WaxFeature } from './types'
@@ -83,6 +84,7 @@ const createPlugins = ({
   gapCursor(),
   placeholder(placeholderText),
   emptySelection(),
+  blurredSelection(),
   selectionActionsFocus.plugin(),
   ...featurePlugins(features),
   featureKeymap(features, schema),
