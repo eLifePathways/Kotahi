@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 import { set } from 'lodash'
 import { hasValue } from '../../shared/htmlUtils'
-import { FormWaxEditor } from '../../ui/wax'
+import { SimpleWaxEditor } from '../../ui/wax'
 
 const RichTextEditor = ({
   validationStatus,
@@ -10,9 +10,10 @@ const RichTextEditor = ({
   ...rest
 }) => {
   return (
-    <FormWaxEditor
+    <SimpleWaxEditor
       validationStatus={validationStatus}
       {...rest}
+      debounce={0}
       onBlur={() => {
         setTouched(set({}, rest.name, true))
       }}

@@ -9,7 +9,7 @@ import { debounce } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { th, grid, uuid } from '@coko/client'
 import { ActionButton, AddLabel, TextInput } from '../../shared'
-import { FormWaxEditor } from '../../../ui/wax'
+import { SimpleWaxEditor } from '../../../ui/wax'
 import TaskNotificationDetails from './TaskNotificationDetails'
 import AssigneeDropdown from './AssigneeDropdown'
 import DueDateField from './DueDateField'
@@ -347,7 +347,8 @@ const TaskEditModal = ({
         </TaskPrimaryFieldsContainer>
         <DescriptionFieldContainer>
           <TaskTitle>{t('modals.taskEdit.Task description')}</TaskTitle>
-          <FormWaxEditor
+          <SimpleWaxEditor
+            debounce={0}
             onChange={value => updateTaskDescription(value)}
             value={taskDescription}
           />

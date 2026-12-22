@@ -1,5 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from 'react'
-import { debounce } from 'lodash'
+import { debounce as delayed } from 'lodash'
 
 import { WaxProvider } from '../editor'
 import type { HandlebarsVariable } from '../features/handlebars'
@@ -15,10 +15,14 @@ export type SimpleWaxEditorProps = YjsProps & {
   readonly?: boolean
   onBlur?: () => void
   onChange?: (html: string) => void
+  debounce?: number
   placeholder?: string
   spellCheck?: boolean
   handlebarsVariables?: HandlebarsVariable[]
+  'data-testid'?: string
 }
+
+type Save = ((html: string) => void) & { flush: () => void }
 
 const SimpleWaxEditor = ({
   value = '',
@@ -26,9 +30,11 @@ const SimpleWaxEditor = ({
   readonly = false,
   onBlur,
   onChange,
+  debounce = 1000,
   placeholder = '',
   spellCheck = false,
   handlebarsVariables,
+  'data-testid': testId,
   wsProvider,
   ydoc,
   name,
@@ -37,10 +43,11 @@ const SimpleWaxEditor = ({
   const yjsFeatures = useYjsFeatures({ wsProvider, ydoc, name })
   const withHandlebars = !!handlebarsVariables
 
-  const save = useMemo(
-    () => debounce((html: string) => latest.current?.onChange?.(html), 1000),
-    [latest],
-  )
+  const save = useMemo((): Save => {
+    const report = (html: string): void => latest.current?.onChange?.(html)
+    if (debounce > 0) return delayed(report, debounce)
+    return Object.assign(report, { flush: (): void => {} })
+  }, [latest, debounce])
 
   useEffect(() => (): void => save.flush(), [save])
 
@@ -63,7 +70,7 @@ const SimpleWaxEditor = ({
       <WaxProvider
         featureSet={featureSet}
         key={`${yjsKey({ wsProvider, ydoc, name })}:${withHandlebars}`}
-        onChange={save}
+        onChange={ydoc ? undefined : save}
         placeholder={placeholder}
         value={ydoc ? '' : value}
       >
@@ -73,7 +80,11 @@ const SimpleWaxEditor = ({
             onBlur?.()
           }}
         >
-          <SimpleLayout readonly={readonly} spellCheck={spellCheck} />
+          <SimpleLayout
+            readonly={readonly}
+            spellCheck={spellCheck}
+            testId={testId}
+          />
         </BlurArea>
       </WaxProvider>
     </div>
