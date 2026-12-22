@@ -564,6 +564,7 @@ const styles = css`
   :where(&) .math-node.empty-math .math-render::before {
     color: ${th('colorError')};
     content: '[empty equation]';
+    font-family: ${th('fontInterface')};
     font-style: italic;
   }
 

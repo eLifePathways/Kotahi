@@ -1805,6 +1805,7 @@ const styles = css`
   :where(&) [data-track-label]::after {
     color: ${th('colorTextPlaceholder')};
     content: attr(data-track-label);
+    font-family: ${th('fontInterface')};
     font-size: calc(${th('fontSizeBaseSmaller')} * 0.9);
     font-style: normal;
     font-weight: 500;

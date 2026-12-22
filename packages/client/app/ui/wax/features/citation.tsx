@@ -2460,6 +2460,7 @@ const styles = (showNumbers: boolean): RuleSet => css`
   }
 
   :where(&) p.ref .reference-marks {
+    font-family: ${th('fontInterface')};
     user-select: none;
   }
 

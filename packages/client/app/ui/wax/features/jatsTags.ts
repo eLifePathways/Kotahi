@@ -258,6 +258,7 @@ const inlines = Object.keys(inlineLabels).join(', ')
 
 const label = css`
   color: ${th('colorTextPlaceholder')};
+  font-family: ${th('fontInterface')};
   font-size: calc(${th('fontSizeBaseSmaller')} * 0.9);
   font-style: normal;
   font-weight: 500;

@@ -872,6 +872,7 @@ const styles = css`
   :where(&) .table-wrapper::before {
     content: 'Table ' counter(table);
     display: block;
+    font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBaseSmall')};
     font-weight: bold;
     text-align: start;

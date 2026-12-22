@@ -493,6 +493,7 @@ const styles = css`
 
   :where(&) figure::after {
     content: 'Figure ' counter(figure);
+    font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBaseSmall')};
     font-weight: bold;
     margin-top: ${grid(1)};
