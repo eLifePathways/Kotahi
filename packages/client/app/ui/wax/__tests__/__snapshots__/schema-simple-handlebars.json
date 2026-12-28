@@ -48,22 +48,6 @@
       "toDOM": "<blockquote></blockquote>"
     },
     {
-      "name": "footnote",
-      "atom": true,
-      "attrs": {
-        "id": ""
-      },
-      "content": "inline*",
-      "group": "notes inline",
-      "inline": true,
-      "parseDOM": [
-        {
-          "tag": "footnote"
-        }
-      ],
-      "toDOM": "<footnote id=\"\"></footnote>"
-    },
-    {
       "name": "list_item",
       "attrs": {
         "listnumber": ""
@@ -245,21 +229,6 @@
       "toDOM": "<sup></sup>",
       "excludes": [
         "subscript"
-      ]
-    },
-    {
-      "name": "strikethrough",
-      "attrs": {
-        "class": "strikethrough"
-      },
-      "parseDOM": [
-        {
-          "tag": "span.strikethrough"
-        }
-      ],
-      "toDOM": "<span class=\"strikethrough\"></span>",
-      "excludes": [
-        "strikethrough"
       ]
     },
     {

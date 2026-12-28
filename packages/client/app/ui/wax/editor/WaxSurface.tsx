@@ -21,13 +21,30 @@ const Mount = styled.div<{ $styles: RuleSet[] }>`
     outline-offset: 0;
   }
 
+  &[aria-invalid='true'] {
+    outline-color: ${th('colorError')};
+  }
+
+  :where(&) {
+    height: 100%;
+    overflow: auto;
+  }
+
+  :where(&[contenteditable='true']) {
+    border: 1px solid ${th('colorBorder')};
+    border-radius: ${th('borderRadius')};
+    padding: ${grid(2)};
+  }
+
   :where(&) p {
     margin: ${grid(3)} 0;
   }
 
   /* CSS to handle the placeholder text */
   :where(&) .empty-node::before {
+    color: ${th('colorBorder')};
     float: left;
+    font-style: italic;
     height: 0;
     pointer-events: none;
   }
@@ -42,6 +59,7 @@ const Mount = styled.div<{ $styles: RuleSet[] }>`
 type WaxSurfaceProps = {
   className?: string
   focusOnMount?: boolean
+  invalid?: boolean
   readonly?: boolean
   spellCheck?: boolean
 }
@@ -49,6 +67,7 @@ type WaxSurfaceProps = {
 const WaxSurface = ({
   className,
   focusOnMount = false,
+  invalid = false,
   readonly = false,
   spellCheck = false,
 }: WaxSurfaceProps): ReactNode => {
@@ -66,19 +85,20 @@ const WaxSurface = ({
   useLayoutEffect(() => {
     view?.setProps({
       attributes: {
+        'data-testid': 'wax-surface',
         spellcheck: spellCheck ? 'true' : 'false',
-        ...(className ? { class: className } : {}),
+        ...(invalid ? { 'aria-invalid': 'true' } : {}),
       },
       editable: () => !readonly,
     })
-  }, [view, spellCheck, className, readonly])
+  }, [view, spellCheck, invalid, readonly])
 
   useLayoutEffect(() => {
     if (view && focusOnMountAtStart) view.focus()
   }, [view, focusOnMountAtStart])
 
   return (
-    <div className="wax-surface-wrapper">
+    <div className={className}>
       <Mount $styles={styles} ref={setMount} />
     </div>
   )

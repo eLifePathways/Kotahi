@@ -59,12 +59,11 @@ const Bar = styled.div`
 `
 
 const Surface = styled(WaxSurface)`
-  border: 1px solid ${th('colorBorder')};
-  border-radius: ${th('borderRadius')};
-  min-height: 160px;
-  padding: ${grid(2)};
+  & > [contenteditable] {
+    min-height: 160px;
+  }
 
-  &.highlighted {
+  &.highlighted > [contenteditable] {
     background: ${th('colorBackgroundHue')};
   }
 

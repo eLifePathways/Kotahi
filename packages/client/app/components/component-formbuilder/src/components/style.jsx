@@ -79,10 +79,6 @@ const SimpleWaxEditorWrapper = styled.div`
           overflow: hidden;
         `};
 
-  .wax-surface-scroll {
-    overflow: hidden;
-  }
-
   p {
     font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};

@@ -14,20 +14,132 @@ import {
   ShowChangesSwitch,
   WordCount,
 } from '../../ui'
-import {
-  EditorArea,
-  EditorContainer,
-  EditorDiv,
-  FullWaxEditorGrid,
-  Grid,
-  InfoContainer,
-  Menu,
-  ProductionEditorDiv,
-  ReadOnlyEditorDiv,
-  SideMenu,
-  WaxSurfaceScroll,
-} from '../styles/editorStyles'
-import EditorElements from '../styles/editorElements'
+
+// this grid goes around the menu and the editor area beneath it.
+const Grid = styled.div<{ $readonly?: boolean; $production?: boolean }>`
+  display: grid;
+  grid-template:
+    'menu' ${(props): string => (props.$readonly ? '0' : 'minmax(40px, auto)')}
+    'editor' 1fr
+    / 100%;
+  ${(props): string | false =>
+    props.$production && 'min-height: calc(100vh - 142px);'}
+  position: relative;
+  /* :focus-within {
+    z-index: 10000;
+  } */
+`
+
+const Menu = styled.div`
+  align-items: center;
+  background: #fff;
+  border-bottom: 1px solid ${th('color.gray90')};
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 80%;
+  grid-area: menu;
+  height: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  padding-top: ${grid(2)};
+  position: sticky;
+  top: 0;
+  z-index: 5;
+
+  > div:last-child {
+    border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorFurniture')};
+
+    /* stylelint-disable-next-line declaration-no-important */
+    margin-left: 0 !important;
+    margin-right: ${grid(5)};
+  }
+
+  > div:nth-last-of-type(-n + 2) {
+    margin-left: auto;
+  }
+
+  > div[data-name='Tables'] {
+    border-right: none;
+  }
+`
+
+const FullWaxEditorGrid = styled.div`
+  display: grid;
+  grid-area: editor;
+  /* stylelint-disable-next-line value-keyword-case */
+  grid-template-columns: [editorCol] auto [commentsCol] 0;
+  /* stylelint-disable-next-line value-keyword-case */
+  grid-template-rows: [editorRow] auto [notesRow] auto [infoRow] 40px;
+  position: relative;
+  z-index: 0;
+`
+
+const EditorDiv = styled.div`
+  grid-column-start: editorCol;
+  grid-row-start: editorRow;
+  position: relative;
+`
+
+const EditorContainer = styled.div`
+  height: 100%;
+  width: 65%;
+`
+
+const ProductionSurface = styled(WaxSurface)`
+  height: 100%;
+
+  & > [contenteditable] {
+    border: none;
+    border-radius: 0;
+    border-right: 1px solid #ecedf1;
+    height: auto;
+    min-height: 100%;
+    padding: 45px 25px 25px;
+  }
+`
+
+const ReadOnlyEditorDiv = styled.div`
+  background-color: ${th('color.backgroundA')};
+  grid-column-start: editorCol;
+  grid-row-start: editorRow;
+  padding: 16px;
+  position: relative;
+`
+
+const InfoContainer = styled.div`
+  bottom: 0;
+  position: absolute;
+  right: ${grid(2)};
+  z-index: 999;
+`
+
+// this is for ProductionWaxEditor //
+
+const ProductionEditorDiv = styled.div`
+  background-color: ${th('color.backgroundA')};
+  border-bottom-left-radius: 6px;
+  display: flex;
+  flex-grow: 1;
+`
+
+const EditorArea = styled.div`
+  flex-grow: 1;
+`
+
+const SideMenu = styled.div`
+  background: ${th('colorBackgroundToolBar')}; /* TODO is this color defined? */
+  border-right: ${th('borderWidth')} ${th('borderStyle')} ${th('color.gray60')};
+  height: 100%;
+  min-width: 200px; /* We can shrink this now if we want! */
+`
+const WaxSurfaceScroll = styled.div`
+  box-sizing: border-box;
+  display: flex;
+  height: 100%;
+  overflow-y: auto;
+  position: relative;
+  width: 100%;
+`
 
 const CommentsContainer = styled.div`
   display: flex;
@@ -97,8 +209,6 @@ const NotesAreaContainer = styled.div`
   .ProseMirror {
     display: inline;
   }
-
-  ${EditorElements}
 `
 
 const ReadOnlyNotesAreaContainer = styled.div`
@@ -111,8 +221,6 @@ const ReadOnlyNotesAreaContainer = styled.div`
   .ProseMirror {
     display: inline;
   }
-
-  ${EditorElements}
 `
 
 const NotesContainer = styled.div`
@@ -177,6 +285,7 @@ const Comments = ({
 }
 
 type ManuscriptLayoutProps = {
+  invalid?: boolean
   readonly: boolean
   toolbar: ReactNode
   sideMenu?: ReactNode
@@ -190,20 +299,21 @@ const useLayoutStyle = (): CSSProperties => {
 }
 
 export const FullLayout = ({
+  invalid,
   readonly,
   toolbar,
 }: Omit<ManuscriptLayoutProps, 'sideMenu' | 'comments'>): ReactNode => (
   <div id="wax-container" style={useLayoutStyle()}>
     <Grid $readonly={readonly}>
       {readonly ? null : <Menu className="waxmenu">{toolbar}</Menu>}
-      <FullWaxEditorGrid $useComments={false}>
+      <FullWaxEditorGrid>
         {readonly ? (
           <ReadOnlyEditorDiv className="wax-surface-scroll panelWrapper">
-            <WaxSurface readonly={readonly} />
+            <WaxSurface invalid={invalid} readonly={readonly} />
           </ReadOnlyEditorDiv>
         ) : (
-          <EditorDiv $hideComments className="wax-surface-scroll panelWrapper">
-            <WaxSurface readonly={readonly} />
+          <EditorDiv className="wax-surface-scroll panelWrapper">
+            <WaxSurface invalid={invalid} readonly={readonly} />
           </EditorDiv>
         )}
         <Notes readonly={readonly} />
@@ -216,6 +326,7 @@ export const FullLayout = ({
 )
 
 export const ProductionLayout = ({
+  invalid,
   readonly,
   toolbar,
   sideMenu,
@@ -229,7 +340,7 @@ export const ProductionLayout = ({
         <EditorArea className="editorArea production">
           <WaxSurfaceScroll className="panelWrapper">
             <EditorContainer>
-              <WaxSurface readonly={readonly} />
+              <ProductionSurface invalid={invalid} readonly={readonly} />
             </EditorContainer>
             {comments ? <Comments {...comments} /> : null}
           </WaxSurfaceScroll>

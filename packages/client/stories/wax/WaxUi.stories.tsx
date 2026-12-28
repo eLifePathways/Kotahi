@@ -104,10 +104,9 @@ const Side = styled.aside`
 `
 
 const Surface = styled(WaxSurface)`
-  border: 1px solid ${th('colorBorder')};
-  border-radius: ${th('borderRadius')};
-  min-height: ${grid(30)};
-  padding: ${grid(2)};
+  & > [contenteditable] {
+    min-height: ${grid(30)};
+  }
 `
 
 const Page = styled.div`
@@ -116,8 +115,10 @@ const Page = styled.div`
 `
 
 const PageSurface = styled(WaxSurface)`
-  min-height: ${grid(30)};
-  padding: ${grid(2)};
+  & > [contenteditable] {
+    min-height: ${grid(30)};
+    padding: ${grid(2)};
+  }
 `
 
 const PlainButton = styled.button`

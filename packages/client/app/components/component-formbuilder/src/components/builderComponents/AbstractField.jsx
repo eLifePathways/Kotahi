@@ -1,5 +1,9 @@
+/* eslint-disable react/prop-types */
+
 import { SimpleWaxEditor } from '../../../../../ui/wax'
 
-const AbstractInput = props => <SimpleWaxEditor {...props} />
+const AbstractInput = ({ validationStatus, ...props }) => (
+  <SimpleWaxEditor invalid={validationStatus === 'error'} {...props} />
+)
 
 export default AbstractInput

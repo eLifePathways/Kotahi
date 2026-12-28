@@ -3,6 +3,11 @@ import { SimpleWaxEditor } from '../../../../../ui/wax'
 import Image from './Image'
 import Active from './Active'
 
+/* eslint-disable-next-line react/prop-types */
+const DescriptionWidget = ({ value, onChange }) => (
+  <SimpleWaxEditor onChange={onChange} value={value} />
+)
+
 const generateSchema = (
   t,
   image,
@@ -82,9 +87,7 @@ const generateSchema = (
       },
     },
     description: {
-      'ui:widget': ({ value, onChange }) => (
-        <SimpleWaxEditor onChange={onChange} value={value} />
-      ),
+      'ui:widget': DescriptionWidget,
     },
   }
 

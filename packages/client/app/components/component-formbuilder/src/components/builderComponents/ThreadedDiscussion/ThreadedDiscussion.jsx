@@ -1,7 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/set-state-in-effect */
 /* eslint-disable react/prop-types */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import { debounce } from 'lodash'
 import { uuid } from '@coko/client'
 import { useTranslation } from 'react-i18next'
 import ActionButton from '../../../../../shared/ActionButton'
@@ -122,6 +123,7 @@ const ThreadedDiscussion = ({
     manuscriptLatestVersionId,
   },
   onChange,
+  validationStatus,
   ...SimpleWaxEditorProps
 }) => {
   const {
@@ -146,6 +148,22 @@ const ThreadedDiscussion = ({
   const isLatestVersionOfManuscript =
     selectedManuscriptVersionId === manuscriptLatestVersionId
 
+  const savePendingComment = useMemo(
+    () => debounce(variables => updatePendingComment({ variables }), 1000),
+    [updatePendingComment],
+  )
+
+  useEffect(() => () => savePendingComment.flush(), [savePendingComment])
+
+  const editorProps = {
+    ...SimpleWaxEditorProps,
+    invalid: validationStatus === 'error',
+    onBlur: () => {
+      savePendingComment.flush()
+      SimpleWaxEditorProps.onBlur?.()
+    },
+  }
+
   useEffect(() => {
     setComments(
       getExistingOrInitialComments(
@@ -163,15 +181,13 @@ const ThreadedDiscussion = ({
       {comments &&
         comments.map(comment => {
           const handleUpdateComment = content => {
-            updatePendingComment({
-              variables: {
-                manuscriptId: firstVersionManuscriptId,
-                threadedDiscussionId,
-                threadId,
-                commentId: comment.id,
-                comment: content,
-                manuscriptVersionId: selectedManuscriptVersionId,
-              },
+            savePendingComment({
+              manuscriptId: firstVersionManuscriptId,
+              threadedDiscussionId,
+              threadId,
+              commentId: comment.id,
+              comment: content,
+              manuscriptVersionId: selectedManuscriptVersionId,
             })
           }
 
@@ -185,17 +201,22 @@ const ThreadedDiscussion = ({
             )
           }
 
-          const handleCancelEditingComment = () =>
-            deletePendingComment({
+          const handleCancelEditingComment = () => {
+            savePendingComment.cancel()
+
+            return deletePendingComment({
               variables: {
                 threadedDiscussionId,
                 threadId,
                 commentId: comment.id,
               },
             })
+          }
 
           const handleSubmitButtonClick = () => {
             if (hasValue(comment.comment)) {
+              savePendingComment.flush()
+
               completeComment({
                 variables: {
                   threadedDiscussionId,
@@ -223,7 +244,7 @@ const ThreadedDiscussion = ({
               <div data-testid="new-threaded-comment" key={comment.id}>
                 <SimpleWaxEditorWrapper key={comment.id}>
                   <SimpleWaxEditor
-                    {...SimpleWaxEditorProps}
+                    {...editorProps}
                     onChange={handleUpdateNewComment}
                     value={comment.comment}
                   />
@@ -247,15 +268,17 @@ const ThreadedDiscussion = ({
               key={comment.id}
               onCancel={handleCancelEditingComment}
               onChange={handleUpdateComment}
-              onSubmit={() =>
-                completeComment({
+              onSubmit={() => {
+                savePendingComment.flush()
+
+                return completeComment({
                   variables: {
                     threadedDiscussionId,
                     threadId,
                     commentId: comment.id,
                   },
                 })
-              }
+              }}
               selectedManuscriptVersionId={selectedManuscriptVersionId}
               setShouldPublish={
                 setShouldPublishComment &&
@@ -267,7 +290,7 @@ const ThreadedDiscussion = ({
                 })
               }
               shouldPublish={commentsToPublish.includes(comment.id)}
-              simpleWaxEditorProps={SimpleWaxEditorProps}
+              simpleWaxEditorProps={editorProps}
               userCanEditAnyComment={userCanEditAnyComment}
               userCanEditOwnComment={userCanEditOwnComment}
             />

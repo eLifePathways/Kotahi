@@ -39,15 +39,19 @@ const ListTools = (): ReactNode => (
   </>
 )
 
-export const SimpleToolbar = (): ReactNode => (
-  <Toolbar>
+export const SimpleToolbar = ({
+  className,
+}: {
+  className?: string
+}): ReactNode => (
+  <Toolbar className={className}>
     <BlockTypeSelect />
+    <StrongButton />
     <EmphasisButton />
     <LinkButton />
-    <StrongButton />
+    <UnderlineButton />
     <SubscriptButton />
     <SuperscriptButton />
-    <UnderlineButton />
     <SmallCapsButton />
     <SpecialCharacters />
     <ListTools />
@@ -77,9 +81,9 @@ export const FullToolbar = ({
     <UndoButton />
     <RedoButton />
     <BlockTypeSelect />
+    <StrongButton />
     <EmphasisButton />
     <LinkButton />
-    <StrongButton />
     <MoreTools>
       <SuperscriptButton />
       <SubscriptButton />

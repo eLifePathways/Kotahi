@@ -9,11 +9,11 @@ type ToolbarProps = {
 
 const Wrapper = styled.div`
   align-items: center;
-  border-bottom: 1px solid ${th('colorBorder')};
   display: flex;
   flex-wrap: wrap;
   gap: ${grid(0.5)};
   padding: ${grid(1)} 0;
+  user-select: none;
 `
 
 export const ToolbarDivider = styled.span`

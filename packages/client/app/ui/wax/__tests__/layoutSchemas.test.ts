@@ -4,13 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 
 import buildSchema from '../editor/schema'
 import { parse, serialize } from '../editor/htmlFormat'
-import {
-  chatFeatureSet,
-  contentFeatureSet,
-  fullFeatureSet,
-  productionFeatureSet,
-  simpleFeatureSet,
-} from '../layouts/featureSets'
+import { chatFeatureSet } from '../layouts/ChatWaxEditor'
+import { contentFeatureSet } from '../layouts/ContentWaxEditor'
+import { fullFeatureSet } from '../layouts/FullWaxEditor'
+import { productionFeatureSet } from '../layouts/ProductionWaxEditor'
+import { simpleFeatureSet } from '../layouts/SimpleWaxEditor'
 import type { FeatureSet } from '../editor'
 import describeSchema from './describeSchema'
 
@@ -60,6 +58,22 @@ const layoutsWithoutTrackChanges = [
   'cms',
 ]
 
+const layoutsWithoutNotes = ['simple', 'simple-handlebars']
+
+const withoutNotes = (html: string): string =>
+  html.replace(/<footnote\b[^>]*>(.*?)<\/footnote>/g, '$1')
+
+const layoutsWithoutStrikethrough = ['simple', 'simple-handlebars']
+
+const withoutStrikethrough = (html: string): string => {
+  const template = document.createElement('template')
+  template.innerHTML = html
+  template.content
+    .querySelectorAll('span.strikethrough')
+    .forEach(span => span.replaceWith(...span.childNodes))
+  return template.innerHTML
+}
+
 // Editors without track changes don't keep block-level tracking data.
 const withoutBlockTracking = (html: string): string =>
   html.replace(/<(p|li|ul|ol|figure)\b[^>]*>/g, tag =>
@@ -87,9 +101,17 @@ const withApprovedStagingChanges = (html: string, layout: string): string => {
     ? withoutBlockTracking(changed)
     : changed
 
-  return layoutsWithoutMath.includes(layout)
+  const withoutMathNodes = layoutsWithoutMath.includes(layout)
     ? withoutMath(withoutTracking)
     : withoutTracking
+
+  const withoutNoteNodes = layoutsWithoutNotes.includes(layout)
+    ? withoutNotes(withoutMathNodes)
+    : withoutMathNodes
+
+  return layoutsWithoutStrikethrough.includes(layout)
+    ? withoutStrikethrough(withoutNoteNodes)
+    : withoutNoteNodes
 }
 
 const noop = (): void => {}

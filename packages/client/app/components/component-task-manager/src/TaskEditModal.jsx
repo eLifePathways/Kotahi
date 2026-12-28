@@ -85,10 +85,10 @@ const AssigneeFieldContainer = styled(BaseFieldContainer)`
 
 const DescriptionFieldContainer = styled(BaseFieldContainer)`
   margin-top: ${grid(10)};
+`
 
-  & .wax-surface-scroll {
-    height: 100px;
-  }
+const DescriptionEditor = styled(SimpleWaxEditor)`
+  height: ${grid(40)};
 `
 
 const DueDateFieldContainer = styled(BaseFieldContainer)`
@@ -347,8 +347,7 @@ const TaskEditModal = ({
         </TaskPrimaryFieldsContainer>
         <DescriptionFieldContainer>
           <TaskTitle>{t('modals.taskEdit.Task description')}</TaskTitle>
-          <SimpleWaxEditor
-            debounce={0}
+          <DescriptionEditor
             onChange={value => updateTaskDescription(value)}
             value={taskDescription}
           />

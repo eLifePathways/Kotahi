@@ -8,9 +8,10 @@ type WordCountProps = {
   className?: string
 }
 
-const Wrapper = styled.span`
+const Wrapper = styled.div`
   color: ${th('colorTextMuted')};
   font-size: ${th('fontSizeBaseSmall')};
+  text-align: right;
 `
 
 const countWords = (text: string): number =>

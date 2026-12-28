@@ -2,18 +2,98 @@ import { useMemo, useState, type ReactNode } from 'react'
 import type { EditorView } from 'prosemirror-view'
 import { useTranslation } from 'react-i18next'
 import styled, { css, type RuleSet } from 'styled-components'
-import { th } from '@coko/client'
-import { Send } from '../../base/Icons'
+import { grid, th } from '@coko/client'
+import { ChevronDown, ChevronUp, Send } from '../../base/Icons'
 
 import Button from '../../shared/Button'
-import { WaxProvider, WaxSurface, useWax } from '../editor'
-import type { MentionUser } from '../features/mention'
+import {
+  WaxProvider,
+  WaxSurface,
+  useWax,
+  type FeatureSet,
+  type SchemaOrder,
+} from '../editor'
+import blockQuote from '../features/blockQuote'
+import code from '../features/code'
+import emphasis from '../features/emphasis'
+import headings from '../features/headings'
+import link from '../features/link'
+import lists from '../features/lists'
+import mention, { type MentionUser } from '../features/mention'
+import notes from '../features/notes'
+import smallCaps from '../features/smallCaps'
+import strikethrough from '../features/strikethrough'
+import strong from '../features/strong'
+import submitOnEnter from '../features/submitOnEnter'
+import subscript from '../features/subscript'
+import superscript from '../features/superscript'
+import title from '../features/title'
+import underline from '../features/underline'
 import { WordCount } from '../ui'
-import baseStyles from './styles/baseStyles'
-import { chatFeatureSet } from './featureSets'
-import ToolbarButton from './shared/ChatToolbarButton'
 import { SimpleToolbar } from './shared/toolbars'
 import useLatest from './shared/useLatest'
+
+const chatOrder: SchemaOrder = {
+  nodes: [
+    'doc',
+    'text',
+    'hard_break',
+    'paragraph',
+    'blockquote',
+    'footnote',
+    'list_item',
+    'bulletlist',
+    'orderedlist',
+    'heading2',
+    'heading3',
+    'heading4',
+    'heading5',
+    'heading6',
+    'title',
+  ],
+  marks: [
+    'mention_tag',
+    'code',
+    'strong',
+    'em',
+    'subscript',
+    'superscript',
+    'strikethrough',
+    'underline',
+    'smallcaps',
+    'link',
+  ],
+}
+
+type ChatFeatureOptions = {
+  onEnterPress: (html: string) => void
+  mentionUsers: () => MentionUser[]
+}
+
+export const chatFeatureSet = ({
+  onEnterPress,
+  mentionUsers,
+}: ChatFeatureOptions): FeatureSet => ({
+  features: [
+    mention({ users: mentionUsers }),
+    submitOnEnter({ onSubmit: onEnterPress }),
+    code,
+    strong,
+    emphasis,
+    subscript,
+    superscript,
+    strikethrough,
+    underline,
+    smallCaps,
+    link,
+    blockQuote,
+    lists,
+    notes,
+    headings,
+    title,
+  ],
+  schemaOrder: chatOrder,
+})
 
 /* stylelint-disable string-quotes, declaration-block-no-redundant-longhand-properties */
 
@@ -21,7 +101,6 @@ import useLatest from './shared/useLatest'
 
 const chatElements = css`
   /* stylelint-disable selector-class-pattern */
-  ${baseStyles}
 
   h1 {
     font-size: 1.75em;
@@ -140,7 +219,6 @@ const SimpleMenu = styled.div`
   display: flex;
   flex-wrap: wrap;
   left: -12px;
-  user-select: none;
   /* _______________________                                              */
   /* |__100%_MENU__|_______|                                              */
   /* |             | SEND  | <- Send Button                               */
@@ -169,13 +247,8 @@ const SimpleMenu = styled.div`
 `
 
 const SimpleEditorDiv = styled.div`
-  border: 1px solid ${th('color.gray60')};
-  border-radius: ${th('borderRadius')};
   grid-area: editor;
   margin-top: 8px;
-  max-height: 60vh;
-  overflow: auto;
-  padding: 9px;
   width: 100%;
 
   /* SimpleEditorDiv contains - TWO <divs />   */
@@ -193,18 +266,19 @@ const SimpleEditorDiv = styled.div`
     margin-bottom: 0 !important;
   }
 
-  &:focus-within {
-    border: 1px solid ${th('color.brand1.base')};
-  }
-
-  .error & {
-    border: 1px solid ${th('colorError')};
-  }
-
   ${chatElements}
 `
 
+const ChatSurface = styled(WaxSurface)`
+  & > [contenteditable] {
+    background: ${th('colorBackground')};
+    max-height: 60vh;
+    padding: 9px;
+  }
+`
+
 const ReadOnlySimpleEditorDiv = styled.div`
+  background: ${th('colorBackground')};
   grid-area: editor;
   position: relative;
 
@@ -215,17 +289,6 @@ const ReadOnlySimpleEditorDiv = styled.div`
   ${chatElements}
 `
 
-const SimpleInfoContainer = styled.div`
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: flex-end;
-  width: 100%;
-
-  div:focus-within > & {
-    z-index: 1000;
-  }
-`
-
 const SendButton = styled(Button)`
   margin-left: 10px;
 `
@@ -234,6 +297,75 @@ const Row = styled.div`
   align-items: flex-end;
   display: flex;
 `
+
+type ToggleColors = { base: string; hover: string; icon: string }
+
+const toggleColors = (open: boolean): ToggleColors =>
+  open
+    ? {
+        base: 'color.brand1.base',
+        hover: 'color.brand1.tint25',
+        icon: 'color.textReverse',
+      }
+    : { base: 'color.textReverse', hover: 'color.gray80', icon: 'color.text' }
+
+const ToggleLink = styled.a<{ $isTopBarOpen: boolean }>`
+  align-items: center;
+  background-color: ${(props): RuleSet => css`
+    ${th(toggleColors(props.$isTopBarOpen).base)}
+  `};
+  border: 1px solid ${th('color.gray50')};
+  border-radius: ${th('borderRadius')};
+  display: flex;
+  /* Matches InputWrapper's min-height (SuperChatInput/style.jsx) so the
+     toolbar toggle lines up with the input box beside it. */
+  height: 40px;
+  justify-content: center;
+  margin-right: 10px;
+  padding: 21px 0 20px;
+
+  &:hover {
+    background-color: ${(props): RuleSet => css`
+      ${th(toggleColors(props.$isTopBarOpen).hover)}
+    `};
+  }
+
+  svg {
+    stroke: ${(props): RuleSet => css`
+      ${th(toggleColors(props.$isTopBarOpen).icon)}
+    `};
+    width: 0.8em;
+  }
+`
+
+const ToggleIcon = styled.span`
+  display: inline-flex;
+  padding: ${grid(1)};
+`
+
+type ToolbarButtonProps = {
+  onClick: () => void
+  isTopBarOpen: boolean
+}
+
+const ToolbarButton = ({
+  onClick,
+  isTopBarOpen,
+}: ToolbarButtonProps): ReactNode => {
+  const { t } = useTranslation()
+
+  return (
+    <ToggleLink
+      $isTopBarOpen={isTopBarOpen}
+      onClick={onClick}
+      title={isTopBarOpen ? t('chat.Hide formatting') : t('chat.Formatting')}
+    >
+      <ToggleIcon role="img">
+        {isTopBarOpen ? <ChevronDown /> : <ChevronUp />}
+      </ToggleIcon>
+    </ToggleLink>
+  )
+}
 
 const pressEnter = (view: EditorView): boolean => {
   const event = new KeyboardEvent('keydown', {
@@ -270,7 +402,6 @@ const SendMessage = (): ReactNode => {
 
 export type ChatWaxEditorProps = {
   value?: string
-  validationStatus?: string
   readonly?: boolean
   autoFocus?: boolean
   onChange?: (html: string) => void
@@ -283,7 +414,6 @@ export type ChatWaxEditorProps = {
 
 const ChatWaxEditor = ({
   value = '',
-  validationStatus,
   readonly = false,
   autoFocus = false,
   onChange,
@@ -306,7 +436,7 @@ const ChatWaxEditor = ({
   )
 
   return (
-    <div className={validationStatus}>
+    <div>
       <WaxProvider
         featureSet={featureSet}
         onChange={onChange}
@@ -336,7 +466,7 @@ const ChatWaxEditor = ({
                   onClick={(): void => setIsTopBarOpen(!isTopBarOpen)}
                 />
                 <SimpleEditorDiv className="wax-surface-scroll">
-                  <WaxSurface
+                  <ChatSurface
                     className={editorType}
                     focusOnMount={autoFocus}
                     readonly={readonly}
@@ -348,11 +478,7 @@ const ChatWaxEditor = ({
             </>
           )}
         </SimpleGrid>
-        {!readonly ? (
-          <SimpleInfoContainer>
-            <WordCount />
-          </SimpleInfoContainer>
-        ) : null}
+        {!readonly ? <WordCount /> : null}
       </WaxProvider>
     </div>
   )

@@ -119,10 +119,9 @@ const Row = styled(Bar)`
 `
 
 const Surface = styled(WaxSurface)`
-  border: 1px solid ${th('colorBorder')};
-  border-radius: ${th('borderRadius')};
-  min-height: ${grid(30)};
-  padding: ${grid(2)};
+  & > [contenteditable] {
+    min-height: ${grid(30)};
+  }
 `
 
 const PlainButton = styled.button`

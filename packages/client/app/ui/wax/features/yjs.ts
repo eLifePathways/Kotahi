@@ -6,7 +6,7 @@ import { grid, th } from '@coko/client'
 
 import type { WaxFeature } from '../editor'
 
-type YjsOptions = {
+export type YjsOptions = {
   type: XmlFragment
   awareness: Awareness
 }

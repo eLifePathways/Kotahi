@@ -2,33 +2,31 @@ import { useMemo } from 'react'
 import type { Awareness } from 'y-protocols/awareness'
 import type { Doc } from 'yjs'
 
-import yjs from '../../features/yjs'
-import type { WaxFeature } from '../../editor'
+import type { YjsOptions } from '../../features/yjs'
 
-type LocalProps = { wsProvider?: undefined; ydoc?: undefined; name?: string }
+type WithoutYjs = { wsProvider?: undefined; ydoc?: undefined; name?: string }
 
-type CollaborativeProps = {
+type WithYjs = {
   wsProvider: { awareness: Awareness; roomname?: string }
   ydoc: Doc
   name: string
 }
 
-export type YjsProps = LocalProps | CollaborativeProps
+export type YjsProps = WithoutYjs | WithYjs
 
-const useYjsFeatures = ({ wsProvider, ydoc, name }: YjsProps): WaxFeature[] =>
+const useYjsOptions = ({
+  wsProvider,
+  ydoc,
+  name,
+}: YjsProps): YjsOptions | undefined =>
   useMemo(() => {
-    if (!wsProvider || !ydoc) return []
+    if (!wsProvider || !ydoc) return undefined
     if (!name) throw new Error('A collaborative editor needs a field name')
 
-    return [
-      yjs({
-        type: ydoc.getXmlFragment(name),
-        awareness: wsProvider.awareness,
-      }),
-    ]
+    return { type: ydoc.getXmlFragment(name), awareness: wsProvider.awareness }
   }, [wsProvider, ydoc, name])
 
 export const yjsKey = ({ wsProvider, ydoc, name }: YjsProps): string =>
-  wsProvider && ydoc ? `yjs:${ydoc.guid}:${name}` : 'local'
+  wsProvider && ydoc ? `yjs:${ydoc.guid}:${name}` : 'html'
 
-export default useYjsFeatures
+export default useYjsOptions

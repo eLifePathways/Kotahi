@@ -1,8 +1,10 @@
 /* eslint-disable react/prop-types, react/display-name */
 
 import { set } from 'lodash'
+import styled from 'styled-components'
+import { grid } from '@coko/client'
 
-import { ContentWaxEditor } from '../../../ui/wax'
+import { ContentWaxEditor, SimpleWaxEditor } from '../../../ui/wax'
 
 import StaticTextInput from './components/StaticTextInput'
 
@@ -13,8 +15,7 @@ import { Checkbox } from '../../shared/Checkbox'
 import { hasValue } from '../../../shared/htmlUtils'
 import { ColorPicker } from '../../shared'
 
-/* eslint-disable-next-line default-param-last */
-const createEditorComponent = (EditorComponent, shouldWrap = true, simple) => {
+const createEditorComponent = (EditorComponent, shouldWrap = true) => {
   /* eslint-disable-next-line no-unused-vars */
   return ({ validationStatus, setTouched, onChange, ...rest }) => {
     const editorComponent = (
@@ -28,7 +29,6 @@ const createEditorComponent = (EditorComponent, shouldWrap = true, simple) => {
           const cleanedVal = hasValue(val) ? val : ''
           onChange(cleanedVal)
         }}
-        simple={simple}
       />
     )
 
@@ -40,8 +40,12 @@ const createEditorComponent = (EditorComponent, shouldWrap = true, simple) => {
   }
 }
 
-const richEditor = createEditorComponent(ContentWaxEditor, false, false)
-const simpleWaxEditor = createEditorComponent(ContentWaxEditor, false, true)
+const EmailBodyEditor = styled(SimpleWaxEditor)`
+  height: ${grid(80)};
+`
+
+const richEditor = createEditorComponent(ContentWaxEditor, false)
+const simpleWaxEditor = createEditorComponent(EmailBodyEditor, false)
 
 const staticTextInput = props => {
   return <StaticTextInput {...props} />

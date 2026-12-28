@@ -592,8 +592,8 @@ const styles = css`
 
   :where(&) .math-node .math-src .ProseMirror::selection,
   :where(&) .math-node .math-src .ProseMirror *::selection {
-    background: var(--wax-selection-bg, Highlight);
-    color: var(--wax-selection-fg, HighlightText);
+    background: Highlight;
+    color: HighlightText;
   }
 
   :where(&) .math-node.math-editing .math-render {
@@ -648,21 +648,21 @@ const styles = css`
 
   :where(&.ProseMirror-focused) math-inline.math-select,
   :where(&.ProseMirror-focused) math-display.math-select .math-render {
-    background-color: var(--wax-selection-bg, Highlight);
-    color: var(--wax-selection-fg, HighlightText);
+    background-color: Highlight;
+    color: HighlightText;
   }
 
   :where(&.ProseMirror-focused) .math-node.math-select .math-render.parse-error,
   :where(&.ProseMirror-focused)
     .math-node.math-select.empty-math
     .math-render::before {
-    color: var(--wax-selection-fg, HighlightText);
+    color: HighlightText;
   }
 
   :where(&.math-window-inactive) math-inline.math-select,
   :where(&.math-window-inactive) math-display.math-select .math-render {
-    background-color: var(--wax-selection-inactive-bg, #c8c8c8);
-    color: var(--wax-selection-inactive-fg, #323232);
+    background-color: #c8c8c8;
+    color: #323232;
   }
 
   :where(&) .math-node.math-select .math-render::selection,

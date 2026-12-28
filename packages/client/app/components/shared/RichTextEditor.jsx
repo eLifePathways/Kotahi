@@ -11,9 +11,8 @@ const RichTextEditor = ({
 }) => {
   return (
     <SimpleWaxEditor
-      validationStatus={validationStatus}
+      invalid={validationStatus === 'error'}
       {...rest}
-      debounce={0}
       onBlur={() => {
         setTouched(set({}, rest.name, true))
       }}

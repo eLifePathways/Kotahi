@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable react/prop-types */
 
-import { useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Formik } from 'formik'
 import { useMutation } from '@apollo/client/react'
@@ -56,8 +56,12 @@ const FileInputComponent = ({
   )
 }
 
+const TextInputComponent = ({ validationStatus, ...props }) => (
+  <SimpleWaxEditor invalid={validationStatus === 'error'} {...props} />
+)
+
 const textInput = {
-  component: SimpleWaxEditor,
+  component: TextInputComponent,
   label: 'Text',
   name: 'text',
   type: 'text',
@@ -124,21 +128,32 @@ const AuthorFeedbackForm = ({
     },
   })
 
-  const triggerAutoSave = async formData => {
-    await submitAuthorProofingFeedback({
-      variables: {
-        id: manuscript.id,
-        input: JSON.stringify({
-          authorFeedback: {
-            ...formData,
-            edited: new Date(),
-          },
-        }),
-      },
-    })
-  }
+  const triggerAutoSave = useCallback(
+    async formData => {
+      await submitAuthorProofingFeedback({
+        variables: {
+          id: manuscript.id,
+          input: JSON.stringify({
+            authorFeedback: {
+              ...formData,
+              edited: new Date(),
+            },
+          }),
+        },
+      })
+    },
+    [submitAuthorProofingFeedback, manuscript.id],
+  )
+
+  const autoSaveText = useMemo(
+    () => _.debounce(text => triggerAutoSave({ text }), 1000),
+    [triggerAutoSave],
+  )
+
+  useEffect(() => () => autoSaveText.flush(), [autoSaveText])
 
   const submit = async formData => {
+    await autoSaveText.flush()
     setSubmitAuthorProofingFeedbackStatus('pending')
     await submitAuthorProofingFeedback({
       variables: {
@@ -213,7 +228,10 @@ const AuthorFeedbackForm = ({
                 component={textInput.component}
                 key={textInput.name}
                 name={textInput.name}
-                onChange={value => onDataChanged(textInput.name, value)}
+                onChange={value => {
+                  formikProps.setFieldValue(textInput.name, value)
+                  autoSaveText(value)
+                }}
                 readonly={readOnly}
                 setFieldValue={formikProps.setFieldValue}
                 setTouched={formikProps.setTouched}
