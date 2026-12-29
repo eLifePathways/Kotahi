@@ -40,6 +40,14 @@ const Mount = styled.div<{ $styles: RuleSet[] }>`
     margin: ${grid(3)} 0;
   }
 
+  :where(&) > :first-child {
+    margin-top: 0;
+  }
+
+  :where(&) > :last-child {
+    margin-bottom: 0;
+  }
+
   /* CSS to handle the placeholder text */
   :where(&) .empty-node::before {
     color: ${th('colorBorder')};

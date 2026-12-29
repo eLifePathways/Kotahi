@@ -27,14 +27,15 @@ const EditMessageModal = ({ close, onConfirm, message }) => {
   const [updatedContent, setUpdatedContent] = useState(message.content)
   const { t } = useTranslation()
 
+  const isUnchangedOrEmpty = html => !hasValue(html) || html === message.content
+
   const handleSave = () => onConfirm(updatedContent)
 
-  const saveIsDisabled =
-    !hasValue(updatedContent) || updatedContent === message.content
+  const saveIsDisabled = isUnchangedOrEmpty(updatedContent)
 
-  const onEnterPress = updatedMessage => {
-    if (saveIsDisabled) close()
-    else handleSave(updatedMessage)
+  const onEnterPress = html => {
+    if (isUnchangedOrEmpty(html)) close()
+    else onConfirm(html)
   }
 
   return (

@@ -3,7 +3,11 @@ import styled from 'styled-components'
 import { grid } from '@coko/client'
 
 import preview from '../../.storybook/preview'
-import { SimpleWaxEditor } from '../../app/ui/wax/layouts'
+import {
+  ChatWaxEditor,
+  FullWaxField,
+  SimpleWaxEditor,
+} from '../../app/ui/wax/layouts'
 
 const meta = preview.meta({
   component: SimpleWaxEditor,
@@ -32,9 +36,8 @@ const tallValue = Array.from(
 /**
  * `SimpleWaxEditor` is the short rich-text editor used across Kotahi outside
  * manuscripts: form fields, discussions, tasks, email templates and CMS
- * fields. It has inline formatting, links, lists, block quotes, headings and
- * notes, and can offer handlebars variables. `onChange` fires on every
- * change.
+ * fields. It has inline formatting, links, lists, block quotes and headings,
+ * and can offer handlebars variables. `onChange` fires on every change.
  */
 export const Simple = meta.story({
   args: {
@@ -85,5 +88,55 @@ export const SimpleWithLongContent = meta.story({
       </PagePadding>
     ),
   ],
+  parameters: { layout: 'fullscreen' },
+})
+
+const mentionUsers = [
+  { id: '1', username: 'alice' },
+  { id: '2', username: 'bob' },
+  { id: '3', username: 'carol' },
+]
+
+const chatMessage =
+  '<p>Thanks <span class="mention-tag" id="2">@bob</span>, the <strong>revised figures</strong> look good.</p>'
+
+/**
+ * `ChatWaxEditor` is the chat message input. It focuses on mount, shows the
+ * formatting toolbar only when the chevron button is toggled, and sends the
+ * message on Enter or with the send button, then clears itself. Typing `@`
+ * suggests the users in `mentionUsers`.
+ */
+export const Chat = meta.story({
+  render: (): ReactElement => <ChatWaxEditor mentionUsers={mentionUsers} />,
+})
+
+/**
+ * Editing an existing message, as in the edit message modal: the editor
+ * starts with the message and reports every change through `onChange`.
+ */
+export const ChatEditing = meta.story({
+  render: (): ReactElement => (
+    <ChatWaxEditor onChange={(): void => {}} value={chatMessage} />
+  ),
+})
+
+/**
+ * With `readonly`, only the message is shown, without the toolbar, send
+ * button or word count. The delete message modal uses it as a preview.
+ */
+export const ChatReadOnly = meta.story({
+  render: (): ReactElement => <ChatWaxEditor readonly value={chatMessage} />,
+})
+
+/**
+ * `FullWaxField` is the full manuscript editor as a form field, for forms
+ * that add the "Full Wax field" element. It has the full schema without math,
+ * hides the image and note buttons, and shows the comments column next to
+ * the text. Comments added here are not saved.
+ */
+export const FullField = meta.story({
+  render: (): ReactElement => (
+    <FullWaxField value="<p>A review answer with <strong>bold</strong>, <em>italic</em>, <u>underlined</u> and superscript<sup>1</sup> text.</p><p>A second paragraph.</p>" />
+  ),
   parameters: { layout: 'fullscreen' },
 })

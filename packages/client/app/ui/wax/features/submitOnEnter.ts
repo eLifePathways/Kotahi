@@ -1,10 +1,13 @@
-import { EditorState, Plugin } from 'prosemirror-state'
+import { EditorState, Plugin, PluginKey } from 'prosemirror-state'
+import type { EditorView } from 'prosemirror-view'
 
 import { serialize, type WaxFeature } from '../editor'
 
 type SubmitOnEnterOptions = {
   onSubmit: (html: string) => void
 }
+
+const submitKey = new PluginKey<SubmitOnEnterOptions>('submitOnEnter')
 
 const inListItem = (state: EditorState): boolean => {
   const { from, to } = state.selection
@@ -18,26 +21,38 @@ const inListItem = (state: EditorState): boolean => {
   return found
 }
 
-const isEmpty = (state: EditorState): boolean => !state.doc.textContent.trim()
+export const isEmpty = (state: EditorState): boolean =>
+  !state.doc.textContent.trim()
 
-const submitOnEnterPlugin = ({ onSubmit }: SubmitOnEnterOptions): Plugin =>
+export const submit = (view: EditorView): void => {
+  const { state } = view
+  const options = submitKey.getState(state)
+  if (!options || isEmpty(state)) return
+
+  options.onSubmit(serialize(state.schema, state.doc.content))
+
+  view.updateState(
+    EditorState.create({ schema: state.schema, plugins: state.plugins }),
+  )
+
+  view.dispatch(view.state.tr.setMeta('addToHistory', false))
+}
+
+const submitOnEnterPlugin = (options: SubmitOnEnterOptions): Plugin =>
   new Plugin({
+    key: submitKey,
+    state: {
+      init: (): SubmitOnEnterOptions => options,
+      apply: (_, value): SubmitOnEnterOptions => value,
+    },
     props: {
       handleKeyDown(view, event): boolean {
         if (event.key !== 'Enter' || event.shiftKey || event.isComposing)
           return false
 
-        const { state } = view
-        if (inListItem(state)) return false
-        if (isEmpty(state)) return true
+        if (inListItem(view.state)) return false
 
-        onSubmit(serialize(state.schema, state.doc.content))
-
-        view.updateState(
-          EditorState.create({ schema: state.schema, plugins: state.plugins }),
-        )
-
-        view.dispatch(view.state.tr.setMeta('addToHistory', false))
+        submit(view)
         return true
       },
     },

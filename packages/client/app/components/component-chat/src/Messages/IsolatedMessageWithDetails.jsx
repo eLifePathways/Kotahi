@@ -1,5 +1,4 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable jsx-a11y/no-autofocus */
 
 import styled from 'styled-components'
 import { ChatWaxEditor } from '../../../../ui/wax'
@@ -44,7 +43,6 @@ const IsolatedMessageWithDetails = ({ message, onChange, onEnterPress }) => {
       </LooseRowSpaced>
       <WaxEditorContainer>
         <ChatWaxEditor
-          autoFocus
           onChange={onChange}
           onEnterPress={onEnterPress}
           readonly={isReadOnly}

@@ -1,11 +1,9 @@
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/set-state-in-effect */
 /* eslint-disable promise/always-return */
-/* eslint-disable jsx-a11y/no-autofocus */
 /* eslint-disable react/prop-types */
 
 import * as React from 'react'
 import styled from 'styled-components'
-import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../../shared'
 import {
@@ -134,8 +132,6 @@ const SuperChatInput = ({
     (websocketConnection !== 'connected' &&
       websocketConnection !== 'reconnected')
 
-  const { t } = useTranslation()
-
   return (
     <ChatInputContainer>
       <ChatInputWrapper>
@@ -172,7 +168,6 @@ const SuperChatInput = ({
               </PreviewWrapper>
             )}
             <EditorMention
-              autoFocus
               field={{
                 name: 'comment',
               }}
@@ -181,7 +176,6 @@ const SuperChatInput = ({
               mentionsList={mentionsList}
               networkDisabled={networkDisabled}
               onEnterPress={onEnterPress}
-              placeholder={t('chat.Your message here...')}
               searchUsersCallBack={searchUsers} // props.participants is currently undefined
               staticSuggestions={participants}
             />

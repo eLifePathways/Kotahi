@@ -122,6 +122,14 @@ const StyledButton = styled(AntButton)<{
     `}
 
   ${(props): RuleSet | false =>
+    props.$iconOnly &&
+    css`
+      .ant-btn-icon {
+        display: flex;
+      }
+    `}
+
+  ${(props): RuleSet | false =>
     props.$reverse &&
     props.$ghost &&
     css`
