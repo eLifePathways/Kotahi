@@ -4,7 +4,7 @@ import { set } from 'lodash'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
 
-import { ContentWaxEditor, SimpleWaxEditor } from '../../../ui/wax'
+import { SimpleWaxEditor } from '../../../ui/wax'
 
 import StaticTextInput from './components/StaticTextInput'
 
@@ -44,7 +44,17 @@ const EmailBodyEditor = styled(SimpleWaxEditor)`
   height: ${grid(80)};
 `
 
-const richEditor = createEditorComponent(ContentWaxEditor, false)
+const ContentEditor = styled(SimpleWaxEditor).attrs({
+  images: true,
+  showHistoryButtons: true,
+  tables: true,
+})`
+  [contenteditable] {
+    min-height: 18rem;
+  }
+`
+
+const richEditor = createEditorComponent(ContentEditor, false)
 const simpleWaxEditor = createEditorComponent(EmailBodyEditor, false)
 
 const staticTextInput = props => {

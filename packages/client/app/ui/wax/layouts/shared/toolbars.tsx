@@ -39,12 +39,28 @@ const ListTools = (): ReactNode => (
   </>
 )
 
+type PickFromAssets = () => Promise<AssetFile | AssetFile[] | null | undefined>
+
+type SimpleToolbarProps = {
+  className?: string
+  history?: boolean
+  tables?: boolean
+  images?: { pickFromAssets: PickFromAssets }
+}
+
 export const SimpleToolbar = ({
   className,
-}: {
-  className?: string
-}): ReactNode => (
+  history = false,
+  tables = false,
+  images,
+}: SimpleToolbarProps): ReactNode => (
   <Toolbar className={className}>
+    {history && (
+      <>
+        <UndoButton />
+        <RedoButton />
+      </>
+    )}
     <BlockTypeSelect />
     <StrongButton />
     <EmphasisButton />
@@ -55,15 +71,14 @@ export const SimpleToolbar = ({
     <SmallCapsButton />
     <SpecialCharacters />
     <ListTools />
+    {tables && <InsertTableButton />}
+    {images && <ImageUploadButton pickFromAssets={images.pickFromAssets} />}
   </Toolbar>
 )
 
 type FullToolbarProps = {
   notes?: boolean
-  images?: {
-    pickFromAssets: () => Promise<AssetFile | AssetFile[] | null | undefined>
-  }
-  findAndReplace?: boolean
+  images?: { pickFromAssets: PickFromAssets }
   tracking?: {
     suggesting: boolean
     onChange: (suggesting: boolean) => void
@@ -74,7 +89,6 @@ type FullToolbarProps = {
 export const FullToolbar = ({
   notes = true,
   images,
-  findAndReplace = true,
   tracking,
 }: FullToolbarProps): ReactNode => (
   <Toolbar>
@@ -99,7 +113,7 @@ export const FullToolbar = ({
     {images ? (
       <ImageUploadButton pickFromAssets={images.pickFromAssets} />
     ) : null}
-    {findAndReplace ? <FindAndReplace /> : null}
+    <FindAndReplace />
     {tracking ? (
       <TrackingMode
         disabled={tracking.locked}

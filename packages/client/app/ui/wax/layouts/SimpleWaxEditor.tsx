@@ -13,12 +13,14 @@ import code from '../features/code'
 import emphasis from '../features/emphasis'
 import handlebars, { type HandlebarsVariable } from '../features/handlebars'
 import headings from '../features/headings'
+import images, { type AssetFile } from '../features/images'
 import link from '../features/link'
 import lists from '../features/lists'
 import smallCaps from '../features/smallCaps'
 import strong from '../features/strong'
 import subscript from '../features/subscript'
 import superscript from '../features/superscript'
+import tables from '../features/tables'
 import title from '../features/title'
 import underline from '../features/underline'
 import yjs, { type YjsOptions } from '../features/yjs'
@@ -35,7 +37,16 @@ const simpleOrder: SchemaOrder = {
     'text',
     'hard_break',
     'paragraph',
+    'figure',
+    'figcaption',
+    'image',
     'blockquote',
+    'table',
+    'table_caption',
+    'table_body',
+    'table_row',
+    'table_cell',
+    'table_header',
     'list_item',
     'bulletlist',
     'orderedlist',
@@ -61,14 +72,19 @@ const simpleOrder: SchemaOrder = {
 
 type SimpleFeatureOptions = {
   handlebarsVariables?: () => HandlebarsVariable[]
+  images?: boolean
+  tables?: boolean
   yjs?: YjsOptions
 }
 
 export const simpleFeatureSet = ({
   handlebarsVariables,
+  images: withImages = false,
+  tables: withTables = false,
   yjs: yjsOptions,
 }: SimpleFeatureOptions = {}): FeatureSet => ({
   features: [
+    ...(withImages ? [images] : []),
     code,
     strong,
     emphasis,
@@ -79,6 +95,7 @@ export const simpleFeatureSet = ({
     link,
     blockQuote,
     lists,
+    ...(withTables ? [tables] : []),
     ...(handlebarsVariables
       ? [handlebars({ variables: handlebarsVariables })]
       : []),
@@ -115,12 +132,16 @@ export type SimpleWaxEditorProps = YjsProps & {
   className?: string
   'data-testid'?: string
   handlebarsVariables?: HandlebarsVariable[]
+  images?: boolean
   invalid?: boolean
+  onAssetManager?: () => Promise<AssetFile | AssetFile[] | null>
   onBlur?: () => void
   onChange?: (html: string) => void
   placeholder?: string
   readonly?: boolean
+  showHistoryButtons?: boolean
   spellCheck?: boolean
+  tables?: boolean
   value?: string
 }
 
@@ -128,12 +149,16 @@ const SimpleWaxEditor = ({
   'data-testid': testId,
   className,
   handlebarsVariables,
+  images: withImages = false,
   invalid = false,
+  onAssetManager,
   onBlur,
   onChange,
   placeholder = '',
   readonly = false,
+  showHistoryButtons = false,
   spellCheck = false,
+  tables: withTables = false,
   value = '',
 
   // only relevant for yjs
@@ -151,10 +176,17 @@ const SimpleWaxEditor = ({
         handlebarsVariables: withHandlebars
           ? (): HandlebarsVariable[] => latestVariables.current ?? []
           : undefined,
+        images: withImages,
+        tables: withTables,
         yjs: yjsOptions,
       }),
-    [withHandlebars, latestVariables, yjsOptions],
+    [withHandlebars, latestVariables, withImages, withTables, yjsOptions],
   )
+
+  const imagePicker =
+    withImages && onAssetManager
+      ? { pickFromAssets: onAssetManager }
+      : undefined
 
   return (
     <Wrapper className={className} data-testid={testId} onBlur={onBlur}>
@@ -165,7 +197,13 @@ const SimpleWaxEditor = ({
         placeholder={placeholder}
         value={ydoc ? '' : value}
       >
-        {!readonly && <Menu />}
+        {!readonly && (
+          <Menu
+            history={showHistoryButtons}
+            images={imagePicker}
+            tables={withTables}
+          />
+        )}
 
         <Surface
           invalid={invalid}

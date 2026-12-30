@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest'
 import buildSchema from '../editor/schema'
 import { parse, serialize } from '../editor/htmlFormat'
 import { chatFeatureSet } from '../layouts/ChatWaxEditor'
-import { contentFeatureSet } from '../layouts/ContentWaxEditor'
 import { fullFeatureSet } from '../layouts/FullWaxEditor'
 import { productionFeatureSet } from '../layouts/ProductionWaxEditor'
 import { simpleFeatureSet } from '../layouts/SimpleWaxEditor'
@@ -63,7 +62,7 @@ const layoutsWithoutNotes = ['simple', 'simple-handlebars']
 const withoutNotes = (html: string): string =>
   html.replace(/<footnote\b[^>]*>(.*?)<\/footnote>/g, '$1')
 
-const layoutsWithoutStrikethrough = ['simple', 'simple-handlebars']
+const layoutsWithoutStrikethrough = ['simple', 'simple-handlebars', 'cms']
 
 const withoutStrikethrough = (html: string): string => {
   const template = document.createElement('template')
@@ -126,7 +125,7 @@ const layouts: Record<string, () => FeatureSet> = {
   production: () => productionFeatureSet(),
   'author-proofing': () => productionFeatureSet(),
   chat: () => chatFeatureSet({ onEnterPress: noop, mentionUsers: () => [] }),
-  cms: () => contentFeatureSet(),
+  cms: () => simpleFeatureSet({ images: true, tables: true }),
 }
 
 describe('layout schemas', () => {

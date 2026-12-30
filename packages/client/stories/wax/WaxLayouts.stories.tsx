@@ -91,6 +91,33 @@ export const SimpleWithLongContent = meta.story({
   parameters: { layout: 'fullscreen' },
 })
 
+const contentValue =
+  '<h2>About the journal</h2><p class="paragraph">The journal publishes <strong>open access</strong> research. Read the <a href="https://example.com">submission guidelines</a> before submitting.</p><ul><li data-listnumber=""><p class="paragraph">Original research</p></li><li data-listnumber=""><p class="paragraph">Reviews</p></li></ul><table><tbody><tr><th><p class="paragraph">Article type</p></th><th><p class="paragraph">Word limit</p></th></tr><tr><td><p class="paragraph">Research</p></td><td><p class="paragraph">8000</p></td></tr><tr><td><p class="paragraph">Review</p></td><td><p class="paragraph">6000</p></td></tr></tbody></table>'
+
+const sampleImage = {
+  url: `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160"><rect width="320" height="160" fill="#dbe7df"/><text x="160" y="88" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#3d6b4f">Sample image</text></svg>',
+  )}`,
+  alt: 'Sample image',
+}
+
+/**
+ * With `images` and `tables`, the editor also inserts tables and figures with
+ * captions. The CMS page content and footer text fields use it this way.
+ * Images are picked through `onAssetManager`, which opens the asset manager in
+ * the app and here returns a sample image; without it, the image button is
+ * hidden but saved images still load.
+ */
+export const SimpleWithImagesAndTables = meta.story({
+  args: {
+    images: true,
+    onAssetManager: () => Promise.resolve(sampleImage),
+    showHistoryButtons: true,
+    tables: true,
+    value: contentValue,
+  },
+})
+
 const mentionUsers = [
   { id: '1', username: 'alice' },
   { id: '2', username: 'bob' },

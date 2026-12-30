@@ -355,21 +355,6 @@
       ]
     },
     {
-      "name": "strikethrough",
-      "attrs": {
-        "class": "strikethrough"
-      },
-      "parseDOM": [
-        {
-          "tag": "span.strikethrough"
-        }
-      ],
-      "toDOM": "<span class=\"strikethrough\"></span>",
-      "excludes": [
-        "strikethrough"
-      ]
-    },
-    {
       "name": "underline",
       "parseDOM": [
         {
