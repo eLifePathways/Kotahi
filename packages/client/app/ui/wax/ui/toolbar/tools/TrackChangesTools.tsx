@@ -36,18 +36,21 @@ const Count = styled.span`
 `
 
 type TrackingModeProps = {
+  className?: string
   suggesting: boolean
   onChange: (suggesting: boolean) => void
   disabled?: boolean
 }
 
 export const TrackingMode = ({
+  className,
   suggesting,
   onChange,
   disabled = false,
 }: TrackingModeProps): ReactNode => (
   <StyledSelect
     aria-label="Editing mode"
+    className={className}
     disabled={disabled}
     onChange={(value): void => onChange(value === 'suggesting')}
     options={[

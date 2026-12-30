@@ -10,7 +10,8 @@ import ManuscriptsTable from '../../../ui/shared/ManuscriptsTable'
 import useManuscriptsTable from '../../../pages/hooks/useManuscriptsTable'
 
 import MessageContainer from '../../component-chat/src/MessageContainer'
-import ChatPanelExpandButton from '../../../ui/shared/ChatPanelExpandButton'
+import { Chat } from '../../../ui/base/Icons'
+import PanelExpandButton from '../../../ui/shared/PanelExpandButton'
 import {
   ActionButton,
   Columns,
@@ -101,11 +102,13 @@ const Manuscripts = props => {
                   </ActionButton>
                 )}
 
-                <ChatPanelExpandButton
+                <PanelExpandButton
+                  count={channelData?.unreadMessagesCount}
+                  data-testid="expand-chat"
+                  icon={<Chat aria-hidden />}
                   isOpen={isAdminChatOpen}
                   label={t('chat.Show group manager discussion')}
                   onClick={toggleAdminChat}
-                  unreadCount={channelData?.unreadMessagesCount}
                 />
               </ControlsContainer>
             </FlexRow>

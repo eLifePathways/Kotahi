@@ -12,7 +12,8 @@ import DecisionAndReviews from './DecisionAndReviews'
 import CreateANewVersion from './CreateANewVersion'
 import ReadonlyFormTemplate from '../../../component-review/src/components/metadata/ReadonlyFormTemplate'
 import MessageContainer from '../../../component-chat/src/MessageContainer'
-import ChatPanelExpandButton from '../../../../ui/shared/ChatPanelExpandButton'
+import { Chat } from '../../../../ui/base/Icons'
+import PanelExpandButton from '../../../../ui/shared/PanelExpandButton'
 
 import {
   VersionSwitcher,
@@ -39,7 +40,7 @@ const TabPanel = styled.div`
   }
 `
 
-const FloatingChatPanelExpandButton = styled(ChatPanelExpandButton)`
+const FloatingChatPanelExpandButton = styled(PanelExpandButton)`
   margin-top: 16px;
   position: absolute;
   right: 18px;
@@ -280,9 +281,12 @@ const Submit = ({
             onToggle={toggleSubmisionDiscussionVisibility}
           />
           <FloatingChatPanelExpandButton
+            count={channelData?.unreadMessagesCount}
+            data-testid="expand-chat"
+            icon={<Chat aria-hidden />}
             isOpen={isSubmisionDiscussionVisible}
+            label={t('chat.Show Chat')}
             onClick={toggleSubmisionDiscussionVisibility}
-            unreadCount={channelData?.unreadMessagesCount}
           />
         </>
       )}

@@ -3,7 +3,7 @@
 import { useContext } from 'react'
 import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
-import { FullWaxEditor } from '../../../../ui/wax'
+import { ManuscriptWaxEditor } from '../../../../ui/wax'
 import { ConfigContext } from '../../../config/src'
 import { isEditableManuscriptFile } from '../../../../shared/manuscriptUtils'
 
@@ -31,15 +31,10 @@ const ManuscriptContainer = styled.div`
   grid-area: manuscript;
   overflow-y: scroll;
   padding: 2em;
+`
 
-  #wax-container {
-    max-width: 1200px;
-    min-height: 0;
-
-    & > div > div {
-      display: block;
-    }
-  }
+const ManuscriptEditor = styled(ManuscriptWaxEditor)`
+  max-width: 1200px;
 `
 
 const Manuscript = ({ file, content, currentUser, manuscript }) => {
@@ -50,7 +45,7 @@ const Manuscript = ({ file, content, currentUser, manuscript }) => {
     <Columns>
       {isEditableManuscriptFile(file) ? (
         <ManuscriptContainer>
-          <FullWaxEditor
+          <ManuscriptEditor
             citationStyleName={config?.production?.citationStyles?.styleName}
             readonly
             setComments={() => JSON.parse(manuscript.meta.comments) || []}

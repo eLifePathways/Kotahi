@@ -7,7 +7,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
 import { th } from '@coko/client'
-import { FullWaxEditor } from '../../../../../ui/wax'
+import { ManuscriptWaxEditor } from '../../../../../ui/wax'
 import { ConfigContext } from '../../../../config/src'
 import { Info } from '../style'
 import { useGetSpecificFiles } from '../../../../asset-manager/src/queries'
@@ -152,9 +152,9 @@ const EditorSection = ({
         />
       )}
       <Wrapper>
-        <FullWaxEditor
+        <ManuscriptWaxEditor
           aiConfig={aiConfig}
-          authorComments={isAuthorMode}
+          canReplyToComments={!isAuthorMode}
           citationStyleName={config?.production?.citationStyles?.styleName}
           getComments={saveComments}
           manuscriptId={manuscript.id}

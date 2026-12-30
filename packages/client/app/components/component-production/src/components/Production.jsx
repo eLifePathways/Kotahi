@@ -13,7 +13,7 @@ import { css } from '@codemirror/lang-css'
 import Page from '../../../../ui/shared/Page'
 import { FlexRow } from '../../../../globals'
 import { ConfigContext } from '../../../config/src'
-import { ProductionWaxEditor } from '../../../../ui/wax'
+import { ManuscriptWaxEditor } from '../../../../ui/wax'
 import { DownloadDropdown } from './DownloadDropdown'
 import {
   ErrorBoundary,
@@ -228,26 +228,27 @@ const Production = ({
     showContent = canSubmitWithBlankEditor || false
   }
 
-  const fallbackOnCrossrefAfterDatacite =
-    config?.production?.fallbackOnCrossrefAfterDatacite
-
   const editorSection = {
     content: (
       <ScrollableTabContent>
         {showContent ? (
           <>
             {manuscript ? (
-              <ProductionWaxEditor
+              <ManuscriptWaxEditor
                 aiConfig={aiConfig}
                 citationStyleName={
                   config?.production?.citationStyles?.styleName
                 }
-                fallbackOnCrossrefAfterDatacite={
-                  fallbackOnCrossrefAfterDatacite
-                }
+                citationTools={{
+                  findReference: updateCrossRef,
+                  formatCallouts: updateCallout,
+                  formatReference: updateCiteProc,
+                  getDataFromDatacite,
+                  parseReference: updateAnystyle,
+                }}
                 getComments={debouncedSaveComments}
-                getDataFromDatacite={getDataFromDatacite}
                 isAuthorProofingVersion={isAuthorProofingVersion}
+                jatsSideMenu
                 manuscriptId={manuscript.id}
                 onAssetManager={onAssetManager}
                 onSuggestingChange={onSuggestingChange}
@@ -258,10 +259,7 @@ const Production = ({
                 }}
                 setComments={getManuscriptComments}
                 suggesting={suggesting}
-                updateAnystyle={updateAnystyle}
-                updateCallout={updateCallout}
-                updateCiteProc={updateCiteProc}
-                updateCrossRef={updateCrossRef}
+                useComments
                 user={currentUser}
                 value={source}
               />

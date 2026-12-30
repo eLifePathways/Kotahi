@@ -6,7 +6,7 @@ import styled from 'styled-components'
 import { CssAssistantContext } from '../hooks/CssAssistantContext'
 import { ConfigContext } from '../../config/src'
 import { setImagesDefaultStyles } from '../utils'
-import { FullWaxEditor } from '../../../ui/wax'
+import { ManuscriptWaxEditor } from '../../../ui/wax'
 import useIncrementalTarget from '../hooks/useIncrementalTarget'
 
 const StyledEditor = styled.div`
@@ -167,7 +167,7 @@ const Editor = ({
       />
       {!passedContent && (
         <HiddenWaxEditor>
-          <FullWaxEditor
+          <ManuscriptWaxEditor
             citationStyleName={config?.production?.citationStyles?.styleName}
             getActiveViewDom={setPassedContent}
             readonly={!contentEditable}

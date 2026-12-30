@@ -1,13 +1,23 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Input } from 'antd'
+import type { TextAreaRef } from 'antd/es/input/TextArea'
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
 import { sortBy } from 'lodash'
 import { TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
 
+import { Check, Comment as CommentIcon } from '../../base/Icons'
 import Button from '../../shared/Button'
-import ButtonGroup from '../../shared/ButtonGroup'
+import EmptyState from '../../shared/EmptyState'
 import { useWax } from '../editor'
 import {
   commentsPanelClass,
@@ -18,6 +28,8 @@ import {
   setCommentsFocused,
   type Comment,
 } from '../features/comments'
+
+dayjs.extend(relativeTime)
 
 type CommentUser = { userId: string; displayName: string }
 
@@ -34,7 +46,29 @@ const goTo = (view: EditorView | undefined, pos: number): void => {
 const Entry = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${grid(0.5)};
+  gap: ${grid(1)};
+`
+
+const Form = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${grid(2)};
+
+  &:not(:first-child) {
+    border-top: 1px solid ${th('color.gray90')};
+    padding-top: ${grid(3)};
+  }
+`
+
+const Actions = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${grid(2)};
+  justify-content: flex-end;
+`
+
+const ResolveButton = styled(Button)`
+  margin-right: auto;
 `
 
 const Track = styled.div`
@@ -53,13 +87,17 @@ const SlidingList = styled.div`
   }
 `
 
-const Empty = styled.p`
-  color: ${th('colorTextMuted')};
-  font-size: ${th('fontSizeBaseSmall')};
-  margin: 0;
+const Meta = styled.div`
+  align-items: baseline;
+  display: flex;
+  gap: ${grid(2)};
 `
 
-const Meta = styled.div`
+const Author = styled.span`
+  font-weight: 500;
+`
+
+const Time = styled.time`
   color: ${th('colorTextMuted')};
   font-size: ${th('fontSizeBaseSmall')};
 `
@@ -70,14 +108,17 @@ const Card = styled.article`
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: ${grid(1)};
+  gap: ${grid(3)};
   margin-left: ${grid(5)};
-  padding: ${grid(1.5)};
-  transition: margin 0.15s ease;
+  padding: ${grid(3)};
+  transition:
+    margin 0.15s ease,
+    background-color 0.15s ease;
 
   &[aria-current='true'] {
-    border-color: ${th('colorPrimary')};
-    box-shadow: 0 0 0 1px ${th('colorPrimary')};
+    background-color: ${th('colorBackground')};
+    border-left: 4px solid ${th('colorPrimary')};
+    padding-left: calc(${grid(3)} - 3px);
     margin-left: 0;
     margin-right: ${grid(5)};
   }
@@ -116,24 +157,28 @@ const CommentCard = ({
 
 type ReplyFormProps = {
   comment: Comment
-  showTitle: boolean
   user: CommentUser
 }
 
-const ReplyForm = ({ comment, showTitle, user }: ReplyFormProps): ReactNode => {
+const ReplyForm = ({ comment, user }: ReplyFormProps): ReactNode => {
   const { view } = useWax()
   const [content, setContent] = useState('')
-  const [title, setTitle] = useState(comment.data.title)
+  const inputRef = useRef<TextAreaRef>(null)
   const isNew = comment.data.conversation.length === 0
+  const [startedNew] = useState(isNew)
+
+  useEffect(() => {
+    if (startedNew) inputRef.current?.focus()
+  }, [startedNew])
 
   const post = (): void => {
     if (!view || !content.trim()) return
-    replyToComment(
-      comment.id,
-      { content, timestamp: Date.now(), ...user },
-      showTitle ? title : undefined,
-    )(view.state, view.dispatch)
+    replyToComment(comment.id, { content, timestamp: Date.now(), ...user })(
+      view.state,
+      view.dispatch,
+    )
     setContent('')
+    inputRef.current?.focus()
   }
 
   const resolve = (): void => {
@@ -142,26 +187,31 @@ const ReplyForm = ({ comment, showTitle, user }: ReplyFormProps): ReactNode => {
   }
 
   return (
-    <Entry onClick={(event): void => event.stopPropagation()}>
-      {showTitle && isNew ? (
-        <Input
-          aria-label="Comment title"
-          onChange={(event): void => setTitle(event.target.value)}
-          placeholder="Title"
-          value={title}
-        />
-      ) : null}
+    <Form onClick={(event): void => event.stopPropagation()}>
       <Input.TextArea
         aria-label={isNew ? 'Comment' : 'Reply'}
         autoSize={{ minRows: 2 }}
         onChange={(event): void => setContent(event.target.value)}
         placeholder={isNew ? 'Write a comment' : 'Reply'}
+        ref={inputRef}
         value={content}
       />
-      <ButtonGroup justify="right">
-        <Button onClick={resolve} size="small">
-          {isNew ? 'Cancel' : 'Resolve'}
-        </Button>
+      <Actions>
+        {!isNew && (
+          <ResolveButton
+            icon={<Check aria-hidden />}
+            onClick={resolve}
+            size="small"
+            type="text"
+          >
+            Resolve
+          </ResolveButton>
+        )}
+        {isNew && (
+          <Button onClick={resolve} size="small">
+            Cancel
+          </Button>
+        )}
         <Button
           disabled={!content.trim()}
           onClick={post}
@@ -170,20 +220,20 @@ const ReplyForm = ({ comment, showTitle, user }: ReplyFormProps): ReactNode => {
         >
           Post
         </Button>
-      </ButtonGroup>
-    </Entry>
+      </Actions>
+    </Form>
   )
 }
 
 type CommentsPanelProps = {
   user: CommentUser
-  showTitle?: boolean
+  canReply?: boolean
   className?: string
 }
 
 const CommentsPanel = ({
   user,
-  showTitle = false,
+  canReply = true,
   className,
 }: CommentsPanelProps): ReactNode => {
   const { view, state } = useWax()
@@ -235,7 +285,17 @@ const CommentsPanel = ({
       ref={trackRef}
     >
       <SlidingList aria-label="Comments" ref={listRef} role="region">
-        {comments.length === 0 ? <Empty>No comments</Empty> : null}
+        {comments.length === 0 && (
+          <EmptyState
+            description={
+              view?.editable
+                ? 'Select some text and choose Comment to start a discussion.'
+                : 'Comments on this text will appear here.'
+            }
+            icon={<CommentIcon />}
+            title="No comments yet"
+          />
+        )}
         {sortBy(comments, c => c.from).map(comment => {
           const isActive = comment.id === activeId
 
@@ -243,28 +303,25 @@ const CommentsPanel = ({
             <CommentCard
               active={isActive}
               key={comment.id}
-              label={comment.data.title || 'Comment'}
+              label="Comment"
               onSelect={(): void => goTo(view, comment.from)}
             >
-              {showTitle && comment.data.title ? (
-                <strong>{comment.data.title}</strong>
-              ) : null}
               {comment.data.conversation.map(entry => (
                 <Entry key={entry.timestamp}>
                   <Meta>
-                    {entry.displayName} ·{' '}
-                    {new Date(entry.timestamp).toLocaleString()}
+                    <Author>{entry.displayName}</Author>
+                    <Time
+                      dateTime={new Date(entry.timestamp).toISOString()}
+                      title={new Date(entry.timestamp).toLocaleString()}
+                    >
+                      {dayjs(entry.timestamp).fromNow()}
+                    </Time>
                   </Meta>
                   <div>{entry.content}</div>
                 </Entry>
               ))}
-              {isActive ? (
-                <ReplyForm
-                  comment={comment}
-                  key={comment.data.conversation.length}
-                  showTitle={showTitle}
-                  user={user}
-                />
+              {isActive && canReply ? (
+                <ReplyForm comment={comment} user={user} />
               ) : null}
             </CommentCard>
           )

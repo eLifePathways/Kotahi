@@ -2,7 +2,7 @@ import { toggleMark, wrapIn } from 'prosemirror-commands'
 import { NodeRange, type MarkSpec, type NodeSpec } from 'prosemirror-model'
 import type { Command } from 'prosemirror-state'
 import { liftTarget } from 'prosemirror-transform'
-import { css } from 'styled-components'
+import { css, type RuleSet } from 'styled-components'
 import { grid, th } from '@coko/client'
 
 import {
@@ -227,31 +227,26 @@ const inlineLabels: Record<string, string> = {
   'span.glossary-term': 'Glossary term',
 }
 
-const labelVariable = (selector: string): string =>
-  `--jats-${selector.split('.')[1]}`
+export const jatsLabels = [
+  ...Object.values(blockLabels),
+  ...Object.values(inlineLabels),
+]
 
-const labelContent = (labels: Record<string, string>): string =>
-  Object.entries(labels)
-    .map(
-      ([selector, label]) =>
-        `:where(&) ${selector}::before { content: var(${labelVariable(selector)}, '${label}'); }`,
-    )
-    .join('\n')
+export type JatsLabels = Partial<Record<string, string>>
 
 const cssString = (text: string): string =>
   `"${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ')}"`
 
-export const jatsLabelStyle = (
-  translate: (label: string) => string,
-): Record<string, string> =>
-  Object.fromEntries(
-    Object.entries({ ...blockLabels, ...inlineLabels }).map(
-      ([selector, label]) => [
-        labelVariable(selector),
-        cssString(translate(label)),
-      ],
-    ),
-  )
+const labelContent = (
+  selectors: Record<string, string>,
+  labels: JatsLabels,
+): string =>
+  Object.entries(selectors)
+    .map(
+      ([selector, label]) =>
+        `:where(&) ${selector}::before { content: ${cssString(labels[label] ?? label)}; }`,
+    )
+    .join('\n')
 
 const blocks = Object.keys(blockLabels).join(', ')
 const inlines = Object.keys(inlineLabels).join(', ')
@@ -271,7 +266,7 @@ const label = css`
   white-space: nowrap;
 `
 
-const styles = css`
+const styles = (labels: JatsLabels): RuleSet => css`
   :where(&) :is(${blocks}) {
     border-left: 3px solid ${th('colorBorder')};
     padding-left: ${grid(2)};
@@ -337,15 +332,17 @@ const styles = css`
     padding: 0 ${grid(1)};
   }
 
-  ${labelContent(blockLabels)}
-  ${labelContent(inlineLabels)}
+  ${labelContent(blockLabels, labels)}
+  ${labelContent(inlineLabels, labels)}
 `
 
-const jatsTags: WaxFeature = {
+export type JatsTagsOptions = { labels?: JatsLabels }
+
+const jatsTags = ({ labels = {} }: JatsTagsOptions = {}): WaxFeature => ({
   name: 'jatsTags',
-  styles,
+  styles: styles(labels),
   nodes: jatsNodes,
   marks: jatsMarks,
-}
+})
 
 export default jatsTags

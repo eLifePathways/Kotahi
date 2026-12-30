@@ -3,6 +3,7 @@
 
 import { useMemo, useState } from 'react'
 import styled from 'styled-components'
+import { useTranslation } from 'react-i18next'
 import { uuid } from '@coko/client'
 import DecisionVersion from './DecisionVersion'
 import gatherManuscriptVersions from '../../../../shared/manuscript_versions'
@@ -14,9 +15,10 @@ import {
   Manuscript,
 } from '../../../shared'
 import MessageContainer from '../../../component-chat/src/MessageContainer'
-import ChatPanelExpandButton from '../../../../ui/shared/ChatPanelExpandButton'
+import { Chat } from '../../../../ui/base/Icons'
+import PanelExpandButton from '../../../../ui/shared/PanelExpandButton'
 
-const FloatingChatPanelExpandButton = styled(ChatPanelExpandButton)`
+const FloatingChatPanelExpandButton = styled(PanelExpandButton)`
   margin-top: 16px;
   position: absolute;
   right: 18px;
@@ -87,6 +89,7 @@ const DecisionVersions = ({
   suggesting,
   onSuggestingChange,
 }) => {
+  const { t } = useTranslation()
   const versions = gatherManuscriptVersions(manuscript)
   const firstVersion = versions[versions.length - 1]
 
@@ -200,11 +203,14 @@ const DecisionVersions = ({
             onToggle={toggleDiscussionVisibility}
           />
           <FloatingChatPanelExpandButton
-            isOpen={isDiscussionVisible}
-            onClick={toggleDiscussionVisibility}
-            unreadCount={
+            count={
               chatProps.unreadMessagesQueryResult?.data?.unreadMessagesCount
             }
+            data-testid="expand-chat"
+            icon={<Chat aria-hidden />}
+            isOpen={isDiscussionVisible}
+            label={t('chat.Show Chat')}
+            onClick={toggleDiscussionVisibility}
           />
         </>
       )}

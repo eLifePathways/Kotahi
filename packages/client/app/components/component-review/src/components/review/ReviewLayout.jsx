@@ -20,14 +20,15 @@ import {
   VersionSwitcher,
 } from '../../../../shared'
 import MessageContainer from '../../../../component-chat/src/MessageContainer'
-import ChatPanelExpandButton from '../../../../../ui/shared/ChatPanelExpandButton'
+import { Chat } from '../../../../../ui/base/Icons'
+import PanelExpandButton from '../../../../../ui/shared/PanelExpandButton'
 import SharedReviewerGroupReviews from './SharedReviewerGroupReviews'
 import FormTemplate from '../../../../component-submit/src/components/FormTemplate'
 import { ConfigContext } from '../../../../config/src'
 import YjsContext from '../../../../provider-yjs/YjsProvider'
 import { NEW_REVIEW_FRAGMENT } from '../../../../../queries'
 
-const FloatingChatPanelExpandButton = styled(ChatPanelExpandButton)`
+const FloatingChatPanelExpandButton = styled(PanelExpandButton)`
   margin-top: 16px;
   position: absolute;
   right: 18px;
@@ -402,9 +403,12 @@ const ReviewLayout = ({
             onToggle={toggleSubmissionDiscussionVisibility}
           />
           <FloatingChatPanelExpandButton
+            count={channelData?.unreadMessagesCount}
+            data-testid="expand-chat"
+            icon={<Chat aria-hidden />}
             isOpen={isDiscussionVisible}
+            label={t('chat.Show Chat')}
             onClick={toggleSubmissionDiscussionVisibility}
-            unreadCount={channelData?.unreadMessagesCount}
           />
         </>
       )}

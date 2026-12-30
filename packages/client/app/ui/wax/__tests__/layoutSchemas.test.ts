@@ -5,8 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import buildSchema from '../editor/schema'
 import { parse, serialize } from '../editor/htmlFormat'
 import { chatFeatureSet } from '../layouts/ChatWaxEditor'
-import { fullFeatureSet } from '../layouts/FullWaxEditor'
-import { productionFeatureSet } from '../layouts/ProductionWaxEditor'
+import { manuscriptFeatureSet } from '../layouts/ManuscriptWaxEditor'
 import { simpleFeatureSet } from '../layouts/SimpleWaxEditor'
 import type { FeatureSet } from '../editor'
 import describeSchema from './describeSchema'
@@ -121,9 +120,9 @@ const layouts: Record<string, () => FeatureSet> = {
     simpleFeatureSet({
       handlebarsVariables: () => [],
     }),
-  full: () => fullFeatureSet(),
-  production: () => productionFeatureSet(),
-  'author-proofing': () => productionFeatureSet(),
+  full: () => manuscriptFeatureSet({ citation: { readOnly: true } }),
+  production: () => manuscriptFeatureSet(),
+  'author-proofing': () => manuscriptFeatureSet(),
   chat: () => chatFeatureSet({ onEnterPress: noop, mentionUsers: () => [] }),
   cms: () => simpleFeatureSet({ images: true, tables: true }),
 }

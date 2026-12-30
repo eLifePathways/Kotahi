@@ -11,7 +11,9 @@ type SwitchProps = ComponentProps<typeof AntSwitch> & {
   labelPosition?: LabelPosition
 }
 
-const Wrapper = styled.span`
+const Wrapper = styled.label<{ $disabled?: boolean }>`
+  cursor: ${(props): string => (props.$disabled ? 'not-allowed' : 'pointer')};
+
   .ant-switch:focus-visible {
     outline: 2px solid ${th('colorPrimary')};
   }
@@ -35,7 +37,7 @@ const Switch = (props: SwitchProps): React.ReactNode => {
   const { className, label = null, labelPosition = 'right', ...rest } = props
 
   return (
-    <Wrapper className={className}>
+    <Wrapper $disabled={rest.disabled} className={className}>
       {label && labelPosition === 'left' && (
         <Label $labelPosition={labelPosition}>{label}</Label>
       )}

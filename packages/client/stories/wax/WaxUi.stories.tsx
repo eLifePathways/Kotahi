@@ -288,7 +288,7 @@ const imagesSet = only(images)
 const tablesSet = only(tables)
 const findAndReplaceSet = only(strong, findAndReplace)
 const citationSet = only(citationFeature)
-const jatsSet = only(title, headings, jatsTags, citationFeature)
+const jatsSet = only(title, headings, jatsTags(), citationFeature)
 
 const reviewer = { userId: 'reviewer', displayName: 'Grace Reviewer' }
 
@@ -940,14 +940,26 @@ export const TrackChanges = meta.story({
 /**
  * `CommentsPanel` lists the comments, in document order. Click one to go to
  * its text; the active comment gets a reply form. Add a comment by selecting
- * text and picking "Comment" in the bubble under the selection. With
- * `showTitle`, new comments get a title.
+ * text and picking "Comment" in the bubble under the selection.
  */
 export const Comments = meta.story({
   args: {
     featureSet: commentsSet,
     value: commentsValue,
-    side: <CommentsPanel showTitle user={user} />,
+    side: <CommentsPanel user={user} />,
+  },
+})
+
+/**
+ * With `canReply` off, the active comment has no reply form or Resolve
+ * button, so comments can be read but not answered. The decision page uses
+ * this for authors viewing the manuscript read-only.
+ */
+export const CommentsWithoutReplies = meta.story({
+  args: {
+    featureSet: commentsSet,
+    value: commentsValue,
+    side: <CommentsPanel canReply={false} user={user} />,
   },
 })
 

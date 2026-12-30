@@ -5,7 +5,7 @@ import { useContext, useState } from 'react'
 import styled from 'styled-components'
 import i18next from 'i18next'
 import diff from 'node-htmldiff'
-import { FullWaxEditor } from '../../../../ui/wax'
+import { ManuscriptWaxEditor } from '../../../../ui/wax'
 import { ActionButton, Section, Checkbox } from '../../../shared'
 import { getLanguages } from '../../../../i18n'
 import { convertTimestampToDateString } from '../../../../shared/dateUtils'
@@ -341,7 +341,7 @@ const Versioning = ({
                 </ActionButton>
               ) : null}
             </h5>
-            <FullWaxEditor
+            <ManuscriptWaxEditor
               citationStyleName={config?.production?.citationStyles?.styleName}
               key={`${useDiffing}-${versionList[shownVersion].created}`}
               readonly

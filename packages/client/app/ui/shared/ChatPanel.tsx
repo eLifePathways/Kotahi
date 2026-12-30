@@ -3,41 +3,17 @@ import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
 import { th, grid } from '@coko/client'
 
+import SlidingPanel from './SlidingPanel'
 import Tabs from './Tabs'
-import { collapseTransition } from '../constants'
 import { ExpandMenu } from '../base/Icons'
 
 const panelWidth = '26em'
 
 // && beats ambient "last child" flex rules some host layouts apply.
-const Wrapper = styled.div<{ $isOpen: boolean }>`
+const Panel = styled(SlidingPanel)`
   && {
-    background-color: ${th('colorBackground')};
-    border-left: 1px solid ${th('colorBorder')};
-
-    display: flex;
-    overflow: hidden;
-
     height: 100%;
-    max-width: ${panelWidth};
-    min-width: 0;
-
-    flex: ${(props): string => (props.$isOpen ? `0 0 ${panelWidth}` : '0 0 0')};
-    border-left-width: ${(props): string => (props.$isOpen ? '1px' : '0')};
-    transition:
-      flex ${collapseTransition},
-      border-left-width ${collapseTransition};
-    will-change: flex-basis;
   }
-`
-
-// Fixed width so it isn't reflowed on every frame of Wrapper's transition.
-const PanelContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  height: 100%;
-  width: ${panelWidth};
 `
 
 // Reaches into AntD's internals so the active tabpane fills the height.
@@ -99,7 +75,7 @@ type ChatPanelProps = {
 /**
  * Animated, collapsible, tabbed side panel for chat / discussion UIs.
  * Open / closed state and tab content are owned by the consumer.
- * The expand control lives outside this: see `ChatPanelExpandButton`.
+ * The expand control lives outside this: see `PanelExpandButton`.
  */
 const ChatPanel = ({
   isOpen,
@@ -110,23 +86,21 @@ const ChatPanel = ({
   const { t } = useTranslation()
 
   return (
-    <Wrapper $isOpen={isOpen} data-testid="chat-panel">
-      <PanelContent inert={!isOpen}>
-        <FillHeightTabs
-          defaultActiveKey={defaultActiveKey}
-          items={items}
-          tabBarExtraContent={
-            <CollapseButton
-              aria-label={t('chat.Hide Chat')}
-              onClick={onToggle}
-              title={t('chat.Hide Chat')}
-            >
-              <ExpandMenu aria-hidden />
-            </CollapseButton>
-          }
-        />
-      </PanelContent>
-    </Wrapper>
+    <Panel data-testid="chat-panel" isOpen={isOpen} width={panelWidth}>
+      <FillHeightTabs
+        defaultActiveKey={defaultActiveKey}
+        items={items}
+        tabBarExtraContent={
+          <CollapseButton
+            aria-label={t('chat.Hide Chat')}
+            onClick={onToggle}
+            title={t('chat.Hide Chat')}
+          >
+            <ExpandMenu aria-hidden />
+          </CollapseButton>
+        }
+      />
+    </Panel>
   )
 }
 

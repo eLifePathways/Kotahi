@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
+import type { Node } from 'prosemirror-model'
 import styled from 'styled-components'
 import { grid } from '@coko/client'
 
@@ -6,8 +7,13 @@ import preview from '../../.storybook/preview'
 import {
   ChatWaxEditor,
   FullWaxField,
+  ManuscriptWaxEditor,
   SimpleWaxEditor,
 } from '../../app/ui/wax/layouts'
+import { manuscriptFeatureSet } from '../../app/ui/wax/layouts/ManuscriptWaxEditor'
+import buildSchema from '../../app/ui/wax/editor/schema'
+import { parse } from '../../app/ui/wax/editor/htmlFormat'
+import type { Comment } from '../../app/ui/wax/features/comments'
 
 const meta = preview.meta({
   component: SimpleWaxEditor,
@@ -165,5 +171,189 @@ export const FullField = meta.story({
   render: (): ReactElement => (
     <FullWaxField value="<p>A review answer with <strong>bold</strong>, <em>italic</em>, <u>underlined</u> and superscript<sup>1</sup> text.</p><p>A second paragraph.</p>" />
   ),
+  parameters: { layout: 'fullscreen' },
+})
+
+const manuscriptValue = [
+  '<h1 class="title">Measuring enrolment in teacher training programmes</h1>',
+  '<h2>Introduction</h2>',
+  '<p class="paragraph">Enrolment in teacher training has fallen in several regions<footnote id="f1">Figures from the 2022 national census.</footnote>. This article looks at the <strong>causes</strong> and at <em>measures</em> that could reverse the trend.</p>',
+  '<p class="paragraph">Fewer new teachers means larger classes and more pressure on the staff who remain, which in turn makes the profession less attractive to those considering it.</p>',
+  '<h2>Methods</h2>',
+  '<p class="paragraph">We combined national enrolment records for the last ten years with a survey of 1,200 students who had applied to a training programme but did not enrol.</p>',
+  '<p class="paragraph">Survey responses were coded by two researchers working independently, and disagreements were settled by discussion.</p>',
+  '<h2>Results</h2>',
+  '<table><tbody><tr><th><p class="paragraph">Region</p></th><th><p class="paragraph">Change</p></th></tr><tr><td><p class="paragraph">North</p></td><td><p class="paragraph">-12%</p></td></tr><tr><td><p class="paragraph">South</p></td><td><p class="paragraph">-4%</p></td></tr></tbody></table>',
+  '<p class="paragraph">The steepest fall was in the North, where applicants most often named the cost of living during training as the reason they did not enrol.</p>',
+  '<h2>Discussion</h2>',
+  '<p class="paragraph">Paid placements and help with housing were the measures applicants said would most likely have changed their decision. Both have been tried at small scale, with promising early results.</p>',
+  '<p class="paragraph">Read the <a href="https://example.com">full dataset</a> for details.</p>',
+].join('')
+
+const manuscriptDoc = parse(
+  buildSchema(manuscriptFeatureSet()),
+  manuscriptValue,
+)
+
+const rangeOf = (doc: Node, phrase: string): { from: number; to: number } => {
+  let range = { from: 0, to: 0 }
+
+  doc.descendants((node, pos) => {
+    const index = node.isText ? (node.text ?? '').indexOf(phrase) : -1
+    if (index >= 0)
+      range = { from: pos + index, to: pos + index + phrase.length }
+    return range.to === 0
+  })
+
+  return range
+}
+
+const minutesAgo = (minutes: number): number => Date.now() - minutes * 60000
+
+const bob = { displayName: 'bob', userId: 'user-2' }
+const alice = { displayName: 'alice', userId: 'user-1' }
+
+const storyComment = (
+  id: string,
+  phrase: string,
+  conversation: Comment['data']['conversation'],
+): Comment => {
+  const { from, to } = rangeOf(manuscriptDoc, phrase)
+
+  return {
+    id,
+    from,
+    to,
+    data: {
+      type: 'comment',
+      pmFrom: from,
+      pmTo: to,
+      conversation,
+      title: '',
+      group: 'main',
+      viewId: 'main',
+    },
+  }
+}
+
+const storyComments: Comment[] = [
+  storyComment('comment-1', 'less attractive to those considering it', [
+    {
+      ...bob,
+      content: "Is there a source for this, or is it the authors' view?",
+      timestamp: minutesAgo(180),
+    },
+    {
+      ...alice,
+      content: 'It comes from the 2021 workforce report. I will cite it.',
+      timestamp: minutesAgo(150),
+    },
+  ]),
+  storyComment('comment-2', 'a survey of 1,200 students', [
+    {
+      ...bob,
+      content: 'What was the response rate?',
+      timestamp: minutesAgo(120),
+    },
+  ]),
+  storyComment('comment-3', 'the cost of living during training', [
+    {
+      ...alice,
+      content: 'Could we add the share of applicants who gave this reason?',
+      timestamp: minutesAgo(45),
+    },
+    {
+      ...bob,
+      content: 'Agreed, a number would make this much stronger.',
+      timestamp: minutesAgo(30),
+    },
+  ]),
+  storyComment('comment-4', 'with promising early results', [
+    {
+      ...bob,
+      content: 'Too strong without a reference.',
+      timestamp: minutesAgo(10),
+    },
+  ]),
+]
+
+const storyUser = {
+  id: 'user-1',
+  username: 'alice',
+  groupRoles: [],
+}
+
+/**
+ * `ManuscriptWaxEditor` edits manuscripts: the full schema with notes,
+ * tables, images, math, track changes, comments and citations. On its own it
+ * shows the text with the toolbar, notes and word count. Citations are
+ * read-only unless `citationTools` are passed.
+ */
+export const Manuscript = meta.story({
+  render: (): ReactElement => (
+    <ManuscriptWaxEditor user={storyUser} value={manuscriptValue} />
+  ),
+  parameters: { layout: 'fullscreen' },
+})
+
+/**
+ * With `readonly`, as on the manuscript page and production versions.
+ */
+export const ManuscriptReadOnly = meta.story({
+  render: (): ReactElement => (
+    <ManuscriptWaxEditor readonly user={storyUser} value={manuscriptValue} />
+  ),
+  parameters: { layout: 'fullscreen' },
+})
+
+const TallFrame = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-height: 900px;
+`
+
+const FillingManuscriptEditor = styled(ManuscriptWaxEditor)`
+  flex: 1;
+`
+
+const ManuscriptWithSuggesting = ({
+  jatsSideMenu = false,
+}: {
+  jatsSideMenu?: boolean
+}): ReactElement => {
+  const [suggesting, setSuggesting] = useState(false)
+
+  return (
+    <TallFrame>
+      <FillingManuscriptEditor
+        citationTools={jatsSideMenu ? {} : undefined}
+        jatsSideMenu={jatsSideMenu}
+        onSuggestingChange={setSuggesting}
+        setComments={(): Comment[] => storyComments}
+        suggesting={suggesting}
+        useComments
+        user={storyUser}
+        value={manuscriptValue}
+      />
+    </TallFrame>
+  )
+}
+
+/**
+ * With `useComments`, the comments column sits next to the text, and with
+ * `onSuggestingChange` the toolbar can switch track changes on. The decision
+ * page uses it this way.
+ */
+export const ManuscriptWithComments = meta.story({
+  render: (): ReactElement => <ManuscriptWithSuggesting />,
+  parameters: { layout: 'fullscreen' },
+})
+
+/**
+ * The production page adds `jatsSideMenu` and `citationTools` (here empty, so
+ * nothing is looked up).
+ */
+export const Production = meta.story({
+  render: (): ReactElement => <ManuscriptWithSuggesting jatsSideMenu />,
   parameters: { layout: 'fullscreen' },
 })

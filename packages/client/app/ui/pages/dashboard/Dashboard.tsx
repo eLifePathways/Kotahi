@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import styled, { css } from 'styled-components'
 import { AnimatePresence, m } from 'framer-motion'
 import { Link as ReactRouterLink } from 'react-router-dom'
-import { Result } from 'antd'
 import { th, grid } from '@coko/client'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
@@ -13,6 +12,7 @@ import CommsErrorBanner from '../../../components/shared/CommsErrorBanner'
 import Badge from '../../shared/Badge'
 import Page from '../../shared/Page'
 import Card from '../../shared/Card'
+import EmptyState from '../../shared/EmptyState'
 import Grid from '../../shared/Grid'
 import Surface from '../../shared/Surface'
 import {
@@ -431,39 +431,6 @@ const ClearAllButton = styled.button`
 
 const ClearAllLabel = styled.span`
   text-box: trim-both cap alphabetic;
-`
-
-const NotificationsEmptyIcon = styled.span`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  height: ${grid(11)};
-  width: ${grid(11)};
-  border-radius: 50%;
-
-  font-size: 1.2rem;
-  background-color: ${th('colorBackgroundHue')};
-  color: ${th('colorTextMuted')};
-`
-
-const NotificationsEmptyState = styled(Result)`
-  padding: ${grid(3)} 0 ${grid(2)};
-
-  .ant-result-icon {
-    margin-bottom: ${grid(3)};
-  }
-
-  .ant-result-title {
-    font-size: 1.1rem;
-    font-weight: 500;
-    margin-bottom: ${grid(1)};
-    color: ${th('colorTextMuted')};
-  }
-
-  .ant-result-subtitle {
-    color: ${th('colorTextMuted')};
-  }
 `
 
 const NotificationList = styled.ul`
@@ -889,13 +856,11 @@ const Dashboard = (props: DashboardProps): ReactNode => {
             {!notificationsLoading &&
               !notificationsError &&
               notifications.length === 0 && (
-                <NotificationsEmptyState
-                  icon={
-                    <NotificationsEmptyIcon>
-                      <Activity aria-hidden />
-                    </NotificationsEmptyIcon>
-                  }
-                  subTitle={t('dashboardPage.activity.activityWillAppearHere')}
+                <EmptyState
+                  description={t(
+                    'dashboardPage.activity.activityWillAppearHere',
+                  )}
+                  icon={<Activity />}
                   title={t('dashboardPage.activity.noActivityYet')}
                 />
               )}

@@ -288,6 +288,16 @@ const commentsPlugin = ({
           : { comments, focused, visible }
       },
     },
+    appendTransaction(_, oldState, newState): Transaction | null {
+      const left = getActiveComment(oldState)
+      if (!left || left.data.conversation.length > 0) return null
+      if (getActiveComment(newState)?.id === left.id) return null
+      if (!getComments(newState).some(c => c.id === left.id)) return null
+
+      return newState.tr
+        .setMeta(commentsKey, { type: 'delete', id: left.id })
+        .setMeta('addToHistory', false)
+    },
     props: {
       handleDOMEvents: {
         focus: (view): boolean => {

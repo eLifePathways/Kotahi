@@ -578,7 +578,7 @@ const askAiSet = only(
     customPrompts: ['Summarise this'],
   }),
 )
-const jatsTagsSet = only(jatsTags)
+const jatsTagsSet = only(jatsTags())
 const yearOf = (csl: Csl): string =>
   typeof csl.issued === 'object' ? (csl.issued?.raw ?? '') : (csl.issued ?? '')
 
@@ -1080,7 +1080,7 @@ const TrackChangesDemo = (): ReactNode => {
         lists,
         images,
         tables,
-        jatsTags,
+        jatsTags(),
         trackChanges({
           enabled: suggesting,
           user: { userId: user.userId, username: user.displayName },

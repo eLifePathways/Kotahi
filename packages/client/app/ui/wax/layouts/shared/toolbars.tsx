@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import styled from 'styled-components'
 
 import {
   BlockQuoteButton,
@@ -28,6 +29,10 @@ import {
   UndoButton,
 } from '../../ui'
 import type { AssetFile } from '../../features/images'
+
+const EditingMode = styled(TrackingMode)`
+  margin-left: auto;
+`
 
 const ListTools = (): ReactNode => (
   <>
@@ -115,7 +120,7 @@ export const FullToolbar = ({
     ) : null}
     <FindAndReplace />
     {tracking ? (
-      <TrackingMode
+      <EditingMode
         disabled={tracking.locked}
         onChange={tracking.onChange}
         suggesting={tracking.suggesting}

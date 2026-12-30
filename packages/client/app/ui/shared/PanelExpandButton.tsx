@@ -1,13 +1,11 @@
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import styled from 'styled-components'
-import { useTranslation } from 'react-i18next'
 import { grid, th } from '@coko/client'
 
 import { collapseTransition } from '../constants'
-import { Chat } from '../base/Icons'
 
 // min-width + a large border-radius: round for one digit, pill beyond that.
-const UnreadBadge = styled.span`
+const Badge = styled.span`
   color: ${th('colorTextReverse')};
   background-color: ${th('colorPrimary')};
   border: 2px solid white;
@@ -31,8 +29,8 @@ const UnreadBadge = styled.span`
   bottom: -8px;
 `
 
-// position: relative; anchors UnreadBadge
-const ExpandButton = styled.button<{ $visible: boolean }>`
+// position: relative; anchors Badge
+const Button = styled.button<{ $visible: boolean }>`
   color: ${th('colorTextReverse')};
   background-color: ${th('colorPrimary')};
   border-radius: 50%;
@@ -58,45 +56,43 @@ const ExpandButton = styled.button<{ $visible: boolean }>`
   }
 `
 
-type ChatPanelExpandButtonProps = {
-  /** Whether the ChatPanel it opens is currently expanded. */
+type PanelExpandButtonProps = {
+  /** Whether the panel it opens is currently expanded. */
   isOpen: boolean
   /** Called when the user clicks the control. */
   onClick: () => void
+  /** Icon for the panel's content. */
+  icon: ReactNode
   /** Accessible label. */
-  label?: string
+  label: string
   /** Badge count, eg. unread messages. Displayed as "99+" above 99. */
-  unreadCount?: number
+  count?: number
   /** Forwarded to the root element, eg. for a parent to position it. */
   className?: string
+  'data-testid'?: string
 }
 
-/** The control that opens a ChatPanel; lives on the main content side. */
-const ChatPanelExpandButton = ({
+/** Round button that opens a SlidingPanel; hidden while the panel is open. */
+const PanelExpandButton = ({
   isOpen,
   onClick,
+  icon,
   label,
-  unreadCount,
+  count,
   className,
-}: ChatPanelExpandButtonProps): ReactNode => {
-  const { t } = useTranslation()
-  const resolvedLabel = label ?? t('chat.Show Chat')
+  'data-testid': testId,
+}: PanelExpandButtonProps): ReactNode => (
+  <Button
+    $visible={!isOpen}
+    aria-label={label}
+    className={className}
+    data-testid={testId}
+    onClick={onClick}
+    title={label}
+  >
+    {icon}
+    {!!count && <Badge>{count > 99 ? '99+' : count}</Badge>}
+  </Button>
+)
 
-  return (
-    <ExpandButton
-      $visible={!isOpen}
-      aria-label={resolvedLabel}
-      className={className}
-      data-testid="expand-chat"
-      onClick={onClick}
-      title={resolvedLabel}
-    >
-      <Chat aria-hidden />
-      {!!unreadCount && (
-        <UnreadBadge>{unreadCount > 99 ? '99+' : unreadCount}</UnreadBadge>
-      )}
-    </ExpandButton>
-  )
-}
-
-export default ChatPanelExpandButton
+export default PanelExpandButton

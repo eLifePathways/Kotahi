@@ -99,22 +99,6 @@
       "toDOM": "<blockquote></blockquote>"
     },
     {
-      "name": "footnote",
-      "atom": true,
-      "attrs": {
-        "id": ""
-      },
-      "content": "inline*",
-      "group": "notes inline",
-      "inline": true,
-      "parseDOM": [
-        {
-          "tag": "footnote"
-        }
-      ],
-      "toDOM": "<footnote id=\"\"></footnote>"
-    },
-    {
       "name": "math_display",
       "atom": true,
       "code": true,
@@ -139,6 +123,22 @@
         }
       ],
       "toDOM": "<math-inline class=\"math-node\"></math-inline>"
+    },
+    {
+      "name": "footnote",
+      "atom": true,
+      "attrs": {
+        "id": ""
+      },
+      "content": "inline*",
+      "group": "notes inline",
+      "inline": true,
+      "parseDOM": [
+        {
+          "tag": "footnote"
+        }
+      ],
+      "toDOM": "<footnote id=\"\"></footnote>"
     },
     {
       "name": "table",
@@ -1006,25 +1006,6 @@
       ]
     },
     {
-      "name": "comment",
-      "attrs": {
-        "class": "comment",
-        "id": "",
-        "group": "",
-        "viewid": "",
-        "conversation": "<required>",
-        "title": ""
-      },
-      "inclusive": false,
-      "parseDOM": [
-        {
-          "tag": "span.comment"
-        }
-      ],
-      "toDOM": "<span class=\"comment\" data-id=\"\" data-conversation=\"&quot;<required>&quot;\" data-viewid=\"\" data-group=\"\" data-title=\"\"></span>",
-      "excludes": []
-    },
-    {
       "name": "link",
       "attrs": {
         "href": null,
@@ -1106,6 +1087,25 @@
         }
       ],
       "toDOM": "<span class=\"deletion\" data-id=\"\" data-user=\"0\" data-username=\"\" data-date=\"0\" data-group=\"\" data-viewid=\"\"></span>",
+      "excludes": []
+    },
+    {
+      "name": "comment",
+      "attrs": {
+        "class": "comment",
+        "id": "",
+        "group": "",
+        "viewid": "",
+        "conversation": "<required>",
+        "title": ""
+      },
+      "inclusive": false,
+      "parseDOM": [
+        {
+          "tag": "span.comment"
+        }
+      ],
+      "toDOM": "<span class=\"comment\" data-id=\"\" data-conversation=\"&quot;<required>&quot;\" data-viewid=\"\" data-group=\"\" data-title=\"\"></span>",
       "excludes": []
     }
   ]

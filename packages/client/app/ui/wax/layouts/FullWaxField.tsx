@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 
-import FullWaxEditor, { type FullWaxEditorProps } from './FullWaxEditor'
+import ManuscriptWaxEditor, {
+  type ManuscriptWaxEditorProps,
+} from './ManuscriptWaxEditor'
 
-type FullWaxFieldProps = FullWaxEditorProps & {
+type FullWaxFieldProps = ManuscriptWaxEditorProps & {
   onChange?: (html: string) => void
 }
 
@@ -13,9 +15,8 @@ const FullWaxField = ({
   saveSource,
   ...props
 }: FullWaxFieldProps): ReactNode => (
-  <FullWaxEditor
+  <ManuscriptWaxEditor
     {...props}
-    commentsToolPosition="static"
     hideImages
     hideNotes
     math={false}
