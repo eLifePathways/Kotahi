@@ -281,33 +281,13 @@ const documentTypography = css`
   }
 `
 
-const TextColumn = styled.div<{ $interfaceFont: boolean }>`
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-
-  ${(props): RuleSet | string =>
-    props.$interfaceFont
-      ? css`
-          font-family: ${th('fontInterface')};
-        `
-      : documentTypography}
-`
-
 const lineLength = '80ch'
 
-const measure = css`
-  box-sizing: content-box;
-  margin-left: auto;
-  margin-right: auto;
-  max-width: ${lineLength};
-`
-
-const Surface = styled(WaxSurface)<{ $measure: boolean }>`
+const Surface = styled(WaxSurface)`
   flex: 1;
 
-  & > [contenteditable] {
+  & > [contenteditable],
+  & > [contenteditable]:focus-visible {
     border: none;
     border-radius: 0;
     height: auto;
@@ -316,18 +296,38 @@ const Surface = styled(WaxSurface)<{ $measure: boolean }>`
     overflow: visible;
     padding: ${grid(6)};
   }
+`
 
-  & > [contenteditable]:focus-visible {
-    outline: none;
-  }
+const NotesArea = styled.div`
+  padding: ${grid(4)} ${grid(6)};
+`
 
-  ${(props): RuleSet | false =>
-    props.$measure &&
-    css`
-      & > [contenteditable] {
-        ${measure}
-      }
-    `}
+const TextColumn = styled.div<{ $interfaceFont: boolean }>`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  ${(props): RuleSet =>
+    props.$interfaceFont
+      ? css`
+          font-family: ${th('fontInterface')};
+        `
+      : css`
+          ${documentTypography}
+
+          ${Surface} > [contenteditable] {
+            box-sizing: content-box;
+            margin: 0 auto;
+            max-width: ${lineLength};
+          }
+
+          ${NotesArea} {
+            align-self: center;
+            max-width: calc(${lineLength} + 2 * ${grid(6)});
+            width: 100%;
+          }
+        `}
 `
 
 const FloatingShowCommentsButton = styled(ShowCommentsButton)`
@@ -345,19 +345,6 @@ const ChangesRow = styled.div`
   justify-content: center;
 `
 
-const NotesArea = styled.div<{ $measure: boolean }>`
-  padding: ${grid(4)} ${grid(6)};
-
-  ${(props): RuleSet | false =>
-    props.$measure &&
-    css`
-      align-self: center;
-      box-sizing: border-box;
-      max-width: calc(${lineLength} + 2 * ${grid(6)});
-      width: 100%;
-    `}
-`
-
 const Footer = styled.div`
   display: flex;
   justify-content: flex-end;
@@ -365,13 +352,13 @@ const Footer = styled.div`
 `
 // #endregion styled
 
-const Notes = ({ measured }: { measured: boolean }): ReactNode => {
+const Notes = (): ReactNode => {
   const { doc } = useWax().state
   const count = useMemo(() => findNotes(doc).length, [doc])
   if (!count) return null
 
   return (
-    <NotesArea $measure={measured}>
+    <NotesArea>
       <NotesPanel />
     </NotesArea>
   )
@@ -461,7 +448,7 @@ const ManuscriptWaxEditor = ({
   canReplyToComments = true,
   className,
   commentsOpen = true,
-  onCommentsToggle,
+  onCommentsToggle = (): void => {},
   onAssetManager,
   hideNotes = false,
   hideImages = false,
@@ -523,7 +510,7 @@ const ManuscriptWaxEditor = ({
           latest.current?.getComments?.(comments),
         commentsEnabled: useComments,
         commentsOpen,
-        onCommentsOpen: (): void => latest.current?.onCommentsToggle?.(),
+        onCommentsOpen: (): void => latest.current?.onCommentsToggle(),
         trackChanges: { enabled: trackingOn, user: { userId, username } },
         math,
         ai: isAuthorProofingVersion ? undefined : aiConfig,
@@ -568,13 +555,14 @@ const ManuscriptWaxEditor = ({
   const toolbar = (
     <FullToolbar
       end={
-        saveStatus && !ydoc ? (
+        saveStatus &&
+        !ydoc && (
           <SaveStatus
             onRetry={saveStatus.retry}
             savedAt={saveStatus.savedAt}
             status={saveStatus.status}
           />
-        ) : undefined
+        )
       }
       images={
         hideImages || !onAssetManager
@@ -620,12 +608,8 @@ const ManuscriptWaxEditor = ({
           <Main>
             <Columns>
               <TextColumn $interfaceFont={interfaceFont}>
-                <Surface
-                  $measure={!interfaceFont}
-                  invalid={invalid}
-                  readonly={readonly}
-                />
-                <Notes measured={!interfaceFont} />
+                <Surface invalid={invalid} readonly={readonly} />
+                <Notes />
               </TextColumn>
 
               {useComments && (
@@ -633,7 +617,7 @@ const ManuscriptWaxEditor = ({
                   <CommentsPanel
                     canReply={canReplyToComments}
                     isOpen={commentsOpen}
-                    onToggle={(): void => onCommentsToggle?.()}
+                    onToggle={onCommentsToggle}
                     user={{
                       userId: waxUser.userId,
                       displayName: waxUser.username,
@@ -641,7 +625,7 @@ const ManuscriptWaxEditor = ({
                   />
                   <FloatingShowCommentsButton
                     isOpen={commentsOpen}
-                    onToggle={(): void => onCommentsToggle?.()}
+                    onToggle={onCommentsToggle}
                   />
                 </>
               )}
