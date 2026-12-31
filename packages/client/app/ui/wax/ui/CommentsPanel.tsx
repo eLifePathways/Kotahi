@@ -76,8 +76,9 @@ const ResolveButton = styled(Button)`
 const panelWidth = '26em'
 
 const Slider = styled(SlidingPanel)`
-  && {
-    border-left-color: ${th('color.gray90')};
+  &&& {
+    border-left-color: ${th('colorPrimary')};
+    border-left-width: ${(props): string => (props.isOpen ? '2px' : '0')};
   }
 `
 

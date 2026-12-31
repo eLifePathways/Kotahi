@@ -146,6 +146,16 @@ const Menu = styled.nav`
   min-width: ${grid(40)};
 `
 
+const PaddedTabs = styled(Tabs)`
+  .ant-tabs-nav {
+    padding: ${grid(2)} ${grid(4)} 0;
+  }
+
+  .ant-tabs-content-holder {
+    padding: 0 ${grid(4)} ${grid(4)};
+  }
+`
+
 const Groups = styled.div`
   display: flex;
   flex-direction: column;
@@ -218,7 +228,7 @@ const JatsSideMenu = ({ className }: JatsSideMenuProps): ReactNode => {
 
   return (
     <Menu aria-label="JATS tools" className={className}>
-      <Tabs
+      <PaddedTabs
         activeKey={activeKey}
         // centered
         items={sections.map(({ key, title, groups, Icon, ActiveIcon }) => ({

@@ -221,9 +221,9 @@ const Body = styled.div`
 `
 
 const SideMenu = styled.div`
-  border-right: 1px solid ${th('color.gray90')};
+  border-right: 2px solid ${th('colorPrimary')};
   flex-shrink: 0;
-  width: ${grid(50)};
+  width: ${grid(55)};
 `
 
 const Main = styled.div`
