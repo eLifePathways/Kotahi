@@ -51,6 +51,8 @@ export type WaxFeature = {
   ) => Transaction
   sync?: Command
   styles?: RuleSet
+  /** CSS counters the feature's styles use, reset on the editor root. */
+  counters?: string[]
   overlay?: ComponentType
   selectionActions?: SelectionAction[]
   excludeFromNestedViews?: boolean

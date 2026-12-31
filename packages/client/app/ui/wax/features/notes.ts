@@ -71,11 +71,6 @@ const footnoteMarker = (node: Node): NodeView => {
 }
 
 const styles = css`
-  /* stylelint-disable selector-type-no-unknown, declaration-no-important */
-  :where(&) {
-    counter-reset: footnote !important;
-  }
-
   :where(&) footnote {
     align-items: center;
     background: ${th('colorBorder')};
@@ -104,6 +99,7 @@ const styles = css`
 const notes: WaxFeature = {
   name: 'notes',
   styles,
+  counters: ['footnote'],
   nodes: { footnote: footNoteNode },
   plugins: () => ({
     footnoteMarker: new Plugin({

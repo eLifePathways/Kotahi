@@ -1732,7 +1732,6 @@ const selectedIn = keyframes`
 `
 
 const styles = css`
-  /* stylelint-disable selector-type-no-unknown, color-function-notation */
   :where(&) span.deletion {
     color: ${th('colorError')};
     text-decoration: line-through;

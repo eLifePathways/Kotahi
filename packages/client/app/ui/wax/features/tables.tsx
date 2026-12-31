@@ -806,10 +806,6 @@ const fadeIn = keyframes`
 `
 
 const styles = css`
-  :where(&) {
-    counter-reset: table;
-  }
-
   :where(&) .table-wrapper {
     border-radius: ${th('borderRadius')};
     counter-increment: table;
@@ -964,6 +960,7 @@ const styles = css`
 const tables: WaxFeature = {
   name: 'tables',
   styles,
+  counters: ['table'],
   overlay: TableMenuOverlay,
   nodes: ({ tracked }) => ({
     table: tableNode(tracked),

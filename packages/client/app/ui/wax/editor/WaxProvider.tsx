@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { EditorState, type Transaction } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
+import { css } from 'styled-components'
 
 import type { FeatureSet } from './types'
 import { WaxContext, type WaxContextValue } from './context'
@@ -62,11 +63,24 @@ const WaxProvider = ({
   const [featureSet] = useState(currentFeatureSet)
   const { features } = featureSet
   const [portalStore] = useState(createPortalStore)
-  const [styles] = useState(() => [
-    emptySelectionStyles,
-    blurredSelectionStyles,
-    ...features.flatMap(feature => (feature.styles ? [feature.styles] : [])),
-  ])
+  const [styles] = useState(() => {
+    const counters = features.flatMap(feature => feature.counters ?? [])
+
+    return [
+      emptySelectionStyles,
+      blurredSelectionStyles,
+      ...(counters.length
+        ? [
+            css`
+              :where(&) {
+                counter-reset: ${counters.join(' ')};
+              }
+            `,
+          ]
+        : []),
+      ...features.flatMap(feature => (feature.styles ? [feature.styles] : [])),
+    ]
+  })
   const [schema] = useState(() => buildSchema(featureSet))
   const [reactNodeViews] = useState(() =>
     nodeViewsPlugin(initialNodeViews, portalStore),
