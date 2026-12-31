@@ -48,6 +48,7 @@ import {
   CodeButton,
   CommandButton,
   CommentsPanel,
+  ShowCommentsButton,
   EmphasisButton,
   FindAndReplace,
   ImageUploadButton,
@@ -91,6 +92,27 @@ const Columns = styled.div`
   display: grid;
   gap: ${grid(2)};
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+`
+
+const PanelColumns = styled.div`
+  display: flex;
+  min-height: ${grid(100)};
+  position: relative;
+`
+
+const PanelSurface = styled(WaxSurface)`
+  flex: 1;
+  min-width: 0;
+
+  & > [contenteditable] {
+    min-height: 100%;
+  }
+`
+
+const FloatingShowCommentsButton = styled(ShowCommentsButton)`
+  position: absolute;
+  right: ${grid(4)};
+  top: ${grid(4)};
 `
 
 const StartColumns = styled(Columns)`
@@ -146,6 +168,7 @@ type EditorProps = {
   value: string
   toolbar?: ReactNode
   side?: ReactNode
+  panel?: ReactNode
   start?: ReactNode
   footer?: ReactNode
   onChange?: (html: string) => void
@@ -156,6 +179,7 @@ const Editor = ({
   value,
   toolbar,
   side,
+  panel,
   start,
   footer,
   onChange,
@@ -169,13 +193,19 @@ const Editor = ({
           <Side>{side}</Side>
         </Columns>
       ) : null}
+      {panel ? (
+        <PanelColumns>
+          <PanelSurface />
+          {panel}
+        </PanelColumns>
+      ) : null}
       {start ? (
         <StartColumns>
           <Side>{start}</Side>
           <Surface />
         </StartColumns>
       ) : null}
-      {side || start ? null : <Surface />}
+      {side || panel || start ? null : <Surface />}
       {footer}
     </Wrapper>
   </WaxProvider>
@@ -938,15 +968,25 @@ export const TrackChanges = meta.story({
 })
 
 /**
- * `CommentsPanel` lists the comments, in document order. Click one to go to
- * its text; the active comment gets a reply form. Add a comment by selecting
+ * `CommentsPanel` is the comments column. It lists the comments in document
+ * order, lining the active one up with its text, and gives the active comment
+ * a reply form. Click a comment to go to its text. Add a comment by selecting
  * text and picking "Comment" in the bubble under the selection.
+ *
+ * The arrow in its header slides the column shut and hides the highlights.
+ * `ShowCommentsButton`, placed by the parent (here over the top right of the
+ * text), opens it again and shows the number of comments.
  */
 export const Comments = meta.story({
   args: {
     featureSet: commentsSet,
     value: commentsValue,
-    side: <CommentsPanel user={user} />,
+    panel: (
+      <>
+        <CommentsPanel user={user} />
+        <FloatingShowCommentsButton />
+      </>
+    ),
   },
 })
 
@@ -959,7 +999,12 @@ export const CommentsWithoutReplies = meta.story({
   args: {
     featureSet: commentsSet,
     value: commentsValue,
-    side: <CommentsPanel canReply={false} user={user} />,
+    panel: (
+      <>
+        <CommentsPanel canReply={false} user={user} />
+        <FloatingShowCommentsButton />
+      </>
+    ),
   },
 })
 

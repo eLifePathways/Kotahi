@@ -15,17 +15,21 @@ import type { EditorView } from 'prosemirror-view'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
 
-import { Check, Comment as CommentIcon } from '../../base/Icons'
+import { Check, Comment as CommentIcon, ExpandMenu } from '../../base/Icons'
 import Button from '../../shared/Button'
 import EmptyState from '../../shared/EmptyState'
+import PanelExpandButton from '../../shared/PanelExpandButton'
+import SlidingPanel from '../../shared/SlidingPanel'
 import { useWax } from '../editor'
 import {
+  areCommentsVisible,
   commentsPanelClass,
   getActiveComment,
   getComments,
   replyToComment,
   resolveComment,
   setCommentsFocused,
+  setCommentsVisible,
   type Comment,
 } from '../features/comments'
 
@@ -71,7 +75,57 @@ const ResolveButton = styled(Button)`
   margin-right: auto;
 `
 
+const panelWidth = '26em'
+
+const Slider = styled(SlidingPanel)`
+  && {
+    border-left-color: ${th('color.gray90')};
+  }
+`
+
+const Inner = styled.div`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+`
+
+const Header = styled.div`
+  align-items: center;
+  background-color: ${th('colorBackground')};
+  display: flex;
+  justify-content: space-between;
+  padding: ${grid(2)} ${grid(2)} 0;
+  position: relative;
+  z-index: 1;
+`
+
+const Title = styled.h2`
+  color: ${th('colorTextMuted')};
+  font-size: ${th('fontSizeBaseSmall')};
+  font-weight: 500;
+  margin: 0;
+`
+
+const HideButton = styled.button`
+  color: ${th('colorText')};
+
+  > span[role='img'] {
+    font-size: calc(${th('fontSizeBase')} * 1.4);
+    transform: rotate(90deg);
+  }
+`
+
+const Body = styled.div`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: ${grid(2)};
+`
+
 const Track = styled.div`
+  flex: 1;
   position: relative;
 `
 
@@ -237,6 +291,7 @@ const CommentsPanel = ({
   className,
 }: CommentsPanelProps): ReactNode => {
   const { view, state } = useWax()
+  const isOpen = areCommentsVisible(state)
   const comments: Comment[] = getComments(state)
   const active = getActiveComment(state)
   const activeId = active?.id
@@ -259,75 +314,122 @@ const CommentsPanel = ({
 
       const annotationTop = view.coordsAtPos(activeFrom).top
       const naturalTop = track.getBoundingClientRect().top + card.offsetTop
-      list.style.transform = `translateY(${annotationTop - naturalTop}px)`
+      const lowest = track.clientHeight - card.offsetTop - card.offsetHeight
+      const offset = Math.max(
+        Math.min(annotationTop - naturalTop, lowest),
+        -card.offsetTop,
+      )
+
+      list.style.transform = `translateY(${offset}px)`
     }
 
     align()
-    window.addEventListener('resize', align)
-    return (): void => window.removeEventListener('resize', align)
+    const observer = new ResizeObserver(align)
+    if (view) observer.observe(view.dom)
+    observer.observe(track)
+    return (): void => observer.disconnect()
   }, [view, activeId, activeFrom, state.doc, comments.length])
 
   return (
-    <Track
-      className={
-        className ? `${commentsPanelClass} ${className}` : commentsPanelClass
-      }
-      onBlur={(event): void => {
-        const next = event.relatedTarget
+    <Slider className={className} isOpen={isOpen} width={panelWidth}>
+      <Inner
+        className={commentsPanelClass}
+        onBlur={(event): void => {
+          const next = event.relatedTarget
 
-        if (
-          view &&
-          !event.currentTarget.contains(next) &&
-          !view.dom.contains(next)
-        )
-          setCommentsFocused(false)(view.state, view.dispatch)
-      }}
-      ref={trackRef}
-    >
-      <SlidingList aria-label="Comments" ref={listRef} role="region">
-        {comments.length === 0 && (
-          <EmptyState
-            description={
-              view?.editable
-                ? 'Select some text and choose Comment to start a discussion.'
-                : 'Comments on this text will appear here.'
-            }
-            icon={<CommentIcon />}
-            title="No comments yet"
-          />
-        )}
-        {sortBy(comments, c => c.from).map(comment => {
-          const isActive = comment.id === activeId
-
-          return (
-            <CommentCard
-              active={isActive}
-              key={comment.id}
-              label="Comment"
-              onSelect={(): void => goTo(view, comment.from)}
-            >
-              {comment.data.conversation.map(entry => (
-                <Entry key={entry.timestamp}>
-                  <Meta>
-                    <Author>{entry.displayName}</Author>
-                    <Time
-                      dateTime={new Date(entry.timestamp).toISOString()}
-                      title={new Date(entry.timestamp).toLocaleString()}
-                    >
-                      {dayjs(entry.timestamp).fromNow()}
-                    </Time>
-                  </Meta>
-                  <div>{entry.content}</div>
-                </Entry>
-              ))}
-              {isActive && canReply ? (
-                <ReplyForm comment={comment} user={user} />
-              ) : null}
-            </CommentCard>
+          if (
+            view &&
+            !event.currentTarget.contains(next) &&
+            !view.dom.contains(next)
           )
-        })}
-      </SlidingList>
-    </Track>
+            setCommentsFocused(false)(view.state, view.dispatch)
+        }}
+      >
+        <Header>
+          <Title>Comments</Title>
+          <HideButton
+            aria-label="Hide comments"
+            onClick={(): void => {
+              if (view) setCommentsVisible(false)(view.state, view.dispatch)
+            }}
+            title="Hide comments"
+          >
+            <ExpandMenu aria-hidden />
+          </HideButton>
+        </Header>
+        <Body>
+          <Track ref={trackRef}>
+            <SlidingList aria-label="Comments" ref={listRef} role="region">
+              {comments.length === 0 && (
+                <EmptyState
+                  description={
+                    view?.editable
+                      ? 'Select some text and choose Comment to start a discussion.'
+                      : 'Comments on this text will appear here.'
+                  }
+                  icon={<CommentIcon />}
+                  title="No comments yet"
+                />
+              )}
+              {sortBy(comments, c => c.from).map(comment => {
+                const isActive = comment.id === activeId
+
+                return (
+                  <CommentCard
+                    active={isActive}
+                    key={comment.id}
+                    label="Comment"
+                    onSelect={(): void => goTo(view, comment.from)}
+                  >
+                    {comment.data.conversation.map(entry => (
+                      <Entry key={entry.timestamp}>
+                        <Meta>
+                          <Author>{entry.displayName}</Author>
+                          <Time
+                            dateTime={new Date(entry.timestamp).toISOString()}
+                            title={new Date(entry.timestamp).toLocaleString()}
+                          >
+                            {dayjs(entry.timestamp).fromNow()}
+                          </Time>
+                        </Meta>
+                        <div>{entry.content}</div>
+                      </Entry>
+                    ))}
+                    {isActive && canReply ? (
+                      <ReplyForm comment={comment} user={user} />
+                    ) : null}
+                  </CommentCard>
+                )
+              })}
+            </SlidingList>
+          </Track>
+        </Body>
+      </Inner>
+    </Slider>
+  )
+}
+
+type ShowCommentsButtonProps = {
+  className?: string
+}
+
+export const ShowCommentsButton = ({
+  className,
+}: ShowCommentsButtonProps): ReactNode => {
+  const { view, state } = useWax()
+
+  return (
+    <PanelExpandButton
+      className={className}
+      count={getComments(state).length}
+      data-testid="expand-comments"
+      icon={<CommentIcon aria-hidden />}
+      isOpen={areCommentsVisible(state)}
+      label="Show comments"
+      onClick={(): void => {
+        if (view) setCommentsVisible(true)(view.state, view.dispatch)
+      }}
+    />
   )
 }
 

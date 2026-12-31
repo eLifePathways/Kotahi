@@ -96,12 +96,18 @@ export type Comment = {
   data: CommentData
 }
 
-type CommentsState = { comments: Comment[]; focused: boolean; visible: boolean }
+type CommentsState = {
+  comments: Comment[]
+  enabled: boolean
+  focused: boolean
+  visible: boolean
+}
 
 type CommentAction =
   | { type: 'add'; comment: Comment }
   | { type: 'update'; id: string; data: Partial<CommentData> }
   | { type: 'delete'; id: string }
+  | { type: 'enabled'; enabled: boolean }
   | { type: 'focus'; focused: boolean }
   | { type: 'visible'; visible: boolean }
 
@@ -120,7 +126,12 @@ const withRange = (comment: Comment, from: number, to: number): Comment => ({
 })
 
 const applyAction = (comments: Comment[], action: CommentAction): Comment[] => {
-  if (action.type === 'focus' || action.type === 'visible') return comments
+  if (
+    action.type === 'enabled' ||
+    action.type === 'focus' ||
+    action.type === 'visible'
+  )
+    return comments
   if (action.type === 'add') return [...comments, action.comment]
   if (action.type === 'delete') return comments.filter(c => c.id !== action.id)
 
@@ -140,12 +151,17 @@ const mapComments = (comments: Comment[], tr: Transaction): Comment[] => {
 export const getComments = (state: EditorState): Comment[] =>
   commentsKey.getState(state)?.comments ?? []
 
-export const areCommentsVisible = (state: EditorState): boolean =>
-  !!commentsKey.getState(state)?.visible
+export const areCommentsEnabled = (state: EditorState): boolean =>
+  !!commentsKey.getState(state)?.enabled
+
+export const areCommentsVisible = (state: EditorState): boolean => {
+  const current = commentsKey.getState(state)
+  return !!current?.enabled && current.visible
+}
 
 export const getActiveComment = (state: EditorState): Comment | undefined => {
   const current = commentsKey.getState(state)
-  if (!current?.focused || !current.visible) return undefined
+  if (!current?.focused || !areCommentsVisible(state)) return undefined
   const { from } = state.selection
 
   return sortBy(
@@ -156,7 +172,7 @@ export const getActiveComment = (state: EditorState): Comment | undefined => {
 
 export const canAddComment = (state: EditorState): boolean => {
   const { from, to, empty } = state.selection
-  if (empty || !areCommentsVisible(state)) return false
+  if (empty || !areCommentsEnabled(state)) return false
   let allowed = true
 
   state.doc.nodesBetween(from, to, node => {
@@ -210,6 +226,20 @@ export const setCommentsFocused =
     return true
   }
 
+export const setCommentsEnabled =
+  (enabled: boolean): Command =>
+  (state, dispatch) => {
+    const current = commentsKey.getState(state)
+    if (!current || current.enabled === enabled) return false
+
+    dispatch?.(
+      state.tr
+        .setMeta(commentsKey, { type: 'enabled', enabled })
+        .setMeta('addToHistory', false),
+    )
+    return true
+  }
+
 export const setCommentsVisible =
   (visible: boolean): Command =>
   (state, dispatch) => {
@@ -253,14 +283,14 @@ export const resolveComment =
 
 type CommentsPluginOptions = {
   initialComments?: Comment[]
+  enabled?: boolean
   onChange?: (comments: Comment[]) => void
-  visible?: boolean
 }
 
 const commentsPlugin = ({
+  enabled: initiallyEnabled = true,
   initialComments = [],
   onChange,
-  visible: initiallyVisible = true,
 }: CommentsPluginOptions): Plugin<CommentsState> =>
   new Plugin<CommentsState>({
     key: commentsKey,
@@ -269,23 +299,30 @@ const commentsPlugin = ({
         comments: initialComments.map(c =>
           withRange(c, c.data.pmFrom ?? c.from, c.data.pmTo ?? c.to),
         ),
+        enabled: initiallyEnabled,
         focused: false,
-        visible: initiallyVisible,
+        visible: true,
       }),
       apply(tr, value): CommentsState {
         const action = tr.getMeta(commentsKey) as CommentAction | undefined
-        let { comments, focused, visible } = value
+        let { comments, enabled, focused, visible } = value
         if (tr.docChanged) comments = mapComments(comments, tr)
         if (action) comments = applyAction(comments, action)
+        if (action?.type === 'enabled') ({ enabled } = action)
         if (action?.type === 'focus') ({ focused } = action)
-        if (action?.type === 'add') focused = true
         if (action?.type === 'visible') ({ visible } = action)
 
+        if (action?.type === 'add') {
+          focused = true
+          visible = true
+        }
+
         return comments === value.comments &&
+          enabled === value.enabled &&
           focused === value.focused &&
           visible === value.visible
           ? value
-          : { comments, focused, visible }
+          : { comments, enabled, focused, visible }
       },
     },
     appendTransaction(_, oldState, newState): Transaction | null {
@@ -373,7 +410,7 @@ const comments = ({
   shortcuts: { 'Mod-Alt-m': addComment() },
   selectionActions: [commentAction],
   plugins: () => ({ comments: commentsPlugin(options) }),
-  sync: setCommentsVisible(options.visible ?? true),
+  sync: setCommentsEnabled(options.enabled ?? true),
 })
 
 export default comments

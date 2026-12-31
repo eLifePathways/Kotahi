@@ -4,9 +4,6 @@ import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
 
-import { Comment as CommentIcon, ExpandMenu } from '../../base/Icons'
-import PanelExpandButton from '../../shared/PanelExpandButton'
-import SlidingPanel from '../../shared/SlidingPanel'
 import {
   WaxProvider,
   WaxSurface,
@@ -24,11 +21,7 @@ import citation, {
   type ParseReference,
 } from '../features/citation'
 import code from '../features/code'
-import comments, {
-  getActiveComment,
-  getComments,
-  type Comment,
-} from '../features/comments'
+import comments, { type Comment } from '../features/comments'
 import emphasis from '../features/emphasis'
 import findAndReplace from '../features/findAndReplace'
 import headings from '../features/headings'
@@ -57,6 +50,7 @@ import {
   JatsSideMenu,
   NotesPanel,
   ShowChangesSwitch,
+  ShowCommentsButton,
   WordCount,
 } from '../ui'
 import { askAiConfig, type AiConfig } from './shared/ai'
@@ -141,7 +135,7 @@ const manuscriptOrder: SchemaOrder = {
 export type ManuscriptFeatureOptions = {
   ai?: AiConfig
   citation?: CitationConfig
-  commentsVisible?: boolean
+  commentsEnabled?: boolean
   initialComments?: Comment[]
   jatsLabels?: JatsLabels
   math?: boolean
@@ -153,7 +147,7 @@ export type ManuscriptFeatureOptions = {
 export const manuscriptFeatureSet = ({
   ai,
   citation: citationConfig,
-  commentsVisible,
+  commentsEnabled,
   initialComments,
   jatsLabels: labels,
   math: withMath = true,
@@ -185,8 +179,8 @@ export const manuscriptFeatureSet = ({
     comments({
       showTitle: true,
       initialComments,
+      enabled: commentsEnabled,
       onChange: onCommentsChange,
-      visible: commentsVisible,
     }),
     jatsTags({ labels }),
     citation(citationConfig),
@@ -258,34 +252,7 @@ const Surface = styled(WaxSurface)`
   }
 `
 
-const commentsWidth = '26em'
-
-const CommentsSlider = styled(SlidingPanel)`
-  && {
-    border-left-color: ${th('color.gray90')};
-  }
-`
-
-const CommentsHeader = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  padding: ${grid(2)} ${grid(2)} 0;
-`
-
-const HideCommentsButton = styled.button`
-  color: ${th('colorText')};
-
-  > span[role='img'] {
-    font-size: calc(${th('fontSizeBase')} * 1.4);
-    transform: rotate(90deg);
-  }
-`
-
-const CommentsBody = styled.div`
-  padding: ${grid(2)};
-`
-
-const ShowCommentsButton = styled(PanelExpandButton)`
+const FloatingShowCommentsButton = styled(ShowCommentsButton)`
   position: absolute;
   right: ${grid(4)};
   top: ${grid(4)};
@@ -320,52 +287,6 @@ const Notes = (): ReactNode => {
     <NotesArea>
       <NotesPanel />
     </NotesArea>
-  )
-}
-
-type CommentsProps = {
-  canReply: boolean
-  user: { userId: string; displayName: string }
-}
-
-const Comments = ({ canReply, user }: CommentsProps): ReactNode => {
-  const { state } = useWax()
-  const [isOpen, setIsOpen] = useState(true)
-  const activeId = getActiveComment(state)?.id
-  const count = getComments(state).length
-
-  const [shownActiveId, setShownActiveId] = useState(activeId)
-
-  if (activeId !== shownActiveId) {
-    setShownActiveId(activeId)
-    if (activeId) setIsOpen(true)
-  }
-
-  return (
-    <>
-      <CommentsSlider isOpen={isOpen} width={commentsWidth}>
-        <CommentsHeader>
-          <HideCommentsButton
-            aria-label="Hide comments"
-            onClick={(): void => setIsOpen(false)}
-            title="Hide comments"
-          >
-            <ExpandMenu aria-hidden />
-          </HideCommentsButton>
-        </CommentsHeader>
-        <CommentsBody>
-          <CommentsPanel canReply={canReply} user={user} />
-        </CommentsBody>
-      </CommentsSlider>
-      <ShowCommentsButton
-        count={count}
-        data-testid="expand-comments"
-        icon={<CommentIcon aria-hidden />}
-        isOpen={isOpen}
-        label="Show comments"
-        onClick={(): void => setIsOpen(true)}
-      />
-    </>
   )
 }
 
@@ -505,7 +426,7 @@ const ManuscriptWaxEditor = ({
         initialComments,
         onCommentsChange: (comments): void =>
           latest.current?.getComments?.(comments),
-        commentsVisible: useComments,
+        commentsEnabled: useComments,
         trackChanges: { enabled: trackingOn, user: { userId, username } },
         math,
         ai: isAuthorProofingVersion ? undefined : aiConfig,
@@ -616,14 +537,18 @@ const ManuscriptWaxEditor = ({
                 <Surface invalid={invalid} readonly={readonly} />
                 <Notes />
               </TextColumn>
+
               {useComments && (
-                <Comments
-                  canReply={canReplyToComments}
-                  user={{
-                    userId: waxUser.userId,
-                    displayName: waxUser.username,
-                  }}
-                />
+                <>
+                  <CommentsPanel
+                    canReply={canReplyToComments}
+                    user={{
+                      userId: waxUser.userId,
+                      displayName: waxUser.username,
+                    }}
+                  />
+                  <FloatingShowCommentsButton />
+                </>
               )}
             </Columns>
 
