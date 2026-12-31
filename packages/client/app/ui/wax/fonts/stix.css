@@ -1,0 +1,26 @@
+@font-face {
+  font-family: 'STIX Two Text';
+  src: url('./stix/STIXTwoText.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'STIX Two Text';
+  src: url('./stix/STIXTwoText-Italic.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* enable the math font if we switch math from svg to mathml */
+/*
+@font-face {
+  font-family: 'STIX Two Math';
+  src: url('./stix/STIXTwoMath.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+*/

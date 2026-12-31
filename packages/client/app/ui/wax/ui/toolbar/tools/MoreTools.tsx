@@ -4,7 +4,7 @@ import styled from 'styled-components'
 import { grid } from '@coko/client'
 import { More } from '../../../../base/Icons'
 
-import Button from '../../../../shared/Button'
+import ToolbarButton from '../ToolbarButton'
 
 const Tools = styled.div`
   display: flex;
@@ -21,14 +21,7 @@ const MoreTools = ({
   title = 'More tools',
 }: MoreToolsProps): ReactNode => (
   <Popover content={<Tools>{children}</Tools>} trigger="click">
-    <Button
-      aria-label={title}
-      icon={<More />}
-      onMouseDown={(event): void => event.preventDefault()}
-      size="small"
-      title={title}
-      type="text"
-    />
+    <ToolbarButton icon={<More />} title={title} />
   </Popover>
 )
 

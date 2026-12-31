@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import styled from 'styled-components'
+import styled, { css, type RuleSet } from 'styled-components'
 import { grid, th } from '@coko/client'
 
+import '../fonts/stix.css'
 import {
   WaxProvider,
   WaxSurface,
@@ -137,10 +138,12 @@ export type ManuscriptFeatureOptions = {
   ai?: AiConfig
   citation?: CitationConfig
   commentsEnabled?: boolean
+  commentsOpen?: boolean
   initialComments?: Comment[]
   jatsLabels?: JatsLabels
   math?: boolean
   onCommentsChange?: (comments: Comment[]) => void
+  onCommentsOpen?: () => void
   trackChanges?: TrackChangesConfig
   yjs?: YjsOptions
 }
@@ -149,10 +152,12 @@ export const manuscriptFeatureSet = ({
   ai,
   citation: citationConfig,
   commentsEnabled,
+  commentsOpen,
   initialComments,
   jatsLabels: labels,
   math: withMath = true,
   onCommentsChange,
+  onCommentsOpen,
   trackChanges: trackChangesConfig,
   yjs: yjsOptions,
 }: ManuscriptFeatureOptions = {}): FeatureSet => ({
@@ -181,7 +186,9 @@ export const manuscriptFeatureSet = ({
       showTitle: true,
       initialComments,
       enabled: commentsEnabled,
+      open: commentsOpen,
       onChange: onCommentsChange,
+      onOpen: onCommentsOpen,
     }),
     jatsTags({ labels }),
     citation(citationConfig),
@@ -233,14 +240,71 @@ const Columns = styled.div`
   flex: 1;
 `
 
-const TextColumn = styled.div`
+const documentTypography = css`
+  font-family: ${th('fontManuscript')};
+  font-size: calc(${th('fontSizeBase')} * 1.125);
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 1.5em 0 0.5em;
+  }
+
+  h1 {
+    font-size: calc(${th('fontSizeBase')} * 2);
+  }
+
+  h2 {
+    font-size: calc(${th('fontSizeBase')} * 1.5);
+  }
+
+  h3 {
+    font-size: calc(${th('fontSizeBase')} * 1.3);
+  }
+
+  h4 {
+    font-size: calc(${th('fontSizeBase')} * 1.15);
+  }
+
+  h5,
+  h6 {
+    font-size: calc(${th('fontSizeBase')} * 1.125);
+  }
+
+  [contenteditable] > :first-child {
+    margin-top: 0;
+  }
+`
+
+const TextColumn = styled.div<{ $interfaceFont: boolean }>`
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
+
+  ${(props): RuleSet | string =>
+    props.$interfaceFont
+      ? css`
+          font-family: ${th('fontInterface')};
+        `
+      : documentTypography}
 `
 
-const Surface = styled(WaxSurface)`
+const lineLength = '80ch'
+
+const measure = css`
+  box-sizing: content-box;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: ${lineLength};
+`
+
+const Surface = styled(WaxSurface)<{ $measure: boolean }>`
   flex: 1;
 
   & > [contenteditable] {
@@ -256,6 +320,14 @@ const Surface = styled(WaxSurface)`
   & > [contenteditable]:focus-visible {
     outline: none;
   }
+
+  ${(props): RuleSet | false =>
+    props.$measure &&
+    css`
+      & > [contenteditable] {
+        ${measure}
+      }
+    `}
 `
 
 const FloatingShowCommentsButton = styled(ShowCommentsButton)`
@@ -273,8 +345,17 @@ const ChangesRow = styled.div`
   justify-content: center;
 `
 
-const NotesArea = styled.div`
+const NotesArea = styled.div<{ $measure: boolean }>`
   padding: ${grid(4)} ${grid(6)};
+
+  ${(props): RuleSet | false =>
+    props.$measure &&
+    css`
+      align-self: center;
+      box-sizing: border-box;
+      max-width: calc(${lineLength} + 2 * ${grid(6)});
+      width: 100%;
+    `}
 `
 
 const Footer = styled.div`
@@ -284,13 +365,13 @@ const Footer = styled.div`
 `
 // #endregion styled
 
-const Notes = (): ReactNode => {
+const Notes = ({ measured }: { measured: boolean }): ReactNode => {
   const { doc } = useWax().state
   const count = useMemo(() => findNotes(doc).length, [doc])
   if (!count) return null
 
   return (
-    <NotesArea>
+    <NotesArea $measure={measured}>
       <NotesPanel />
     </NotesArea>
   )
@@ -346,11 +427,14 @@ export type ManuscriptWaxEditorProps = YjsProps & {
   aiConfig?: AiConfig
   canReplyToComments?: boolean
   className?: string
+  commentsOpen?: boolean
+  onCommentsToggle?: () => void
   onAssetManager?: (
     manuscriptId?: string,
   ) => Promise<AssetFile | AssetFile[] | null>
   hideNotes?: boolean
   hideImages?: boolean
+  interfaceFont?: boolean
   math?: boolean
   value?: string
   invalid?: boolean
@@ -376,9 +460,12 @@ const ManuscriptWaxEditor = ({
   aiConfig,
   canReplyToComments = true,
   className,
+  commentsOpen = true,
+  onCommentsToggle,
   onAssetManager,
   hideNotes = false,
   hideImages = false,
+  interfaceFont = false,
   math = true,
   value = '',
   invalid = false,
@@ -403,7 +490,7 @@ const ManuscriptWaxEditor = ({
   name,
 }: ManuscriptWaxEditorProps): ReactNode => {
   const { t } = useTranslation()
-  const latest = useLatest({ getComments })
+  const latest = useLatest({ getComments, onCommentsToggle })
   const [initialComments] = useState(() => setComments?.() ?? [])
 
   const yjsOptions = useYjsOptions({ wsProvider, ydoc, name })
@@ -435,6 +522,8 @@ const ManuscriptWaxEditor = ({
         onCommentsChange: (comments): void =>
           latest.current?.getComments?.(comments),
         commentsEnabled: useComments,
+        commentsOpen,
+        onCommentsOpen: (): void => latest.current?.onCommentsToggle?.(),
         trackChanges: { enabled: trackingOn, user: { userId, username } },
         math,
         ai: isAuthorProofingVersion ? undefined : aiConfig,
@@ -455,6 +544,7 @@ const ManuscriptWaxEditor = ({
       }),
     [
       initialComments,
+      commentsOpen,
       labels,
       latest,
       yjsOptions,
@@ -529,21 +619,30 @@ const ManuscriptWaxEditor = ({
 
           <Main>
             <Columns>
-              <TextColumn>
-                <Surface invalid={invalid} readonly={readonly} />
-                <Notes />
+              <TextColumn $interfaceFont={interfaceFont}>
+                <Surface
+                  $measure={!interfaceFont}
+                  invalid={invalid}
+                  readonly={readonly}
+                />
+                <Notes measured={!interfaceFont} />
               </TextColumn>
 
               {useComments && (
                 <>
                   <CommentsPanel
                     canReply={canReplyToComments}
+                    isOpen={commentsOpen}
+                    onToggle={(): void => onCommentsToggle?.()}
                     user={{
                       userId: waxUser.userId,
                       displayName: waxUser.username,
                     }}
                   />
-                  <FloatingShowCommentsButton />
+                  <FloatingShowCommentsButton
+                    isOpen={commentsOpen}
+                    onToggle={(): void => onCommentsToggle?.()}
+                  />
                 </>
               )}
             </Columns>

@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react-hooks/exhaustive-deps */
 
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { useNavigate } from 'react-router-dom'
@@ -49,8 +49,10 @@ const ReviewLayout = ({
   hideChat = false,
   threadedDiscussionProps,
   chatProps,
-  initialChatExpanded,
-  onDiscussionVisibilityChange,
+  isChatOpen,
+  onChatToggle,
+  commentsOpen,
+  onCommentsToggle,
   updateReviewMutation,
   updateReviewerStatus,
   versionsOfManuscriptCurrentUserIsReviewerOf,
@@ -115,8 +117,10 @@ const ReviewLayout = ({
     return (
       <div key={latestManuscript.id}>
         <EditorSection
+          commentsOpen={commentsOpen}
           currentUser={currentUser}
           manuscript={latestManuscript}
+          onCommentsToggle={onCommentsToggle}
           readonly
         />
       </div>
@@ -372,15 +376,6 @@ const ReviewLayout = ({
       }
     })
 
-  const [isDiscussionVisible, setIsDiscussionVisible] =
-    useState(initialChatExpanded)
-
-  const toggleSubmissionDiscussionVisibility = () => {
-    const isExpanded = !isDiscussionVisible
-    setIsDiscussionVisible(isExpanded)
-    onDiscussionVisibilityChange(isExpanded)
-  }
-
   return (
     <Columns>
       <Manuscript>
@@ -399,16 +394,16 @@ const ReviewLayout = ({
             channels={channels}
             chatProps={chatProps}
             currentUser={currentUser}
-            isOpen={isDiscussionVisible}
-            onToggle={toggleSubmissionDiscussionVisibility}
+            isOpen={isChatOpen}
+            onToggle={onChatToggle}
           />
           <FloatingChatPanelExpandButton
             count={channelData?.unreadMessagesCount}
             data-testid="expand-chat"
             icon={<Chat aria-hidden />}
-            isOpen={isDiscussionVisible}
+            isOpen={isChatOpen}
             label={t('chat.Show Chat')}
-            onClick={toggleSubmissionDiscussionVisibility}
+            onClick={onChatToggle}
           />
         </>
       )}

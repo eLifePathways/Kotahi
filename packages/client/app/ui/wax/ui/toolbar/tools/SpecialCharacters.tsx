@@ -5,6 +5,7 @@ import { grid, th } from '@coko/client'
 
 import Button from '../../../../shared/Button'
 import { useWax } from '../../../editor'
+import ToolbarButton from '../ToolbarButton'
 
 type SpecialCharacter = {
   unicode: string
@@ -1148,14 +1149,7 @@ const SpecialCharacters = (): ReactNode => {
 
   return (
     <Popover content={content} trigger="click">
-      <Button
-        aria-label="Special characters"
-        size="small"
-        title="Special characters"
-        type="text"
-      >
-        Ω
-      </Button>
+      <ToolbarButton label="Ω" title="Special characters" />
     </Popover>
   )
 }

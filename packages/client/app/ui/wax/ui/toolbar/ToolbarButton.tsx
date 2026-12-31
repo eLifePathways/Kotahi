@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import styled, { css, type RuleSet } from 'styled-components'
-import { th } from '@coko/client'
+import { grid, th } from '@coko/client'
 
 import Button, { type ButtonProps } from '../../../shared/Button'
 
@@ -14,7 +14,10 @@ type ToolbarButtonProps = Omit<
 }
 
 const StyledButton = styled(Button)<{ $active: boolean }>`
-  font-size: ${th('fontSizeBaseSmall')};
+  /* stylelint-disable declaration-no-important */
+  font-size: ${th('fontSizeBase')};
+  min-width: ${grid(8)};
+  padding-inline: ${grid(1)} !important;
 
   .ant-btn-icon {
     display: flex;
@@ -24,7 +27,6 @@ const StyledButton = styled(Button)<{ $active: boolean }>`
   ${(props): RuleSet | false =>
     props.$active &&
     css`
-      /* stylelint-disable declaration-no-important */
       &&&,
       &&&:hover {
         background: ${th('colorPrimary')};
@@ -49,7 +51,7 @@ const ToolbarButton = ({
     aria-label={title}
     aria-pressed={active}
     disabled={disabled}
-    size="small"
+    size="medium"
     title={title}
     type="text"
   >

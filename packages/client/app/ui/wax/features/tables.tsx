@@ -811,6 +811,7 @@ const styles = css`
   }
 
   :where(&) .table-wrapper {
+    border-radius: ${th('borderRadius')};
     counter-increment: table;
     outline: 2px solid transparent;
     padding: ${grid(4)};
@@ -864,7 +865,11 @@ const styles = css`
   }
 
   :where(&) table {
-    border-collapse: collapse;
+    border: 1px solid ${th('colorContainerBorder')};
+    border-collapse: separate;
+    border-radius: ${th('borderRadius')};
+    border-spacing: 0;
+    box-sizing: border-box;
     table-layout: fixed;
     width: 100%;
   }
@@ -893,10 +898,35 @@ const styles = css`
 
   :where(&) th,
   :where(&) td {
-    border: 1px solid ${th('colorContainerBorder')};
+    border-bottom: 1px solid ${th('colorContainerBorder')};
+    border-right: 1px solid ${th('colorContainerBorder')};
     padding: ${grid(0.5)} ${grid(1)};
     position: relative;
     vertical-align: top;
+  }
+
+  :where(&) :is(th, td):last-child {
+    border-right: 0;
+  }
+
+  :where(&) tr:last-child > :is(th, td) {
+    border-bottom: 0;
+  }
+
+  :where(&) tr:first-child > :first-child {
+    border-top-left-radius: ${th('borderRadius')};
+  }
+
+  :where(&) tr:first-child > :last-child {
+    border-top-right-radius: ${th('borderRadius')};
+  }
+
+  :where(&) tr:last-child > :first-child {
+    border-bottom-left-radius: ${th('borderRadius')};
+  }
+
+  :where(&) tr:last-child > :last-child {
+    border-bottom-right-radius: ${th('borderRadius')};
   }
 
   :where(&) th {

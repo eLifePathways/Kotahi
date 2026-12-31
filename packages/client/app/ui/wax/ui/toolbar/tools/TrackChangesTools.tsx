@@ -57,7 +57,6 @@ export const TrackingMode = ({
       { value: 'editing', label: 'Editing' },
       { value: 'suggesting', label: 'Suggesting' },
     ]}
-    size="small"
     value={suggesting ? 'suggesting' : 'editing'}
   />
 )

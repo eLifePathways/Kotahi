@@ -11,6 +11,7 @@ import {
 } from '../../../queries'
 import Manuscripts from './Manuscripts'
 import useChat from '../../../hooks/useChat'
+import useStoredToggle from '../../../hooks/useStoredToggle'
 import { collapseTimeMs } from '../../../ui/constants'
 import { useCurrentUser } from '../../../pages/hooks/useCurrentUser'
 
@@ -75,21 +76,16 @@ const ManuscriptsPage = () => {
 
   const chatProps = useChat(channels)
 
-  const initialChatExpanded =
-    localStorage.getItem('chatPanelExpanded:manuscripts') === 'true'
+  const [isChatOpen, toggleChat] = useStoredToggle(
+    'chatPanelExpanded:manuscripts',
+    false,
+  )
 
-  const onAdminChatChange = expanded => {
+  const onChatToggle = () => {
+    toggleChat()
     // Deferred past the panel's own collapse/expand transition so refetching
     // unread data doesn't compete with it for frames.
-    setTimeout(() => {
-      chatProps.refreshUnreadData()
-
-      try {
-        localStorage.setItem('chatPanelExpanded:manuscripts', String(expanded))
-      } catch {
-        // ignore
-      }
-    }, collapseTimeMs)
+    setTimeout(chatProps.refreshUnreadData, collapseTimeMs)
   }
 
   return (
@@ -100,9 +96,9 @@ const ManuscriptsPage = () => {
       groupManagerDiscussionChannel={groupManagerDiscussionChannel}
       hideManuscriptsChat={hideDiscussionFromGroupAdminsManagers}
       importManuscripts={importManuscriptsAndRefetch}
-      initialChatExpanded={initialChatExpanded}
+      isChatOpen={isChatOpen}
       isImporting={isImporting}
-      onAdminChatChange={onAdminChatChange}
+      onChatToggle={onChatToggle}
       shouldAllowBulkImport={shouldAllowBulkImport}
     />
   )

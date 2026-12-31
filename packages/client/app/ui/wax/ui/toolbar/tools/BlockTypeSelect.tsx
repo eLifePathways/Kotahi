@@ -82,7 +82,6 @@ const BlockTypeSelect = ({ className }: BlockTypeSelectProps): ReactNode => {
       onChange={handleChange}
       options={options}
       placeholder="Block type"
-      size="small"
       value={current}
     />
   )

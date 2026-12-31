@@ -33,6 +33,8 @@ const EditorSection = ({
   queryAI,
   suggesting,
   onSuggestingChange,
+  commentsOpen,
+  onCommentsToggle,
 }) => {
   const {
     submission: { submissionPage = {} },
@@ -157,9 +159,11 @@ const EditorSection = ({
           aiConfig={aiConfig}
           canReplyToComments={!isAuthorMode}
           citationStyleName={config?.production?.citationStyles?.styleName}
+          commentsOpen={commentsOpen}
           getComments={saveComments}
           manuscriptId={manuscript.id}
           onAssetManager={onAssetManager}
+          onCommentsToggle={onCommentsToggle}
           onSuggestingChange={onSuggestingChange}
           readonly={readonly}
           saveSource={handleSaveSource}
@@ -197,6 +201,8 @@ EditorSection.propTypes = {
   readonly: PropTypes.bool,
   suggesting: PropTypes.bool,
   onSuggestingChange: PropTypes.func,
+  commentsOpen: PropTypes.bool,
+  onCommentsToggle: PropTypes.func,
 }
 
 export default EditorSection

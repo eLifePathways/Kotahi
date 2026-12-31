@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react-hooks/exhaustive-deps */
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
 import { uuid } from '@coko/client'
@@ -34,8 +34,10 @@ const DecisionVersions = ({
   chatProps,
   channels,
   coarMessages,
-  initialChatExpanded,
-  onDiscussionVisibilityChange,
+  isChatOpen,
+  onChatToggle,
+  commentsOpen,
+  onCommentsToggle,
   form,
   handleChange,
   hideChat,
@@ -103,15 +105,6 @@ const DecisionVersions = ({
     [],
   )
 
-  const [isDiscussionVisible, setIsDiscussionVisible] =
-    useState(initialChatExpanded)
-
-  const toggleDiscussionVisibility = () => {
-    const isExpanded = !isDiscussionVisible
-    setIsDiscussionVisible(isExpanded)
-    onDiscussionVisibilityChange(isExpanded)
-  }
-
   const manuscriptLatestVersionId = versions[0].manuscript.id
 
   return (
@@ -126,6 +119,7 @@ const DecisionVersions = ({
                 assignAuthorForProofing={assignAuthorForProofing}
                 canHideReviews={canHideReviews}
                 coarMessages={coarMessages}
+                commentsOpen={commentsOpen}
                 createFile={createFile}
                 createTaskEmailNotificationLog={createTaskEmailNotificationLog}
                 currentDecisionData={initialValue}
@@ -146,6 +140,7 @@ const DecisionVersions = ({
                 makeDecision={makeDecision}
                 manuscriptLatestVersionId={manuscriptLatestVersionId}
                 onChange={handleChange}
+                onCommentsToggle={onCommentsToggle}
                 onRefreshAdaStatus={onRefreshAdaStatus}
                 onSuggestingChange={onSuggestingChange}
                 parent={firstVersion.manuscript}
@@ -199,8 +194,8 @@ const DecisionVersions = ({
             channels={channels}
             chatProps={chatProps}
             currentUser={currentUser}
-            isOpen={isDiscussionVisible}
-            onToggle={toggleDiscussionVisibility}
+            isOpen={isChatOpen}
+            onToggle={onChatToggle}
           />
           <FloatingChatPanelExpandButton
             count={
@@ -208,9 +203,9 @@ const DecisionVersions = ({
             }
             data-testid="expand-chat"
             icon={<Chat aria-hidden />}
-            isOpen={isDiscussionVisible}
+            isOpen={isChatOpen}
             label={t('chat.Show Chat')}
-            onClick={toggleDiscussionVisibility}
+            onClick={onChatToggle}
           />
         </>
       )}

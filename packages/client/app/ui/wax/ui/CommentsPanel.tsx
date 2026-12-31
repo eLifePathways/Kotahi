@@ -22,14 +22,12 @@ import PanelExpandButton from '../../shared/PanelExpandButton'
 import SlidingPanel from '../../shared/SlidingPanel'
 import { useWax } from '../editor'
 import {
-  areCommentsVisible,
   commentsPanelClass,
   getActiveComment,
   getComments,
   replyToComment,
   resolveComment,
   setCommentsFocused,
-  setCommentsVisible,
   type Comment,
 } from '../features/comments'
 
@@ -280,18 +278,23 @@ const ReplyForm = ({ comment, user }: ReplyFormProps): ReactNode => {
 }
 
 type CommentsPanelProps = {
+  /** Whether the panel is currently expanded. */
+  isOpen: boolean
+  /** Called when the user clicks the collapse control. */
+  onToggle: () => void
   user: CommentUser
   canReply?: boolean
   className?: string
 }
 
 const CommentsPanel = ({
+  isOpen,
+  onToggle,
   user,
   canReply = true,
   className,
 }: CommentsPanelProps): ReactNode => {
   const { view, state } = useWax()
-  const isOpen = areCommentsVisible(state)
   const comments: Comment[] = getComments(state)
   const active = getActiveComment(state)
   const activeId = active?.id
@@ -349,9 +352,7 @@ const CommentsPanel = ({
           <Title>Comments</Title>
           <HideButton
             aria-label="Hide comments"
-            onClick={(): void => {
-              if (view) setCommentsVisible(false)(view.state, view.dispatch)
-            }}
+            onClick={onToggle}
             title="Hide comments"
           >
             <ExpandMenu aria-hidden />
@@ -410,13 +411,17 @@ const CommentsPanel = ({
 }
 
 type ShowCommentsButtonProps = {
+  isOpen: boolean
+  onToggle: () => void
   className?: string
 }
 
 export const ShowCommentsButton = ({
+  isOpen,
+  onToggle,
   className,
 }: ShowCommentsButtonProps): ReactNode => {
-  const { view, state } = useWax()
+  const { state } = useWax()
 
   return (
     <PanelExpandButton
@@ -424,11 +429,9 @@ export const ShowCommentsButton = ({
       count={getComments(state).length}
       data-testid="expand-comments"
       icon={<CommentIcon aria-hidden />}
-      isOpen={areCommentsVisible(state)}
+      isOpen={isOpen}
       label="Show comments"
-      onClick={(): void => {
-        if (view) setCommentsVisible(true)(view.state, view.dispatch)
-      }}
+      onClick={onToggle}
     />
   )
 }

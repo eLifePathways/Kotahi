@@ -177,6 +177,7 @@ export const makeTheme = (
 
     // fonts
     fontInterface: 'Roboto, sans-serif',
+    fontManuscript: "'STIX Two Text', serif",
     fontMonospace: "'Roboto Mono', monospace",
     fontPageTitle: "'Spectral SC', serif",
 

@@ -316,20 +316,20 @@ const styles = (labels: JatsLabels): RuleSet => css`
       transparent
     );
     border-radius: ${th('borderRadius')};
-    display: inline-flex;
-    padding: 0 ${grid(1)} 0 0;
-    vertical-align: bottom;
+    box-decoration-break: clone;
+    padding: 0.1em ${grid(0.5)} 0.1em 0;
   }
 
   :where(&) :is(${inlines})::before {
     ${label}
-    align-items: center;
     background-color: ${th('colorPrimary')};
-    border-radius: ${th('borderRadius')} 0 0 ${th('borderRadius')};
+    border-radius: ${th('borderRadius')};
     color: ${th('colorTextReverse')};
-    display: flex;
-    margin-right: ${grid(1)};
-    padding: 0 ${grid(1)};
+    display: inline-block;
+    margin-right: ${grid(0.5)};
+    padding: 0 ${grid(0.5)};
+    text-indent: 0;
+    vertical-align: 0.15em;
   }
 
   ${labelContent(blockLabels, labels)}

@@ -85,14 +85,10 @@ const styles = css`
     display: inline-flex;
     font-size: ${th('fontSizeBaseSmaller')};
     font-variant-numeric: lining-nums tabular-nums;
-    font-weight: bold;
-    height: 1.5em;
     justify-content: center;
     line-height: 1;
-    margin: 0 ${grid(0.5)};
-    min-width: 1.5em;
-    padding: 0 ${grid(1)};
-    vertical-align: text-top;
+    margin: 0 ${grid(1)};
+    padding: ${grid(1)} ${grid(2)};
   }
 
   :where(&) footnote.ProseMirror-selectednode {

@@ -432,13 +432,46 @@ const sampleComments: Comment[] = [
   ]),
 ]
 
-const commentsSet = only(
-  strong,
-  comments({ showTitle: true, initialComments: sampleComments }),
-)
+const commentsSet = (open: boolean, onOpen: () => void): FeatureSet =>
+  only(
+    strong,
+    comments({
+      showTitle: true,
+      initialComments: sampleComments,
+      open,
+      onOpen,
+    }),
+  )
 // #endregion feature sets
 
 // #region demos
+const CommentsDemo = ({ canReply }: { canReply?: boolean }): ReactNode => {
+  const [open, setOpen] = useState(false)
+  const featureSet = useMemo(
+    () => commentsSet(open, () => setOpen(true)),
+    [open],
+  )
+  const toggle = (): void => setOpen(value => !value)
+
+  return (
+    <Editor
+      featureSet={featureSet}
+      panel={
+        <>
+          <CommentsPanel
+            canReply={canReply}
+            isOpen={open}
+            onToggle={toggle}
+            user={user}
+          />
+          <FloatingShowCommentsButton isOpen={open} onToggle={toggle} />
+        </>
+      }
+      value={commentsValue}
+    />
+  )
+}
+
 const insertDate: Command = (state, dispatch) => {
   dispatch?.(state.tr.insertText(new Date(2026, 0, 1).toDateString()))
   return true
@@ -973,21 +1006,15 @@ export const TrackChanges = meta.story({
  * a reply form. Click a comment to go to its text. Add a comment by selecting
  * text and picking "Comment" in the bubble under the selection.
  *
- * The arrow in its header slides the column shut and hides the highlights.
- * `ShowCommentsButton`, placed by the parent (here over the top right of the
- * text), opens it again and shows the number of comments.
+ * The open state belongs to the parent, as with the chat panel: it passes
+ * `isOpen` and `onToggle` to the panel and to `ShowCommentsButton`, and the
+ * same `open` to the comments feature, which hides the highlights while the
+ * panel is shut. The feature's `onOpen` opens the panel when a comment is
+ * added. `ShowCommentsButton`, placed by the parent (here over the top right
+ * of the text), shows the number of comments.
  */
 export const Comments = meta.story({
-  args: {
-    featureSet: commentsSet,
-    value: commentsValue,
-    panel: (
-      <>
-        <CommentsPanel user={user} />
-        <FloatingShowCommentsButton />
-      </>
-    ),
-  },
+  render: () => <CommentsDemo />,
 })
 
 /**
@@ -996,16 +1023,7 @@ export const Comments = meta.story({
  * this for authors viewing the manuscript read-only.
  */
 export const CommentsWithoutReplies = meta.story({
-  args: {
-    featureSet: commentsSet,
-    value: commentsValue,
-    panel: (
-      <>
-        <CommentsPanel canReply={false} user={user} />
-        <FloatingShowCommentsButton />
-      </>
-    ),
-  },
+  render: () => <CommentsDemo canReply={false} />,
 })
 
 /**

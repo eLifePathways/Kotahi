@@ -572,6 +572,7 @@ const styles = css`
     border-bottom: 2px solid ${th('colorError')};
     color: ${th('colorError')};
     font-family: ${th('fontMonospace')};
+    font-size: 0.875em;
     overflow-wrap: anywhere;
     white-space: normal;
   }
@@ -586,7 +587,7 @@ const styles = css`
     caret-color: auto;
     color: ${th('colorText')};
     font-family: ${th('fontMonospace')};
-    font-size: inherit;
+    font-size: 0.875em;
     outline: none;
   }
 

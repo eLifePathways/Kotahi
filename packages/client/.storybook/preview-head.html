@@ -4,16 +4,16 @@
     This target breaks your app's restrictions ONLY inside Storybook.
   */
   html {
-    overflow: hidden !important;
+    overflow: auto !important;
+    scrollbar-gutter: stable;
     display: block !important;
     height: 100% !important;
   }
 
   body {
-    overflow: auto;
-    scrollbar-gutter: stable;
     display: block !important;
-    height: 100% !important;
+    min-height: 100% !important;
+    height: auto !important;
     overscroll-behavior-y: auto !important;
   }
 

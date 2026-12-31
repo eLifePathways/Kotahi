@@ -37,6 +37,7 @@ import useCitationApi from '../useCitationApi'
 import VerifyPayloadModal from './VerifyPayloadModal/VerifyPayloadModal'
 import { isEditableManuscriptFile } from '../../../../shared/manuscriptUtils'
 import useAutosave, { combineAutosave } from '../../../../hooks/useAutosave'
+import useStoredToggle from '../../../../hooks/useStoredToggle'
 
 const useVersioning = true
 
@@ -150,6 +151,11 @@ const Production = ({
     return true
   }
 
+  const [commentsOpen, toggleComments] = useStoredToggle(
+    'commentsPanelExpanded:production',
+    false,
+  )
+
   const sourceAutosave = useAutosave(newSource =>
     updateManuscript(manuscript.id, { meta: { source: newSource } }),
   )
@@ -240,11 +246,13 @@ const Production = ({
                   getDataFromDatacite,
                   parseReference: updateAnystyle,
                 }}
+                commentsOpen={commentsOpen}
                 getComments={commentsAutosave.save}
                 isAuthorProofingVersion={isAuthorProofingVersion}
                 jatsSideMenu
                 manuscriptId={manuscript.id}
                 onAssetManager={onAssetManager}
+                onCommentsToggle={toggleComments}
                 onSuggestingChange={onSuggestingChange}
                 readonly={isReadOnlyVersion || false}
                 saveSource={newSource => {

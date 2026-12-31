@@ -38,8 +38,8 @@ const CommandButton = ({
 
   const run = (): void => {
     if (!view || !enabled) return
-    command(view.state, view.dispatch, view)
     view.focus()
+    command(view.state, view.dispatch, view)
   }
 
   return (

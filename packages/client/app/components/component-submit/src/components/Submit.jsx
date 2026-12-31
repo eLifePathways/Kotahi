@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react/prop-types */
 
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { set } from 'lodash'
@@ -78,8 +78,10 @@ const Submit = ({
   validateDoi,
   validateSuffix,
   validationOrcid,
-  initialChatExpanded,
-  onDiscussionVisibilityChange,
+  isChatOpen,
+  onChatToggle,
+  commentsOpen,
+  onCommentsToggle,
   suggesting,
   onSuggestingChange,
 }) => {
@@ -88,9 +90,6 @@ const Submit = ({
   const channelData = chatProps?.channelsData?.find(
     channel => channel?.channelId === channelId,
   )
-
-  const [isSubmisionDiscussionVisible, setIsSubmisionDiscussionVisible] =
-    useState(initialChatExpanded)
 
   const allowAuthorsSubmitNewVersion =
     config?.submission?.allowAuthorsSubmitNewVersion
@@ -133,9 +132,11 @@ const Submit = ({
     const editorSection = {
       content: (
         <EditorSection
+          commentsOpen={commentsOpen}
           currentUser={currentUser}
           key={version.id}
           manuscript={version}
+          onCommentsToggle={onCommentsToggle}
           onSuggestingChange={onSuggestingChange}
           readonly={!userCanEditManuscriptAndFormData}
           saveComments={comments => {
@@ -258,12 +259,6 @@ const Submit = ({
     })
   })
 
-  const toggleSubmisionDiscussionVisibility = () => {
-    const isExpanded = !isSubmisionDiscussionVisible
-    setIsSubmisionDiscussionVisible(isExpanded)
-    onDiscussionVisibilityChange(isExpanded)
-  }
-
   return (
     <Columns>
       <Manuscript>
@@ -282,16 +277,16 @@ const Submit = ({
             channels={channels}
             chatProps={chatProps}
             currentUser={currentUser}
-            isOpen={isSubmisionDiscussionVisible}
-            onToggle={toggleSubmisionDiscussionVisibility}
+            isOpen={isChatOpen}
+            onToggle={onChatToggle}
           />
           <FloatingChatPanelExpandButton
             count={channelData?.unreadMessagesCount}
             data-testid="expand-chat"
             icon={<Chat aria-hidden />}
-            isOpen={isSubmisionDiscussionVisible}
+            isOpen={isChatOpen}
             label={t('chat.Show Chat')}
-            onClick={toggleSubmisionDiscussionVisibility}
+            onClick={onChatToggle}
           />
         </>
       )}

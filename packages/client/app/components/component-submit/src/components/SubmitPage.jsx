@@ -13,6 +13,7 @@ import { validateManuscriptSubmission } from '../../../../shared/manuscriptUtils
 import CommsErrorBanner from '../../../shared/CommsErrorBanner'
 import { validateDoi, validateSuffix } from '../../../../shared/commsUtils'
 import useChat from '../../../../hooks/useChat'
+import useStoredToggle from '../../../../hooks/useStoredToggle'
 import { collapseTimeMs } from '../../../../ui/constants'
 import { useCurrentUser } from '../../../../pages/hooks/useCurrentUser'
 import {
@@ -116,22 +117,22 @@ const SubmitPage = () => {
 
   const chatProps = useChat(channels)
 
-  const initialChatExpanded =
-    localStorage.getItem('chatPanelExpanded:submit') === 'true'
+  const [isChatOpen, toggleChat] = useStoredToggle(
+    'chatPanelExpanded:submit',
+    false,
+  )
 
-  const onDiscussionVisibilityChange = expanded => {
+  const onChatToggle = () => {
+    toggleChat()
     // Deferred past the panel's own collapse/expand transition so refetching
     // unread data doesn't compete with it for frames.
-    setTimeout(() => {
-      chatProps.refreshUnreadData()
-
-      try {
-        localStorage.setItem('chatPanelExpanded:submit', String(expanded))
-      } catch {
-        // ignore
-      }
-    }, collapseTimeMs)
+    setTimeout(chatProps.refreshUnreadData, collapseTimeMs)
   }
+
+  const [commentsOpen, toggleComments] = useStoredToggle(
+    'commentsPanelExpanded:submit',
+    false,
+  )
 
   const [update] = useMutation(UPDATE_MANUSCRIPT)
   const [submit] = useMutation(SUBMIT_MANUSCRIPT)
@@ -304,17 +305,19 @@ const SubmitPage = () => {
       channelId={channelId}
       channels={channels}
       chatProps={chatProps}
+      commentsOpen={commentsOpen}
       createFile={createFile}
       createNewVersion={createNewVersion}
       currentUser={currentUser}
       decisionForm={decisionForm}
       deleteFile={deleteFile}
       hideChat={hideChat}
-      initialChatExpanded={initialChatExpanded}
+      isChatOpen={isChatOpen}
       manuscript={manuscript}
       manuscriptLatestVersionId={manuscriptLatestVersionId}
       onChange={handleChange}
-      onDiscussionVisibilityChange={onDiscussionVisibilityChange}
+      onChatToggle={onChatToggle}
+      onCommentsToggle={toggleComments}
       onSubmit={onSubmit}
       onSuggestingChange={setSuggesting}
       parent={manuscript}

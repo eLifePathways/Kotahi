@@ -30,7 +30,7 @@ import {
   type Step,
   type StepMap,
 } from 'prosemirror-transform'
-import { Decoration, DecorationSet } from 'prosemirror-view'
+import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view'
 import { grid, th, uuid } from '@coko/client'
 import styled, { css, keyframes } from 'styled-components'
 
@@ -631,9 +631,23 @@ export const changeAt = (
 const sameChange = (a: TrackedChange, b: TrackedChange): boolean =>
   a.from === b.from && a.to === b.to && a.type === b.type
 
+const changeElement = (
+  view: EditorView,
+  change: TrackedChange,
+): Element | null => {
+  if (change.block) {
+    const dom = view.nodeDOM(change.from)
+    return dom instanceof Element ? dom : null
+  }
+
+  const { node } = view.domAtPos(Math.min(change.from + 1, change.to))
+  return node instanceof Element ? node : node.parentElement
+}
+
 const goToChange =
   (step: 1 | -1): Command =>
-  (state, dispatch) => {
+  (state, dispatch, view) => {
+    if (changesHidden(state)) return false
     const changes = findTrackedChanges(state.doc)
     if (!changes.length) return false
     if (!dispatch) return true
@@ -653,7 +667,14 @@ const goToChange =
 
     const inside = target.block ? target.from + 1 : target.from
     const selection = Selection.near(state.doc.resolve(inside))
-    dispatch(state.tr.setSelection(selection).scrollIntoView())
+
+    if (!view) {
+      dispatch(state.tr.setSelection(selection).scrollIntoView())
+      return true
+    }
+
+    dispatch(state.tr.setSelection(selection))
+    changeElement(view, target)?.scrollIntoView({ block: 'center' })
     return true
   }
 
@@ -1849,6 +1870,10 @@ const styles = css`
   /* With changes hidden, tracked blocks look like any other block */
   :where(&.track-changes-hidden) [data-track]::before {
     display: none;
+  }
+
+  :where(&.track-changes-hidden) .format-change {
+    border-bottom: none;
   }
 
   :where(&.track-changes-hidden) :is(p, h1, h2, h3, h4, h5, h6)[data-track] {

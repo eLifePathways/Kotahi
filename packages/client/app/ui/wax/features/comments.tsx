@@ -107,9 +107,8 @@ type CommentAction =
   | { type: 'add'; comment: Comment }
   | { type: 'update'; id: string; data: Partial<CommentData> }
   | { type: 'delete'; id: string }
-  | { type: 'enabled'; enabled: boolean }
+  | { type: 'settings'; enabled: boolean; visible: boolean }
   | { type: 'focus'; focused: boolean }
-  | { type: 'visible'; visible: boolean }
 
 export const commentsKey = new PluginKey<CommentsState>('comments')
 
@@ -126,12 +125,7 @@ const withRange = (comment: Comment, from: number, to: number): Comment => ({
 })
 
 const applyAction = (comments: Comment[], action: CommentAction): Comment[] => {
-  if (
-    action.type === 'enabled' ||
-    action.type === 'focus' ||
-    action.type === 'visible'
-  )
-    return comments
+  if (action.type === 'settings' || action.type === 'focus') return comments
   if (action.type === 'add') return [...comments, action.comment]
   if (action.type === 'delete') return comments.filter(c => c.id !== action.id)
 
@@ -226,29 +220,16 @@ export const setCommentsFocused =
     return true
   }
 
-export const setCommentsEnabled =
-  (enabled: boolean): Command =>
+const setCommentsSettings =
+  (enabled: boolean, visible: boolean): Command =>
   (state, dispatch) => {
     const current = commentsKey.getState(state)
-    if (!current || current.enabled === enabled) return false
+    if (!current) return false
+    if (current.enabled === enabled && current.visible === visible) return false
 
     dispatch?.(
       state.tr
-        .setMeta(commentsKey, { type: 'enabled', enabled })
-        .setMeta('addToHistory', false),
-    )
-    return true
-  }
-
-export const setCommentsVisible =
-  (visible: boolean): Command =>
-  (state, dispatch) => {
-    const current = commentsKey.getState(state)
-    if (!current || current.visible === visible) return false
-
-    dispatch?.(
-      state.tr
-        .setMeta(commentsKey, { type: 'visible', visible })
+        .setMeta(commentsKey, { type: 'settings', enabled, visible })
         .setMeta('addToHistory', false),
     )
     return true
@@ -284,11 +265,13 @@ export const resolveComment =
 type CommentsPluginOptions = {
   initialComments?: Comment[]
   enabled?: boolean
+  open?: boolean
   onChange?: (comments: Comment[]) => void
 }
 
 const commentsPlugin = ({
   enabled: initiallyEnabled = true,
+  open: initiallyOpen = true,
   initialComments = [],
   onChange,
 }: CommentsPluginOptions): Plugin<CommentsState> =>
@@ -301,21 +284,16 @@ const commentsPlugin = ({
         ),
         enabled: initiallyEnabled,
         focused: false,
-        visible: true,
+        visible: initiallyOpen,
       }),
       apply(tr, value): CommentsState {
         const action = tr.getMeta(commentsKey) as CommentAction | undefined
         let { comments, enabled, focused, visible } = value
         if (tr.docChanged) comments = mapComments(comments, tr)
         if (action) comments = applyAction(comments, action)
-        if (action?.type === 'enabled') ({ enabled } = action)
+        if (action?.type === 'settings') ({ enabled, visible } = action)
         if (action?.type === 'focus') ({ focused } = action)
-        if (action?.type === 'visible') ({ visible } = action)
-
-        if (action?.type === 'add') {
-          focused = true
-          visible = true
-        }
+        if (action?.type === 'add') focused = true
 
         return comments === value.comments &&
           enabled === value.enabled &&
@@ -379,14 +357,26 @@ const commentsPlugin = ({
 const isMac =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
-const commentAction: SelectionAction = {
+const addAndOpen =
+  (onOpen?: () => void): Command =>
+  (state, dispatch) => {
+    const wasOpen = !!commentsKey.getState(state)?.visible
+    const added = addComment()(state, dispatch)
+    if (added && dispatch && !wasOpen) onOpen?.()
+    return added
+  }
+
+const commentAction = (onOpen?: () => void): SelectionAction => ({
   label: 'Comment',
   icon: <CommentIcon />,
   title: `Add comment (${isMac ? '⌥⌘M' : 'Ctrl+Alt+M'})`,
-  run: addComment(),
-}
+  run: addAndOpen(onOpen),
+})
 
-type CommentsFeatureOptions = CommentsPluginOptions & { showTitle?: boolean }
+type CommentsFeatureOptions = CommentsPluginOptions & {
+  onOpen?: () => void
+  showTitle?: boolean
+}
 
 const styles = css`
   :where(&) span.comment {
@@ -400,6 +390,7 @@ const styles = css`
 `
 
 const comments = ({
+  onOpen,
   showTitle = false,
   ...options
 }: CommentsFeatureOptions = {}): WaxFeature => ({
@@ -407,10 +398,10 @@ const comments = ({
   excludeFromNestedViews: true,
   styles,
   marks: { comment: commentMark(showTitle) },
-  shortcuts: { 'Mod-Alt-m': addComment() },
-  selectionActions: [commentAction],
+  shortcuts: { 'Mod-Alt-m': addAndOpen(onOpen) },
+  selectionActions: [commentAction(onOpen)],
   plugins: () => ({ comments: commentsPlugin(options) }),
-  sync: setCommentsEnabled(options.enabled ?? true),
+  sync: setCommentsSettings(options.enabled ?? true, options.open ?? true),
 })
 
 export default comments

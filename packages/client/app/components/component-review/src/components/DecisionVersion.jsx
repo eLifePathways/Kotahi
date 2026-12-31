@@ -110,6 +110,8 @@ const DecisionVersion = ({
   unpublish,
   suggesting,
   onSuggestingChange,
+  commentsOpen,
+  onCommentsToggle,
 }) => {
   const teamLabelsTransformed = transformTeamsToLegacy(teamLabels)
 
@@ -165,10 +167,12 @@ const DecisionVersion = ({
     return {
       content: (
         <EditorSection
+          commentsOpen={commentsOpen}
           currentUser={user}
           editorSection="CPEditor"
           key={manuscript.id}
           manuscript={manuscript}
+          onCommentsToggle={onCommentsToggle}
           onSuggestingChange={onSuggestingChange}
           queryAI={queryAI}
           readonly={isReadOnly}

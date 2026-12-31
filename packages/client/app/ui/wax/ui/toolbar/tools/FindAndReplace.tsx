@@ -7,6 +7,7 @@ import { Search } from '../../../../base/Icons'
 import Button from '../../../../shared/Button'
 import ButtonGroup from '../../../../shared/ButtonGroup'
 import { useWax } from '../../../editor'
+import ToolbarButton from '../ToolbarButton'
 import {
   getMatches,
   isCurrentMatch,
@@ -116,13 +117,7 @@ const FindAndReplace = (): ReactNode => {
       open={open}
       trigger="click"
     >
-      <Button
-        aria-label="Find and replace"
-        icon={<Search />}
-        size="small"
-        title="Find and replace"
-        type="text"
-      />
+      <ToolbarButton icon={<Search />} title="Find and replace" />
     </Popover>
   )
 }

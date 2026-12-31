@@ -1,6 +1,5 @@
 /* eslint-disable react/prop-types */
 
-import { useState } from 'react'
 import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
 
@@ -56,8 +55,8 @@ const Manuscripts = props => {
     chatProps,
     groupManagerDiscussionChannel,
     channels,
-    initialChatExpanded,
-    onAdminChatChange,
+    isChatOpen,
+    onChatToggle,
   } = props
 
   const { t } = useTranslation()
@@ -66,15 +65,7 @@ const Manuscripts = props => {
     channel => channel?.channelId === groupManagerDiscussionChannel?.id,
   )
 
-  const [isAdminChatOpen, setIsAdminChatOpen] = useState(initialChatExpanded)
-
   const { ...tableProps } = useManuscriptsTable('admin')
-
-  const toggleAdminChat = () => {
-    const isExpanded = !isAdminChatOpen
-    setIsAdminChatOpen(isExpanded)
-    onAdminChatChange(isExpanded)
-  }
 
   return (
     <ManuscriptsColumns>
@@ -106,9 +97,9 @@ const Manuscripts = props => {
                   count={channelData?.unreadMessagesCount}
                   data-testid="expand-chat"
                   icon={<Chat aria-hidden />}
-                  isOpen={isAdminChatOpen}
+                  isOpen={isChatOpen}
                   label={t('chat.Show group manager discussion')}
-                  onClick={toggleAdminChat}
+                  onClick={onChatToggle}
                 />
               </ControlsContainer>
             </FlexRow>
@@ -128,8 +119,8 @@ const Manuscripts = props => {
           channels={channels}
           chatProps={chatProps}
           currentUser={currentUser}
-          isOpen={isAdminChatOpen}
-          onToggle={toggleAdminChat}
+          isOpen={isChatOpen}
+          onToggle={onChatToggle}
         />
       )}
     </ManuscriptsColumns>

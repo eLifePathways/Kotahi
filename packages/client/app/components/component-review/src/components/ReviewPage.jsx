@@ -21,6 +21,7 @@ import {
   REVIEW_FORM_UPDATED,
 } from '../../../../queries'
 import useChat from '../../../../hooks/useChat'
+import useStoredToggle from '../../../../hooks/useStoredToggle'
 import { collapseTimeMs } from '../../../../ui/constants'
 import { useCurrentUser } from '../../../../pages/hooks/useCurrentUser'
 
@@ -143,22 +144,22 @@ const ReviewPage = () => {
 
   const chatProps = useChat(channels)
 
-  const initialChatExpanded =
-    localStorage.getItem('chatPanelExpanded:review') === 'true'
+  const [isChatOpen, toggleChat] = useStoredToggle(
+    'chatPanelExpanded:review',
+    false,
+  )
 
-  const onDiscussionVisibilityChange = expanded => {
+  const onChatToggle = () => {
+    toggleChat()
     // Deferred past the panel's own collapse/expand transition so refetching
     // unread data doesn't compete with it for frames.
-    setTimeout(() => {
-      chatProps.refreshUnreadData()
-
-      try {
-        localStorage.setItem('chatPanelExpanded:review', String(expanded))
-      } catch {
-        // ignore
-      }
-    }, collapseTimeMs)
+    setTimeout(chatProps.refreshUnreadData, collapseTimeMs)
   }
+
+  const [commentsOpen, toggleComments] = useStoredToggle(
+    'commentsPanelExpanded:review',
+    false,
+  )
 
   if ((loading && !data) || currentUser === null) {
     return <Spinner fullpage />
@@ -231,14 +232,16 @@ const ReviewPage = () => {
       channelId={channelId}
       channels={channels}
       chatProps={chatProps}
+      commentsOpen={commentsOpen}
       createFile={createFile}
       currentUser={currentUser}
       currentUserReview={currentUserReview}
       decisionForm={decisionForm}
       deleteFile={deleteFile}
       hideChat={hideReviewerChat}
-      initialChatExpanded={initialChatExpanded}
-      onDiscussionVisibilityChange={onDiscussionVisibilityChange}
+      isChatOpen={isChatOpen}
+      onChatToggle={onChatToggle}
+      onCommentsToggle={toggleComments}
       reviewForm={reviewForm}
       submissionForm={submissionForm}
       threadedDiscussionProps={threadedDiscussionProps}

@@ -62,6 +62,7 @@ import {
 import { validateDoi, validateSuffix } from '../../../../shared/commsUtils'
 
 import useChat from '../../../../hooks/useChat'
+import useStoredToggle from '../../../../hooks/useStoredToggle'
 import { collapseTimeMs } from '../../../../ui/constants'
 
 import { getCurrentUserReview } from './review/util'
@@ -161,22 +162,22 @@ const DecisionPage = () => {
 
   const chatProps = useChat(channels)
 
-  const initialChatExpanded =
-    localStorage.getItem('chatPanelExpanded:decision') === 'true'
+  const [isChatOpen, toggleChat] = useStoredToggle(
+    'chatPanelExpanded:decision',
+    false,
+  )
 
-  const onDiscussionVisibilityChange = expanded => {
+  const onChatToggle = () => {
+    toggleChat()
     // Deferred past the panel's own collapse/expand transition so refetching
     // unread data doesn't compete with it for frames.
-    setTimeout(() => {
-      chatProps.refreshUnreadData()
-
-      try {
-        localStorage.setItem('chatPanelExpanded:decision', String(expanded))
-      } catch {
-        // ignore
-      }
-    }, collapseTimeMs)
+    setTimeout(chatProps.refreshUnreadData, collapseTimeMs)
   }
+
+  const [commentsOpen, toggleComments] = useStoredToggle(
+    'commentsPanelExpanded:decision',
+    false,
+  )
 
   const [selectedEmail, setSelectedEmail] = useState('')
   const [externalEmail, setExternalEmail] = useState('')
@@ -606,6 +607,7 @@ const DecisionPage = () => {
       channels={channels}
       chatProps={chatProps}
       coarMessages={coarNotificationsForManuscript}
+      commentsOpen={commentsOpen}
       createFile={createFile}
       createTaskEmailNotificationLog={createTaskEmailNotificationLog}
       currentUser={currentUser}
@@ -621,12 +623,13 @@ const DecisionPage = () => {
       form={form}
       handleChange={handleChange}
       hideChat={hideAuthorChat && hideDiscussionFromEditorsReviewersAuthors}
-      initialChatExpanded={initialChatExpanded}
+      isChatOpen={isChatOpen}
       isCoarLoading={coarLoading}
       lockUnlockReview={lockUnlockReview}
       makeDecision={makeDecision}
       manuscript={manuscript}
-      onDiscussionVisibilityChange={onDiscussionVisibilityChange}
+      onChatToggle={onChatToggle}
+      onCommentsToggle={toggleComments}
       onRefreshAdaStatus={refreshAdaStatus}
       onSuggestingChange={setSuggesting}
       publishManuscript={handlePublishManuscript}

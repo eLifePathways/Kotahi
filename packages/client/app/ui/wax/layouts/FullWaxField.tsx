@@ -19,6 +19,7 @@ const FullWaxField = ({
     {...props}
     hideImages
     hideNotes
+    interfaceFont
     math={false}
     saveSource={saveSource || onChange}
     setComments={noComments}

@@ -29,6 +29,7 @@ declare module 'styled-components' {
     colorDisabled: string
 
     fontInterface: string
+    fontManuscript: string
     fontMonospace: string
     fontPageTitle: string
 

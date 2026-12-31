@@ -86,7 +86,7 @@ const Cell = styled.span<{ $selected: boolean }>`
 `
 
 const SizeLabel = styled.span`
-  font-size: ${th('fontSizeBaseSmall')};
+  font-size: ${th('fontSizeBase')};
   line-height: 1;
 `
 

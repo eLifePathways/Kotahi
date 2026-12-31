@@ -10,7 +10,7 @@ import { insertCallout } from '../../../features/citation'
 import { insertNote } from '../../../features/notes'
 
 const CitationIcon = styled.span`
-  font-size: ${th('fontSizeBaseSmall')};
+  font-size: ${th('fontSizeBase')};
   line-height: 1;
 `
 
