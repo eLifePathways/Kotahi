@@ -3357,6 +3357,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@xmldom/xmldom@npm:^0.9.12":
+  version: 0.9.12
+  resolution: "@xmldom/xmldom@npm:0.9.12"
+  checksum: 10c0/0a9ef38e203213717dde8d16c62743c26c37eb4195aeb4f286550a0aec2145c063a6c3633f253c29f75202f922d7c961d1acaad4dd93e5db1ef05c813354d178
+  languageName: node
+  linkType: hard
+
 "abab@npm:^2.0.5, abab@npm:^2.0.6":
   version: 2.0.6
   resolution: "abab@npm:2.0.6"
@@ -3953,10 +3960,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"commander@npm:>=7.0.0":
-  version: 12.1.0
-  resolution: "commander@npm:12.1.0"
-  checksum: 10c0/6e1996680c083b3b897bfc1cfe1c58dfbcd9842fd43e1aaf8a795fbc237f65efcc860a3ef457b318e73f29a4f4a28f6403c3d653d021d960e4632dd45bde54a9
+"commander@npm:13.1.0":
+  version: 13.1.0
+  resolution: "commander@npm:13.1.0"
+  checksum: 10c0/7b8c5544bba704fbe84b7cab2e043df8586d5c114a4c5b607f83ae5060708940ed0b5bd5838cf8ce27539cde265c1cbd59ce3c8c6b017ed3eec8943e3a415164
   languageName: node
   linkType: hard
 
@@ -5563,23 +5570,23 @@ __metadata:
     isomorphic-dompurify: "npm:0.19.0"
     jsdom: "npm:^19.0.0"
     lodash: "npm:^4.17.20"
-    mathjax-full: "npm:3.1.4"
+    mathjax-full: "npm:3.2.2"
     node-htmldiff: "npm:^0.9.4"
     prop-types: "npm:15.7.2"
     prosemirror-autocomplete: "npm:^0.4.3"
-    prosemirror-commands: "npm:^1.7.2"
+    prosemirror-commands: "npm:^1.7.3"
     prosemirror-dropcursor: "npm:^1.8.4"
     prosemirror-gapcursor: "npm:^1.4.1"
-    prosemirror-history: "npm:^1.5.2"
+    prosemirror-history: "npm:^1.5.3"
     prosemirror-inputrules: "npm:^1.7.0"
     prosemirror-keymap: "npm:^1.2.3"
-    prosemirror-model: "npm:^1.25.13"
+    prosemirror-model: "npm:^1.26.0"
     prosemirror-schema-list: "npm:^1.6.1"
     prosemirror-state: "npm:^1.4.4"
     prosemirror-tables: "npm:^1.8.5"
     prosemirror-test-builder: "npm:^1.1.1"
-    prosemirror-transform: "npm:^1.12.7"
-    prosemirror-view: "npm:^1.43.0"
+    prosemirror-transform: "npm:^1.14.0"
+    prosemirror-view: "npm:^1.46.0"
     rc-tooltip: "npm:5.1.1"
     react: "npm:19.2.9"
     react-calendar: "npm:^3.9.0"
@@ -5988,14 +5995,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mathjax-full@npm:3.1.4":
-  version: 3.1.4
-  resolution: "mathjax-full@npm:3.1.4"
+"mathjax-full@npm:3.2.2":
+  version: 3.2.2
+  resolution: "mathjax-full@npm:3.2.2"
   dependencies:
     esm: "npm:^3.2.25"
+    mhchemparser: "npm:^4.1.0"
     mj-context-menu: "npm:^0.6.1"
-    speech-rule-engine: "npm:^3.2.0"
-  checksum: 10c0/0e6cb8b83d85258b5058b0b7747feb24ab2f8b34e5e4fe73dfa3d709034513964458540378d812b96b1ccc97910aab165aa7ecb5a595b08e40a802d994758109
+    speech-rule-engine: "npm:^4.0.6"
+  checksum: 10c0/48f55747bd91aa6bba905bab8654045e4d654a0a65869b1d446e25a89284ef37dc722c6c4a585e7fc14c5f87bb6954291f066e08e5a8245bb5ff0c4f4c54c8d4
   languageName: node
   linkType: hard
 
@@ -6022,6 +6030,13 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10c0/403d20d283a595565a6bef813415df509dad12a5ad157f0ae04861b3aee4a3691971ccae7079e20497d9f367a478ad60e5b63a2ca9ffb2cc3d511284b49b4bd6
+  languageName: node
+  linkType: hard
+
+"mhchemparser@npm:^4.1.0":
+  version: 4.2.1
+  resolution: "mhchemparser@npm:4.2.1"
+  checksum: 10c0/5afe8b5ed918fda71a17875227050fd7e8e706305df28bd0beb5a7cd07886a393d041317e3c4b9105fc518ab75065b65886b2574cbd8dec49520de04d119e64a
   languageName: node
   linkType: hard
 
@@ -6725,14 +6740,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prosemirror-commands@npm:^1.7.2":
-  version: 1.7.2
-  resolution: "prosemirror-commands@npm:1.7.2"
+"prosemirror-commands@npm:^1.7.3":
+  version: 1.7.3
+  resolution: "prosemirror-commands@npm:1.7.3"
   dependencies:
     prosemirror-model: "npm:^1.0.0"
     prosemirror-state: "npm:^1.0.0"
     prosemirror-transform: "npm:^1.10.2"
-  checksum: 10c0/50f5b7ddcd9dc497a3d2e672da87fd457dae4ed4d5e2af326f71dad66dfa2b7937162d32e5e118703d2234e1cc2596b23fc5fd05a917e9f7d89d6602e0480051
+  checksum: 10c0/03309d120cfe4249989237d22abd9055e6bbfd623953c791c3842a4b72639bdedaef813f6ba263727a362465e07412659a29bd4073330d287fd257290e4df3df
   languageName: node
   linkType: hard
 
@@ -6759,15 +6774,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prosemirror-history@npm:^1.5.2":
-  version: 1.5.2
-  resolution: "prosemirror-history@npm:1.5.2"
+"prosemirror-history@npm:^1.5.3":
+  version: 1.5.3
+  resolution: "prosemirror-history@npm:1.5.3"
   dependencies:
     prosemirror-state: "npm:^1.2.2"
     prosemirror-transform: "npm:^1.0.0"
     prosemirror-view: "npm:^1.31.0"
     rope-sequence: "npm:^1.3.0"
-  checksum: 10c0/cb643e9f68fa72749c8cd0b9c07c92bf33f63ffefea0f529339a0ebcf65e7bc3b26bbddbefd5e37e0b6ec062c1040fe42f0005db6bdbbfec7058e72ad0f9601c
+  checksum: 10c0/d99c6743def9dd62d23e0bddc243cefd0bd8ff44a82c910df0494e0dd13df3890370981843d471c109b23300341491abc3e20f816f7bfbd67af42c3526a25d8f
   languageName: node
   linkType: hard
 
@@ -6791,12 +6806,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prosemirror-model@npm:^1.0.0, prosemirror-model@npm:^1.21.0, prosemirror-model@npm:^1.25.0, prosemirror-model@npm:^1.25.12, prosemirror-model@npm:^1.25.13, prosemirror-model@npm:^1.25.4":
-  version: 1.25.13
-  resolution: "prosemirror-model@npm:1.25.13"
+"prosemirror-model@npm:^1.0.0, prosemirror-model@npm:^1.25.0, prosemirror-model@npm:^1.25.12, prosemirror-model@npm:^1.25.4, prosemirror-model@npm:^1.26.0":
+  version: 1.26.0
+  resolution: "prosemirror-model@npm:1.26.0"
   dependencies:
     orderedmap: "npm:^2.0.0"
-  checksum: 10c0/139f68e846ac31f6ce29721d17fb4d493ccfdb52c0459c876a926421c72a1c27f041c78ba1a5bf55850b351b066235b177d03492904254a3c8a9e9c0a4c08dc9
+  checksum: 10c0/ee0e47820b577dd1ac5ba296cfda65f50edfc3a766409310e3bb2dd3296b9df773dfa74ff3b3cdec362cc3e51e28357c5c6b4f4147d6e2a7af9ea1016e9a6bae
   languageName: node
   linkType: hard
 
@@ -6855,23 +6870,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prosemirror-transform@npm:^1.0.0, prosemirror-transform@npm:^1.1.0, prosemirror-transform@npm:^1.10.2, prosemirror-transform@npm:^1.10.5, prosemirror-transform@npm:^1.12.7, prosemirror-transform@npm:^1.7.3":
-  version: 1.12.7
-  resolution: "prosemirror-transform@npm:1.12.7"
+"prosemirror-transform@npm:^1.0.0, prosemirror-transform@npm:^1.1.0, prosemirror-transform@npm:^1.10.2, prosemirror-transform@npm:^1.10.5, prosemirror-transform@npm:^1.13.0, prosemirror-transform@npm:^1.14.0, prosemirror-transform@npm:^1.7.3":
+  version: 1.14.0
+  resolution: "prosemirror-transform@npm:1.14.0"
   dependencies:
-    prosemirror-model: "npm:^1.21.0"
-  checksum: 10c0/25919d3ca5ec5d4daeb1860010e08e12fb49f5058d36e75b82c2c62d01b653de434276484454b3329567da864ab294df8742ac90d4580e88e4cf451362d45e0c
+    prosemirror-model: "npm:^1.26.0"
+  checksum: 10c0/348f9722b0d194c46006bb932162ef96af8034fe67007dcede0997fec11576647c13d3b96741d63aa979207db1df5f6b688338f798c6dd30d24f09811f6ade70
   languageName: node
   linkType: hard
 
-"prosemirror-view@npm:^1.0.0, prosemirror-view@npm:^1.1.0, prosemirror-view@npm:^1.27.0, prosemirror-view@npm:^1.31.0, prosemirror-view@npm:^1.41.4, prosemirror-view@npm:^1.43.0":
-  version: 1.43.0
-  resolution: "prosemirror-view@npm:1.43.0"
+"prosemirror-view@npm:^1.0.0, prosemirror-view@npm:^1.1.0, prosemirror-view@npm:^1.27.0, prosemirror-view@npm:^1.31.0, prosemirror-view@npm:^1.41.4, prosemirror-view@npm:^1.46.0":
+  version: 1.46.0
+  resolution: "prosemirror-view@npm:1.46.0"
   dependencies:
     prosemirror-model: "npm:^1.25.12"
     prosemirror-state: "npm:^1.0.0"
-    prosemirror-transform: "npm:^1.1.0"
-  checksum: 10c0/a95be5675f18853ab63b27bcbcb88b5f6854e24a03dd56d347bc18df8d886cb99bc5712a395e6b9db717003fdc8116fafaba3a80c6dd0ab4de38f224eb75108e
+    prosemirror-transform: "npm:^1.13.0"
+  checksum: 10c0/3eaf0f164f971ba896a1039abd0a427f99dc49b43aa2386ceb79c0dd5788d2b81f81baa040279af5f79b7c997f905457485cfed3541989f384741fb66dce7592
   languageName: node
   linkType: hard
 
@@ -7869,16 +7884,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"speech-rule-engine@npm:^3.2.0":
-  version: 3.3.3
-  resolution: "speech-rule-engine@npm:3.3.3"
+"speech-rule-engine@npm:^4.0.6":
+  version: 4.1.6
+  resolution: "speech-rule-engine@npm:4.1.6"
   dependencies:
-    commander: "npm:>=7.0.0"
-    wicked-good-xpath: "npm:^1.3.0"
-    xmldom-sre: "npm:^0.1.31"
+    "@xmldom/xmldom": "npm:^0.9.12"
+    commander: "npm:13.1.0"
+    wicked-good-xpath: "npm:1.3.0"
   bin:
     sre: bin/sre
-  checksum: 10c0/a2c710c02946098c85a6a61e5a6ffc0c2d1b3d06a78c3a9ea8fdb94ccdf38aa489e4f4e5f3ea3135ed6911f3411fa07eac4ec334d8e9089dc907e411847cdce4
+  checksum: 10c0/e6e6c5ee25dcf94f8585339442daa2dbd365f0bd3ce0835ee863a76ac7974a7e232c7c8b131c3d95632ecbdc756288b28476aef02165f6fe6e6d737a819893aa
   languageName: node
   linkType: hard
 
@@ -8840,7 +8855,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"wicked-good-xpath@npm:^1.3.0":
+"wicked-good-xpath@npm:1.3.0":
   version: 1.3.0
   resolution: "wicked-good-xpath@npm:1.3.0"
   checksum: 10c0/6837e1027e75e2ad7fe0620d11def4c42235cbe6c649727258973d7d77c2c5066a5376595e0283d3ba8e2fa22deb3cfe7358db5a02a938bde273b55b9ac57832
@@ -8928,13 +8943,6 @@ __metadata:
   version: 2.2.0
   resolution: "xmlchars@npm:2.2.0"
   checksum: 10c0/b64b535861a6f310c5d9bfa10834cf49127c71922c297da9d4d1b45eeaae40bf9b4363275876088fbe2667e5db028d2cd4f8ee72eed9bede840a67d57dab7593
-  languageName: node
-  linkType: hard
-
-"xmldom-sre@npm:^0.1.31":
-  version: 0.1.31
-  resolution: "xmldom-sre@npm:0.1.31"
-  checksum: 10c0/d4250a44949b7874661fc05cb708c84a1258871d63aae67271f6a0dec3003d301238f7b477ab7a31b828c9bdc1fc46f7469e81d04fe4a1bb6d3f527dfb602029
   languageName: node
   linkType: hard
 
