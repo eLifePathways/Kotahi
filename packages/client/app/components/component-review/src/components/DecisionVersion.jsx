@@ -1,9 +1,9 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable react-hooks/exhaustive-deps, react-hooks/use-memo */
+/* eslint-disable react-hooks/exhaustive-deps */
 
-import React, { useContext, useRef, useEffect, useCallback } from 'react'
+import React, { useContext, useRef, useEffect } from 'react'
 import PropTypes from 'prop-types'
-import { set, debounce } from 'lodash'
+import { set } from 'lodash'
 import { useLocation, useNavigate } from 'react-router-dom'
 import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +14,7 @@ import AssignAuthorForProofing from './assignAuthors/AssignAuthorForProofing'
 import EmailNotifications from './emailNotifications'
 import ReadonlyFormTemplate from './metadata/ReadonlyFormTemplate'
 import EditorSection from './decision/EditorSection'
+import useAutosave, { combineAutosave } from '../../../../hooks/useAutosave'
 import Publish from './Publish'
 import { AdminSection } from './style'
 import {
@@ -138,17 +139,14 @@ const DecisionVersion = ({
     (isGroupManager && config.controlPanel?.groupManagersCanPublish) ||
     (isEditor && config.controlPanel?.editorsCanPublish)
 
-  const saveSource = source => {
-    updateManuscript(version.id, { meta: { source } })
-  }
+  const sourceAutosave = useAutosave(source =>
+    updateManuscript(version.id, { meta: { source } }),
+  )
 
-  const debouncedSaveComments = useCallback(
-    debounce(comments => {
-      updateManuscript(version.id, {
-        meta: { comments: JSON.stringify(comments) },
-      })
-    }, 500),
-    [],
+  const commentsAutosave = useAutosave(comments =>
+    updateManuscript(version.id, {
+      meta: { comments: JSON.stringify(comments) },
+    }),
   )
 
   const { t } = useTranslation()
@@ -174,8 +172,9 @@ const DecisionVersion = ({
           onSuggestingChange={onSuggestingChange}
           queryAI={queryAI}
           readonly={isReadOnly}
-          saveComments={debouncedSaveComments}
-          saveSource={isReadOnly ? null : saveSource}
+          saveComments={commentsAutosave.save}
+          saveSource={isReadOnly ? null : sourceAutosave.save}
+          saveStatus={combineAutosave(sourceAutosave, commentsAutosave)}
           suggesting={suggesting}
         />
       ),

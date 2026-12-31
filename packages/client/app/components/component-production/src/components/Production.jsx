@@ -36,6 +36,7 @@ import Versioning from './Versioning'
 import useCitationApi from '../useCitationApi'
 import VerifyPayloadModal from './VerifyPayloadModal/VerifyPayloadModal'
 import { isEditableManuscriptFile } from '../../../../shared/manuscriptUtils'
+import useAutosave, { combineAutosave } from '../../../../hooks/useAutosave'
 
 const useVersioning = true
 
@@ -149,20 +150,14 @@ const Production = ({
     return true
   }
 
-  const debouncedSave = useCallback(
-    debounce(newSource => {
-      updateManuscript(manuscript.id, { meta: { source: newSource } })
-    }, 2000),
-    [],
+  const sourceAutosave = useAutosave(newSource =>
+    updateManuscript(manuscript.id, { meta: { source: newSource } }),
   )
 
-  const debouncedSaveComments = useCallback(
-    debounce(comments => {
-      updateManuscript(manuscript.id, {
-        meta: { comments: JSON.stringify(comments) },
-      })
-    }, 500),
-    [],
+  const commentsAutosave = useAutosave(comments =>
+    updateManuscript(manuscript.id, {
+      meta: { comments: JSON.stringify(comments) },
+    }),
   )
 
   const [cssValue, setCssValue] = useState(articleTemplate.css)
@@ -188,7 +183,6 @@ const Production = ({
   )
 
   useEffect(() => {
-    debouncedSave.flush()
     onChangeCss.flush()
     onChangeHtml.flush()
   }, [])
@@ -246,7 +240,7 @@ const Production = ({
                   getDataFromDatacite,
                   parseReference: updateAnystyle,
                 }}
-                getComments={debouncedSaveComments}
+                getComments={commentsAutosave.save}
                 isAuthorProofingVersion={isAuthorProofingVersion}
                 jatsSideMenu
                 manuscriptId={manuscript.id}
@@ -255,8 +249,9 @@ const Production = ({
                 readonly={isReadOnlyVersion || false}
                 saveSource={newSource => {
                   setSource(newSource)
-                  debouncedSave(newSource)
+                  sourceAutosave.save(newSource)
                 }}
+                saveStatus={combineAutosave(sourceAutosave, commentsAutosave)}
                 setComments={getManuscriptComments}
                 suggesting={suggesting}
                 useComments

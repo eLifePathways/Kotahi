@@ -14,6 +14,7 @@ import { manuscriptFeatureSet } from '../../app/ui/wax/layouts/ManuscriptWaxEdit
 import buildSchema from '../../app/ui/wax/editor/schema'
 import { parse } from '../../app/ui/wax/editor/htmlFormat'
 import type { Comment } from '../../app/ui/wax/features/comments'
+import useAutosave, { combineAutosave } from '../../app/hooks/useAutosave'
 
 const meta = preview.meta({
   component: SimpleWaxEditor,
@@ -316,19 +317,29 @@ const FillingManuscriptEditor = styled(ManuscriptWaxEditor)`
   flex: 1;
 `
 
+const mockSave = (): Promise<void> =>
+  new Promise(resolve => {
+    setTimeout(resolve, 700)
+  })
+
 const ManuscriptWithSuggesting = ({
   jatsSideMenu = false,
 }: {
   jatsSideMenu?: boolean
 }): ReactElement => {
   const [suggesting, setSuggesting] = useState(false)
+  const sourceAutosave = useAutosave(mockSave)
+  const commentsAutosave = useAutosave(mockSave)
 
   return (
     <TallFrame>
       <FillingManuscriptEditor
         citationTools={jatsSideMenu ? {} : undefined}
+        getComments={commentsAutosave.save}
         jatsSideMenu={jatsSideMenu}
         onSuggestingChange={setSuggesting}
+        saveSource={sourceAutosave.save}
+        saveStatus={combineAutosave(sourceAutosave, commentsAutosave)}
         setComments={(): Comment[] => storyComments}
         suggesting={suggesting}
         useComments
@@ -343,6 +354,10 @@ const ManuscriptWithSuggesting = ({
  * With `useComments`, the comments column sits next to the text, and with
  * `onSuggestingChange` the toolbar can switch track changes on. The decision
  * page uses it this way.
+ *
+ * The pages save through `useAutosave` and pass its status as `saveStatus`,
+ * shown in the toolbar, left of the editing mode. Here the save is faked and
+ * takes 0.7 seconds.
  */
 export const ManuscriptWithComments = meta.story({
   render: (): ReactElement => <ManuscriptWithSuggesting />,

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import styled from 'styled-components'
+import { grid } from '@coko/client'
 
 import {
   BlockQuoteButton,
@@ -30,7 +31,10 @@ import {
 } from '../../ui'
 import type { AssetFile } from '../../features/images'
 
-const EditingMode = styled(TrackingMode)`
+const End = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${grid(3)};
   margin-left: auto;
 `
 
@@ -82,6 +86,7 @@ export const SimpleToolbar = ({
 )
 
 type FullToolbarProps = {
+  end?: ReactNode
   notes?: boolean
   images?: { pickFromAssets: PickFromAssets }
   tracking?: {
@@ -92,6 +97,7 @@ type FullToolbarProps = {
 }
 
 export const FullToolbar = ({
+  end,
   notes = true,
   images,
   tracking,
@@ -119,12 +125,17 @@ export const FullToolbar = ({
       <ImageUploadButton pickFromAssets={images.pickFromAssets} />
     ) : null}
     <FindAndReplace />
-    {tracking ? (
-      <EditingMode
-        disabled={tracking.locked}
-        onChange={tracking.onChange}
-        suggesting={tracking.suggesting}
-      />
+    {end || tracking ? (
+      <End>
+        {end}
+        {tracking ? (
+          <TrackingMode
+            disabled={tracking.locked}
+            onChange={tracking.onChange}
+            suggesting={tracking.suggesting}
+          />
+        ) : null}
+      </End>
     ) : null}
   </Toolbar>
 )

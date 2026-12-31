@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { debounce } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 import { grid, th } from '@coko/client'
@@ -50,8 +49,10 @@ import {
   JatsSideMenu,
   NotesPanel,
   ShowChangesSwitch,
+  SaveStatus,
   ShowCommentsButton,
   WordCount,
+  type SaveState,
 } from '../ui'
 import { askAiConfig, type AiConfig } from './shared/ai'
 import { FullToolbar } from './shared/toolbars'
@@ -247,8 +248,13 @@ const Surface = styled(WaxSurface)`
     border-radius: 0;
     height: auto;
     min-height: 100%;
+    outline: none;
     overflow: visible;
     padding: ${grid(6)};
+  }
+
+  & > [contenteditable]:focus-visible {
+    outline: none;
   }
 `
 
@@ -350,6 +356,7 @@ export type ManuscriptWaxEditorProps = YjsProps & {
   invalid?: boolean
   readonly?: boolean
   saveSource?: (html: string) => void
+  saveStatus?: { status: SaveState; savedAt?: Date; retry: () => void }
   getComments?: (comments: Comment[]) => void
   setComments?: () => Comment[]
   placeholder?: string
@@ -377,6 +384,7 @@ const ManuscriptWaxEditor = ({
   invalid = false,
   readonly = false,
   saveSource,
+  saveStatus,
   getComments,
   setComments,
   placeholder = '',
@@ -395,7 +403,7 @@ const ManuscriptWaxEditor = ({
   name,
 }: ManuscriptWaxEditorProps): ReactNode => {
   const { t } = useTranslation()
-  const latest = useLatest({ saveSource, getComments, ydoc })
+  const latest = useLatest({ getComments })
   const [initialComments] = useState(() => setComments?.() ?? [])
 
   const yjsOptions = useYjsOptions({ wsProvider, ydoc, name })
@@ -467,29 +475,17 @@ const ManuscriptWaxEditor = ({
     ],
   )
 
-  const save = useMemo(
-    () =>
-      debounce((html: string) => {
-        if (!latest.current?.ydoc) latest.current?.saveSource?.(html)
-      }, 500),
-    [latest],
-  )
-
-  useEffect(() => {
-    const flush = (): void => {
-      save.flush()
-    }
-
-    window.addEventListener('pagehide', flush)
-
-    return (): void => {
-      window.removeEventListener('pagehide', flush)
-      save.flush()
-    }
-  }, [save])
-
   const toolbar = (
     <FullToolbar
+      end={
+        saveStatus && !ydoc ? (
+          <SaveStatus
+            onRetry={saveStatus.retry}
+            savedAt={saveStatus.savedAt}
+            status={saveStatus.status}
+          />
+        ) : undefined
+      }
       images={
         hideImages || !onAssetManager
           ? undefined
@@ -516,7 +512,7 @@ const ManuscriptWaxEditor = ({
       <WaxProvider
         featureSet={featureSet}
         key={yjsKey({ wsProvider, ydoc, name })}
-        onChange={ydoc ? undefined : save}
+        onChange={ydoc ? undefined : saveSource}
         placeholder={placeholder}
         value={ydoc ? '' : value}
       >

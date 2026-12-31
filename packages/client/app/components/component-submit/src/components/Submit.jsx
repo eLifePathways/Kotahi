@@ -1,10 +1,10 @@
-/* eslint-disable react-hooks/exhaustive-deps, react-hooks/use-memo */
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react/prop-types */
 
-import { useCallback, useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { set, debounce } from 'lodash'
+import { set } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { th } from '@coko/client'
 import { ConfigContext } from '../../../config/src'
@@ -29,6 +29,7 @@ import EditorSection from '../../../component-review/src/components/decision/Edi
 import AssignEditorsReviewers from './assignEditors/AssignEditorsReviewers'
 import AssignEditor from './assignEditors/AssignEditor'
 import SubmissionForm from './SubmissionForm'
+import useAutosave, { combineAutosave } from '../../../../hooks/useAutosave'
 
 const TabPanel = styled.div`
   background: ${th('color.backgroundA')};
@@ -107,16 +108,19 @@ const Submit = ({
     })
 
   const { t } = useTranslation()
-  const debouncedSave = useCallback(debounce(handleSave, 2000), [])
-
-  const debouncedSaveComments = useCallback(
-    debounce(handleSaveComments, 500),
-    [],
+  const sourceAutosave = useAutosave(({ source, versionId }) =>
+    handleSave(source, versionId),
   )
 
+  const commentsAutosave = useAutosave(({ comments, versionId }) =>
+    handleSaveComments(comments, versionId),
+  )
+
+  const saveStatus = combineAutosave(sourceAutosave, commentsAutosave)
+
   useEffect(() => {
-    debouncedSave.flush()
-    return () => debouncedSave.flush()
+    sourceAutosave.flush()
+    commentsAutosave.flush()
   }, [versions.length])
 
   versions.forEach(({ manuscript: version, label }, index) => {
@@ -135,11 +139,12 @@ const Submit = ({
           onSuggestingChange={onSuggestingChange}
           readonly={!userCanEditManuscriptAndFormData}
           saveComments={comments => {
-            debouncedSaveComments(comments, version.id)
+            commentsAutosave.save({ comments, versionId: version.id })
           }}
           saveSource={source => {
-            debouncedSave(source, version.id)
+            sourceAutosave.save({ source, versionId: version.id })
           }}
+          saveStatus={saveStatus}
           suggesting={suggesting}
         />
       ),

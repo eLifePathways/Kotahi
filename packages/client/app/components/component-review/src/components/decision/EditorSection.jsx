@@ -26,6 +26,7 @@ const EditorSection = ({
   manuscript,
   saveSource,
   saveComments,
+  saveStatus,
   readonly = false,
   currentUser,
   editorSection,
@@ -162,6 +163,7 @@ const EditorSection = ({
           onSuggestingChange={onSuggestingChange}
           readonly={readonly}
           saveSource={handleSaveSource}
+          saveStatus={saveStatus}
           setComments={() => JSON.parse(manuscript.meta.comments) || []}
           suggesting={suggesting}
           useComments={
