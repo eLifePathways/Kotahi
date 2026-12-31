@@ -593,7 +593,6 @@ const AiPDFDesigner = ({
               stylesFromSource={initialPagedJSCSS}
               updatePreview={updatePreview}
               {...settings?.editor}
-              currentUser={currentUser}
               manuscript={manuscript}
               setComments={setComments}
             />

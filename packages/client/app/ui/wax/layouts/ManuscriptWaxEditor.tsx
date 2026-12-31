@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import styled, { css, type RuleSet } from 'styled-components'
 import { grid, th } from '@coko/client'
@@ -390,18 +390,6 @@ const TopBar = ({ readonly, suggesting, toolbar }: TopBarProps): ReactNode => {
   )
 }
 
-type ActiveViewDomProps = { onChange?: (html: string) => void }
-
-const ActiveViewDom = ({ onChange }: ActiveViewDomProps): ReactNode => {
-  const { view, state } = useWax()
-
-  useEffect(() => {
-    if (onChange && view?.dom?.outerHTML) onChange(view.dom.outerHTML)
-  }, [onChange, view, state])
-
-  return null
-}
-
 export type CitationTools = {
   findReference?: FindReference
   formatCallouts?: FormatCallouts
@@ -434,7 +422,6 @@ export type ManuscriptWaxEditorProps = YjsProps & {
   useComments?: boolean
   user?: KotahiUser
   manuscriptId?: string
-  getActiveViewDom?: (html: string) => void
   citationStyleName?: string
   citationTools?: CitationTools
   isAuthorProofingVersion?: boolean
@@ -465,7 +452,6 @@ const ManuscriptWaxEditor = ({
   useComments = false,
   user,
   manuscriptId,
-  getActiveViewDom,
   citationStyleName,
   citationTools,
   isAuthorProofingVersion = false,
@@ -594,8 +580,6 @@ const ManuscriptWaxEditor = ({
         placeholder={placeholder}
         value={ydoc ? '' : value}
       >
-        <ActiveViewDom onChange={getActiveViewDom} />
-
         <TopBar readonly={readonly} suggesting={trackingOn} toolbar={toolbar} />
 
         <Body>

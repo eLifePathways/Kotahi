@@ -6,7 +6,7 @@ import styled from 'styled-components'
 import { CssAssistantContext } from '../hooks/CssAssistantContext'
 import { ConfigContext } from '../../config/src'
 import { setImagesDefaultStyles } from '../utils'
-import { ManuscriptWaxEditor } from '../../../ui/wax'
+import { ManuscriptHtmlRenderer } from '../../../ui/wax'
 import useIncrementalTarget from '../hooks/useIncrementalTarget'
 
 const StyledEditor = styled.div`
@@ -42,7 +42,6 @@ const Editor = ({
   stylesFromSource,
   contentEditable,
   enablePaste,
-  currentUser,
   manuscript,
   setComments,
 }) => {
@@ -167,12 +166,10 @@ const Editor = ({
       />
       {!passedContent && (
         <HiddenWaxEditor>
-          <ManuscriptWaxEditor
+          <ManuscriptHtmlRenderer
             citationStyleName={config?.production?.citationStyles?.styleName}
-            getActiveViewDom={setPassedContent}
+            onRender={setPassedContent}
             readonly={!contentEditable}
-            setComments={setComments}
-            user={currentUser}
             value={manuscript.meta.source}
           />
         </HiddenWaxEditor>
